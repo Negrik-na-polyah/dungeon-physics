@@ -17,7 +17,7 @@
   --accent: #f08a3c;
   --accent-ink: #1a0f06;
   --accent-soft: #33210f;
-  --water: #4f8391;
+  --water: #5b97a8;
   --oge: #8bb8ff;
   --oge-soft: #1a2638;
   --ege: #c9a8f5;
@@ -2481,4 +2481,111 @@ body {
   .lab-bubble {
     animation: none !important;
   }
+}
+
+
+/* ── Deep dungeon layer: masonry, tome frame, forged corners, ember glow ── */
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 15% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 48%),
+    radial-gradient(ellipse at 85% 110%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 52%),
+    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.5) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.78' stroke-width='2'%3E%3Cpath d='M0 0h96M0 28h96M0 0v28M48 28v56'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='1'%3E%3Cpath d='M0 2h96M0 30h96M2 0v28M50 28v28'/%3E%3C/g%3E%3Crect x='0' y='0' width='48' height='28' fill='%23fff' fill-opacity='.03'/%3E%3Crect x='48' y='28' width='48' height='28' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E");
+  background-size: auto, auto, auto, 96px 56px;
+  background-attachment: fixed;
+}
+
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.14' stroke-width='2'%3E%3Cpath d='M0 0h96M0 28h96M0 0v28M48 28v56'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='1'%3E%3Cpath d='M0 2h96M0 30h96M2 0v28M50 28v28'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 96px 56px;
+  background-attachment: fixed;
+}
+
+@media (min-width: 1080px) {
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 10px;
+    pointer-events: none;
+    z-index: 40;
+    border: 1px solid color-mix(in srgb, var(--gold) 36%, transparent);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--bg) 88%, transparent) inset,
+      0 0 0 4px color-mix(in srgb, var(--gold-dim) 45%, transparent) inset;
+    background:
+      radial-gradient(circle at 0 0, var(--gold-bright) 0 2.5px, transparent 3px),
+      radial-gradient(circle at 100% 0, var(--gold-bright) 0 2.5px, transparent 3px),
+      radial-gradient(circle at 0 100%, var(--gold-bright) 0 2.5px, transparent 3px),
+      radial-gradient(circle at 100% 100%, var(--gold-bright) 0 2.5px, transparent 3px);
+  }
+}
+
+.eyebrow {
+  border: 1px solid var(--gold-dim);
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.hero__layer--glow {
+  animation: ember-glow 6s ease-in-out infinite;
+}
+
+@keyframes ember-glow {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.section-title h2 {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.section-title h2::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border: 1px solid var(--gold-dim);
+  transform: rotate(45deg);
+  display: inline-block;
+}
+
+/* forged corner brackets over riveted frames */
+.card::before,
+.panel::before,
+.exp-section::before,
+.lab-card::before,
+.example-panel::before,
+.hud::before {
+  opacity: 0.85;
+  background:
+    radial-gradient(circle at 11px 11px, var(--gold-bright) 0 1.6px, transparent 2.1px),
+    radial-gradient(circle at calc(100% - 11px) 11px, var(--gold-bright) 0 1.6px, transparent 2.1px),
+    radial-gradient(circle at 11px calc(100% - 11px), var(--gold-bright) 0 1.6px, transparent 2.1px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--gold-bright) 0 1.6px, transparent 2.1px),
+    linear-gradient(var(--gold), var(--gold)) 6px 6px / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 6px 6px / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) calc(100% - 6px) 6px / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) calc(100% - 6px) 6px / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 6px calc(100% - 6px) / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 6px calc(100% - 6px) / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) calc(100% - 6px) calc(100% - 6px) / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) calc(100% - 6px) calc(100% - 6px) / 2px 18px no-repeat;
+}
+
+.card {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--gold) 5%, transparent), transparent 32%);
+}
+
+.home-about__text h3 {
+  font-family: var(--font-head);
+  color: var(--gold-bright);
+  letter-spacing: 0.01em;
 }
