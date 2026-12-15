@@ -1,4 +1,4 @@
-/* Dungeon Physics — visual effects: parallax, torch sparks, scroll reveal. */
+/* Dungeon Physics — ambient effects: hero parallax and scroll reveal. */
 (function () {
   "use strict";
 
@@ -98,106 +98,6 @@
     reset();
   }
 
-  /* Torch sparks: at most 26 pixel particles, paused while the tab is hidden. */
-  function initTorchSparks(canvas) {
-    if (!canvas || typeof canvas.getContext !== "function") return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const W = 106;
-    const H = 106;
-    const MAX_PARTICLES = 26;
-    const COLORS = ["#f6d58a", "#f2b34c", "#f08a3c", "#c94a1a"];
-    const particles = [];
-    let rafId = 0;
-    let running = false;
-    let last = 0;
-    let spawnAcc = 0;
-
-    function setupCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function spawn() {
-      particles.push({
-        x: 53 + (Math.random() - 0.5) * 12,
-        y: 50 + (Math.random() - 0.5) * 8,
-        vx: (Math.random() - 0.5) * 16,
-        vy: -(16 + Math.random() * 26),
-        age: 0,
-        life: 0.55 + Math.random() * 0.75,
-        size: Math.random() < 0.4 ? 3 : 2,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      });
-    }
-
-    function frame(ts) {
-      rafId = 0;
-      if (!running) return;
-      const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
-      last = ts;
-
-      spawnAcc += dt * 12;
-      while (spawnAcc >= 1) {
-        spawnAcc -= 1;
-        if (particles.length < MAX_PARTICLES) spawn();
-      }
-
-      ctx.clearRect(0, 0, W, H);
-      for (let i = particles.length - 1; i >= 0; i -= 1) {
-        const p = particles[i];
-        p.age += dt;
-        if (p.age >= p.life) {
-          particles.splice(i, 1);
-          continue;
-        }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vx *= 1 - dt * 0.8;
-        const k = p.age / p.life;
-        ctx.globalAlpha = Math.max(0, 1 - k) * 0.9;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
-      }
-      ctx.globalAlpha = 1;
-      if (running) rafId = requestAnimationFrame(frame);
-    }
-
-    function start() {
-      if (running || prefersReduced() || document.hidden) return;
-      running = true;
-      last = 0;
-      spawnAcc = 0;
-      rafId = requestAnimationFrame(frame);
-    }
-
-    function stop() {
-      running = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
-      particles.length = 0;
-      ctx.clearRect(0, 0, W, H);
-    }
-
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) stop();
-      else start();
-    });
-    window.addEventListener("resize", setupCanvas);
-    if (reduceQuery && reduceQuery.addEventListener) {
-      reduceQuery.addEventListener("change", function () {
-        if (prefersReduced()) stop();
-        else start();
-      });
-    }
-
-    setupCanvas();
-    start();
-  }
-
   /* Cards fade in once when they enter the viewport (IntersectionObserver). */
   function initReveal() {
     const seen = new Set();
@@ -273,7 +173,6 @@
 
   function init() {
     initParallax();
-    initTorchSparks(document.querySelector(".torch__sparks"));
     initReveal();
   }
 

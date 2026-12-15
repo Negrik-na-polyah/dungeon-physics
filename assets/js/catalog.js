@@ -149,8 +149,6 @@
       '<div class="card__foot"><span>Задание и теория</span>' +
       '<span class="card__seal" aria-hidden="true">' +
       '<span class="card__seal-arrow">→</span>' +
-      '<span class="card__seal-half card__seal-half--l"></span>' +
-      '<span class="card__seal-half card__seal-half--r"></span>' +
       "</span></div>" +
       "</a>"
     );
