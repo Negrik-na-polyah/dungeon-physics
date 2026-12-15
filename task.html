@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Задание и теория — Dungeon Physics</title>
+  <meta name="description" content="Условие задания ОГЭ №17 или ЕГЭ №21, краткая теория и переход к видеоразбору.">
+  <meta name="theme-color" content="#14161b">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("dp-theme");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215d">
+</head>
+<body>
+  <a class="skip-link" href="#task">Перейти к заданию</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="Dungeon Physics — на главную">
+        <svg class="brand__mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="var(--surface-2)"/>
+          <path fill="var(--gold-bright)" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
+          <path fill="var(--accent)" d="M5 13V7h2v6zM9 13V7h2v6zM5 7h6v2H5z"/>
+          <rect x="7" y="5" width="2" height="2" fill="var(--gold-bright)"/>
+        </svg>
+        <span class="brand__text">Dungeon Physics</span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="index.html" aria-current="page">Задания</a>
+        <a href="about.html">О проекте</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Переключить тему"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="exp-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="index.html">Задания</a>
+        <span aria-hidden="true">/</span>
+        <span id="crumb-exam">…</span>
+        <span aria-hidden="true">/</span>
+        <span id="crumb-title">…</span>
+      </nav>
+
+      <div id="task-loading" class="stub">
+        <span class="stub__title">Загружаем задание…</span>
+      </div>
+
+      <div id="task-error" hidden>
+        <div class="empty">
+          <h3>Задание не найдено</h3>
+          <p id="task-error-text">Возможно, ссылка устарела или в адресе неверный идентификатор.</p>
+          <a class="btn btn--primary" href="index.html">Вернуться к заданиям</a>
+        </div>
+      </div>
+
+      <article id="task" hidden>
+        <div class="exp-head">
+          <div class="exp-head__badges" id="task-badges"></div>
+          <h1 id="task-title"></h1>
+          <p class="exp-head__summary" id="task-summary"></p>
+          <p class="exp-head__fipi">Задание ФИПИ: <span id="task-fipi" class="is-empty">номер появится после публикации</span></p>
+          <div class="task-actions">
+            <a class="btn btn--primary" id="video-cta" href="video.html">Смотреть видеоразбор →</a>
+            <a class="btn" href="index.html">← Все задания</a>
+          </div>
+        </div>
+
+        <div class="notice" id="task-notice" hidden>
+          <span class="notice__dot" aria-hidden="true"></span>
+          <span><strong>Черновик.</strong> Видео, схема и таблица измерений появятся после съёмки. Условие и теория уже открыты.</span>
+        </div>
+
+        <section class="exp-section">
+          <h2>Задание</h2>
+          <div id="condition-slot" class="prose"></div>
+        </section>
+
+        <section class="exp-section">
+          <h2>Теория</h2>
+          <div id="theory-slot" class="prose"></div>
+        </section>
+
+        <section class="exp-section" id="equipment-section" hidden>
+          <h2>Оборудование</h2>
+          <ul class="equipment-list" id="equipment-list"></ul>
+        </section>
+
+        <section class="exp-section" id="procedure-section" hidden>
+          <h2>Ход эксперимента</h2>
+          <div id="procedure-slot" class="prose"></div>
+        </section>
+
+        <section class="exp-section" id="errors-section" hidden>
+          <h2>Погрешности</h2>
+          <div id="errors-slot" class="prose"></div>
+        </section>
+
+        <section class="exp-section" id="mistakes-section" hidden>
+          <h2>Типовые ошибки</h2>
+          <div id="mistakes-slot" class="prose"></div>
+        </section>
+
+        <div class="exp-foot">
+          <a class="btn" href="index.html">← Все задания</a>
+          <a class="btn btn--primary" id="video-cta-bottom" href="video.html">К видеоразбору →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a class="brand brand--footer" href="index.html" aria-label="Dungeon Physics — на главную">
+            <svg class="brand__mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="var(--surface-2)"/>
+          <path fill="var(--gold-bright)" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
+          <path fill="var(--accent)" d="M5 13V7h2v6zM9 13V7h2v6zM5 7h6v2H5z"/>
+          <rect x="7" y="5" width="2" height="2" fill="var(--gold-bright)"/>
+        </svg>
+            <span class="brand__text">Dungeon Physics</span>
+          </a>
+          <p>Задания и теория по экспериментальной физике, затем — видеоразбор: опыт, схема, таблица измерений, решение и погрешности.</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="Разделы сайта">
+          <h2 class="site-footer__title">Разделы</h2>
+          <a href="index.html">Задания и теория</a>
+          <a href="index.html?exam=ОГЭ">ОГЭ · №17</a>
+          <a href="index.html?exam=ЕГЭ">ЕГЭ · №21</a>
+          <a href="about.html">О проекте</a>
+        </nav>
+        <div class="site-footer__about">
+          <h2 class="site-footer__title">Статус</h2>
+          <p>Девять заданий с условиями и теорией: пять ОГЭ №17 и четыре ЕГЭ №21. Видео, схемы и таблицы измерений появятся после съёмки.</p>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© 2026 Dungeon Physics — учебный проект по физике и информатике.</span>
+        <span>HTML · CSS · JavaScript, без фреймворков.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js?v=20261215d"></script>
+  <script src="assets/js/task.js?v=20261215d"></script>
+</body>
+</html>

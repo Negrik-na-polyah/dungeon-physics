@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dungeon Physics — видеоразборы экспериментальных задач по физике</title>
-  <meta name="description" content="Видеоразборы экспериментальных задач ОГЭ №17 и ЕГЭ №21: опыт, схема, таблица измерений, решение и погрешности.">
+  <title>Dungeon Physics — задания и теория по физике (ОГЭ №17, ЕГЭ №21)</title>
+  <meta name="description" content="Задания ОГЭ №17 и ЕГЭ №21 по физике: условие, теория, затем видеоразбор эксперимента.">
   <meta name="theme-color" content="#14161b">
   <script>
     try {
@@ -13,10 +13,10 @@
     } catch (e) {}
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215d">
 </head>
 <body>
-  <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+  <a class="skip-link" href="#catalog">Перейти к заданиям</a>
 
   <header class="site-header">
     <div class="container site-header__inner">
@@ -30,7 +30,7 @@
         <span class="brand__text">Dungeon Physics</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
-        <a href="#catalog">Каталог</a>
+        <a href="index.html" aria-current="page">Задания</a>
         <a href="about.html">О проекте</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Переключить тему"></button>
       </nav>
@@ -44,14 +44,14 @@
 
       <div class="container hero__grid">
         <div class="hero__content">
-          <p class="eyebrow">Экспериментальные задачи · ОГЭ №17 · ЕГЭ №21</p>
+          <p class="eyebrow">ОГЭ №17 · ЕГЭ №21 · ФИПИ</p>
           <h1>Dungeon Physics</h1>
           <p class="hero__lead">
-            Видеоразборы экспериментальных задач по физике: постановка опыта, схема установки,
-            таблица измерений, решение и погрешности — в одном месте.
+            Сначала задание и теория, потом видеоразбор: постановка опыта, схема установки,
+            таблица измерений, решение и погрешности — по шагам, без выдуманных чисел.
           </p>
           <div class="chips">
-            <span class="chip chip--accent">Опыт → схема → таблица → погрешности → ответ</span>
+            <span class="chip chip--accent">Задание → теория → видеоразбор</span>
           </div>
         </div>
 
@@ -66,19 +66,19 @@
             </div>
             <aside class="hud" aria-label="Сводка каталога">
               <div class="hud__row">
-                <span class="hud__label">Экспериментов</span>
-                <span class="hud__value" id="hud-count">5</span>
+                <span class="hud__label">Заданий</span>
+                <span class="hud__value" id="hud-count">9</span>
               </div>
-              <p class="hud__sub">Номера заданий</p>
+              <p class="hud__sub">Экзамены</p>
               <div class="hud__row">
                 <span class="hud__label">ОГЭ <span class="hud__tag">№17</span></span>
-                <span class="hud__value hud__value--small" id="hud-oge-numbers">1 номер</span>
+                <span class="hud__value hud__value--small" id="hud-oge-numbers">5 заданий</span>
               </div>
               <div class="hud__row">
                 <span class="hud__label">ЕГЭ <span class="hud__tag">№21</span></span>
-                <span class="hud__value hud__value--small is-zero" id="hud-ege-numbers">0 номеров</span>
+                <span class="hud__value hud__value--small" id="hud-ege-numbers">4 задания</span>
               </div>
-              <p class="hud__note">Список номеров будет расширяться. Наверное.</p>
+              <p class="hud__note">Список будет расширяться. Наверное.</p>
             </aside>
           </div>
         </div>
@@ -87,7 +87,7 @@
 
     <section class="container" id="catalog" aria-labelledby="catalog-title">
       <div class="section-title">
-        <h2 id="catalog-title">Каталог разборов</h2>
+        <h2 id="catalog-title">Задания и теория</h2>
         <span class="section-title__count" id="result-count"></span>
       </div>
 
@@ -98,11 +98,11 @@
               <circle cx="11" cy="11" r="7"/>
               <path d="m20 20-3.5-3.5"/>
             </svg>
-            <input id="search-input" type="search" placeholder="Поиск по теме или оборудованию…" autocomplete="off" aria-label="Поиск по экспериментам">
+            <input id="search-input" type="search" placeholder="Поиск по номеру ФИПИ, теме или условию…" autocomplete="off" aria-label="Поиск по заданиям">
             <button class="search-clear" type="button" id="search-clear" aria-label="Очистить поиск">×</button>
           </div>
 
-          <div class="segmented" role="group" aria-label="Фильтр по экзамену и номеру задания" id="exam-filter">
+          <div class="segmented" role="group" aria-label="Фильтр по экзамену" id="exam-filter">
             <button type="button" data-exam="all" class="is-active">Все</button>
             <button type="button" data-exam="ОГЭ">ОГЭ · №17</button>
             <button type="button" data-exam="ЕГЭ">ЕГЭ · №21</button>
@@ -117,7 +117,7 @@
       </div>
 
       <div class="cards" id="cards" aria-live="polite">
-        <p class="empty">Загружаем каталог…</p>
+        <p class="empty">Загружаем задания…</p>
       </div>
     </section>
   </main>
@@ -135,18 +135,18 @@
         </svg>
             <span class="brand__text">Dungeon Physics</span>
           </a>
-          <p>Видеоразборы экспериментальных задач по физике: опыт, схема установки, таблица измерений, решение и погрешности — в одном разборе.</p>
+          <p>Задания и теория по экспериментальной физике, затем — видеоразбор: опыт, схема, таблица измерений, решение и погрешности.</p>
         </div>
         <nav class="site-footer__nav" aria-label="Разделы сайта">
           <h2 class="site-footer__title">Разделы</h2>
-          <a href="index.html">Каталог разборов</a>
+          <a href="index.html">Задания и теория</a>
           <a href="index.html?exam=ОГЭ">ОГЭ · №17</a>
           <a href="index.html?exam=ЕГЭ">ЕГЭ · №21</a>
           <a href="about.html">О проекте</a>
         </nav>
         <div class="site-footer__about">
           <h2 class="site-footer__title">Статус</h2>
-          <p>Прототип: для пяти экспериментов готовы теория, ход опыта, погрешности и типовые ошибки. Видео, схемы и таблицы измерений появятся после съёмки.</p>
+          <p>Девять заданий с условиями и теорией: пять ОГЭ №17 и четыре ЕГЭ №21. Видео, схемы и таблицы измерений появятся после съёмки.</p>
         </div>
       </div>
       <div class="site-footer__bottom">
@@ -160,8 +160,8 @@
     <p class="container">Для работы каталога нужен JavaScript.</p>
   </noscript>
 
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/catalog.js"></script>
-  <script src="assets/js/dungeon-fx.js"></script>
+  <script src="assets/js/common.js?v=20261215d"></script>
+  <script src="assets/js/catalog.js?v=20261215d"></script>
+  <script src="assets/js/dungeon-fx.js?v=20261215d"></script>
 </body>
 </html>

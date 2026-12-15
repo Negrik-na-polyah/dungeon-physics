@@ -1,10 +1,10 @@
-/* Dungeon Physics — experiment catalog: filters and search. */
+/* Dungeon Physics — task catalog: filters, search, HUD counters. */
 (function () {
   "use strict";
 
   const DP = window.DP;
   const state = { q: "", exam: "all", topic: "all" };
-  let experiments = [];
+  let tasks = [];
 
   const els = {
     cards: document.getElementById("cards"),
@@ -19,22 +19,26 @@
     hudEgeNumbers: document.getElementById("hud-ege-numbers"),
   };
 
-  function pluralNumbers(value) {
+  function pluralTasks(value) {
     const mod10 = value % 10;
     const mod100 = value % 100;
-    if (mod10 === 1 && mod100 !== 11) return value + " номер";
+    if (mod10 === 1 && mod100 !== 11) return value + " задание";
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
-      return value + " номера";
+      return value + " задания";
     }
-    return value + " номеров";
+    return value + " заданий";
   }
 
-  function countTaskNumbers(exam) {
-    const numbers = new Set();
-    experiments.forEach(function (item) {
-      if (item.exam === exam) numbers.add(String(item.task_number));
-    });
-    return numbers.size;
+  function countByExam(exam) {
+    return tasks.filter(function (task) {
+      return task.exam === exam;
+    }).length;
+  }
+
+  function setHudValue(node, value) {
+    if (!node) return;
+    node.textContent = pluralTasks(value);
+    node.classList.toggle("is-zero", value === 0);
   }
 
   function normalize(text) {
@@ -42,6 +46,15 @@
       .toLowerCase()
       .replace(/ё/g, "е")
       .trim();
+  }
+
+  function tokenMatches(haystack, token) {
+    if (haystack.indexOf(token) !== -1) return true;
+    if (token.length >= 5) {
+      const stem = token.slice(0, token.length - 2);
+      if (stem.length >= 3 && haystack.indexOf(stem) !== -1) return true;
+    }
+    return false;
   }
 
   function readStateFromUrl() {
@@ -59,14 +72,17 @@
     if (state.exam !== "all") params.set("exam", state.exam);
     if (state.topic !== "all") params.set("topic", state.topic);
     const query = params.toString();
-    const url = window.location.pathname + (query ? "?" + query : "");
-    window.history.replaceState(null, "", url);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (query ? "?" + query : "")
+    );
   }
 
   function populateTopics() {
     const topics = [];
-    experiments.forEach(function (item) {
-      if (topics.indexOf(item.topic) === -1) topics.push(item.topic);
+    tasks.forEach(function (task) {
+      if (topics.indexOf(task.topic) === -1) topics.push(task.topic);
     });
     topics.forEach(function (topic) {
       const option = document.createElement("option");
@@ -80,29 +96,20 @@
     els.topicFilter.value = state.topic;
   }
 
-  function tokenMatches(haystack, token) {
-    if (haystack.indexOf(token) !== -1) return true;
-    if (token.length >= 5) {
-      const stem = token.slice(0, token.length - 2);
-      if (stem.length >= 3 && haystack.indexOf(stem) !== -1) return true;
-    }
-    return false;
-  }
-
-  function matches(item) {
-    if (state.exam !== "all" && item.exam !== state.exam) return false;
-    if (state.topic !== "all" && item.topic !== state.topic) return false;
+  function matches(task) {
+    if (state.exam !== "all" && task.exam !== state.exam) return false;
+    if (state.topic !== "all" && task.topic !== state.topic) return false;
     if (!state.q) return true;
     const haystack = normalize(
       [
-        item.title,
-        item.summary,
-        item.topic,
-        item.exam,
-        "№" + (item.task_number || ""),
-        (item.equipment || []).join(" "),
-        item.theory_md || "",
-        item.procedure_md || "",
+        task.title,
+        task.summary,
+        task.topic,
+        task.exam,
+        task.fipi_task || "",
+        "№" + (task.task_number || ""),
+        task.condition_md || "",
+        task.theory_md || "",
       ].join(" ")
     );
     return state.q
@@ -114,35 +121,29 @@
       });
   }
 
-  function cardHtml(item) {
-    const equipment = (item.equipment || []).join(", ");
+  function cardHtml(task) {
     return (
       '<a class="card reveal" data-id="' +
-      DP.escapeHtml(item.id) +
-      '" href="experiment.html?id=' +
-      encodeURIComponent(item.id) +
+      DP.escapeHtml(task.id) +
+      '" href="task.html?id=' +
+      encodeURIComponent(task.id) +
       '">' +
       '<div class="card__top">' +
-      DP.examBadge(item.exam) +
-      '<span class="badge badge--num">№' +
-      DP.escapeHtml(item.task_number) +
+      DP.examBadge(task.exam) +
+      '<span class="badge badge--fipi">' +
+      DP.escapeHtml(task.fipi_task || "ФИПИ: —") +
       "</span>" +
       '<span class="badge badge--topic">' +
-      DP.escapeHtml(item.topic) +
+      DP.escapeHtml(task.topic) +
       "</span>" +
       "</div>" +
       '<h3 class="card__title">' +
-      DP.escapeHtml(item.title) +
+      DP.escapeHtml(task.title) +
       "</h3>" +
       '<p class="card__summary">' +
-      DP.escapeHtml(item.summary) +
+      DP.escapeHtml(task.summary) +
       "</p>" +
-      (equipment
-        ? '<p class="card__equipment"><b>Оборудование:</b> ' + DP.escapeHtml(equipment) + "</p>"
-        : "") +
-      '<div class="card__foot"><span>' +
-      (item.status === "published" ? "Открыть разбор" : "Готовится · открыть страницу") +
-      "</span>" +
+      '<div class="card__foot"><span>Задание и теория</span>' +
       '<span class="card__seal" aria-hidden="true">' +
       '<span class="card__seal-arrow">→</span>' +
       '<span class="card__seal-half card__seal-half--l"></span>' +
@@ -153,14 +154,13 @@
   }
 
   function render() {
-    const visible = experiments.filter(matches);
-    els.count.textContent =
-      "Показано " + visible.length + " из " + experiments.length;
+    const visible = tasks.filter(matches);
+    els.count.textContent = "Показано " + visible.length + " из " + tasks.length;
 
     if (!visible.length) {
       els.cards.innerHTML =
         '<div class="empty"><h3>Ничего не найдено</h3>' +
-        "<p>Пока в каталоге только готовящиеся разборы ОГЭ №17. Попробуй изменить запрос или сбросить фильтр.</p>" +
+        "<p>Измени запрос или сбрось фильтр — в каталоге есть задания ОГЭ №17 и ЕГЭ №21.</p>" +
         '<button class="btn" type="button" id="reset-filters">Сбросить фильтры</button></div>';
       const reset = document.getElementById("reset-filters");
       if (reset) {
@@ -188,7 +188,10 @@
   function syncExamButtons() {
     els.examFilter.querySelectorAll("button").forEach(function (btn) {
       btn.classList.toggle("is-active", btn.dataset.exam === state.exam);
-      btn.setAttribute("aria-pressed", btn.dataset.exam === state.exam ? "true" : "false");
+      btn.setAttribute(
+        "aria-pressed",
+        btn.dataset.exam === state.exam ? "true" : "false"
+      );
     });
   }
 
@@ -199,7 +202,7 @@
       "<p>" +
       DP.escapeHtml(error.message || "Ошибка загрузки") +
       ". Если страница открыта напрямую из файла (file://), запусти локальный сервер: " +
-      "<code>python -m http.server</code> в папке проекта и открой <code>http://localhost:8000</code>.</p></div>";
+      "<code>python3 -m http.server</code> в папке проекта и открой <code>http://localhost:8000</code>.</p></div>";
   }
 
   function bindEvents() {
@@ -239,19 +242,11 @@
     readStateFromUrl();
     bindEvents();
     try {
-      const data = await DP.loadCatalog();
-      experiments = data.experiments || [];
-      if (els.hudCount) els.hudCount.textContent = String(experiments.length);
-      if (els.hudOgeNumbers) {
-        const ogeNumbers = countTaskNumbers("ОГЭ");
-        els.hudOgeNumbers.textContent = pluralNumbers(ogeNumbers);
-        els.hudOgeNumbers.classList.toggle("is-zero", ogeNumbers === 0);
-      }
-      if (els.hudEgeNumbers) {
-        const egeNumbers = countTaskNumbers("ЕГЭ");
-        els.hudEgeNumbers.textContent = pluralNumbers(egeNumbers);
-        els.hudEgeNumbers.classList.toggle("is-zero", egeNumbers === 0);
-      }
+      const data = await DP.loadTasks();
+      tasks = data.tasks || [];
+      if (els.hudCount) els.hudCount.textContent = String(tasks.length);
+      setHudValue(els.hudOgeNumbers, countByExam("ОГЭ"));
+      setHudValue(els.hudEgeNumbers, countByExam("ЕГЭ"));
       populateTopics();
       syncExamButtons();
       render();

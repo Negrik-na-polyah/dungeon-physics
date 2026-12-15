@@ -3,6 +3,7 @@
   "use strict";
 
   const DATA_URL = "data/experiments.json";
+  const TASKS_URL = "data/tasks.json";
 
   const STATUS_LABELS = {
     draft: "Готовится",
@@ -38,6 +39,22 @@
       throw new Error("Каталог повреждён: нет списка experiments");
     }
     return data;
+  }
+
+  async function loadTasks() {
+    const res = await fetch(TASKS_URL, { cache: "no-cache" });
+    if (!res.ok) {
+      throw new Error("Не удалось загрузить задания (HTTP " + res.status + ")");
+    }
+    const data = await res.json();
+    if (!data || !Array.isArray(data.tasks)) {
+      throw new Error("Файл заданий повреждён: нет списка tasks");
+    }
+    return data;
+  }
+
+  async function loadExperiments() {
+    return loadCatalog();
   }
 
   function examBadge(exam) {
@@ -387,6 +404,9 @@
 
   window.DP = {
     DATA_URL: DATA_URL,
+    TASKS_URL: TASKS_URL,
+    loadTasks: loadTasks,
+    loadExperiments: loadExperiments,
     STATUS_LABELS: STATUS_LABELS,
     PLATFORM_LABELS: PLATFORM_LABELS,
     escapeHtml: escapeHtml,

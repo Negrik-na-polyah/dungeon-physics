@@ -924,6 +924,20 @@ input:focus-visible {
   font-weight: 500;
 }
 
+.badge--fipi {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-color: var(--gold-dim);
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
 .badge--draft {
   background: var(--warn-soft);
   color: var(--warn);
