@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dungeon Physics — видеоразборы экспериментальных задач по физике</title>
+  <meta name="description" content="Бесплатные видеоразборы экспериментальных задач ОГЭ №17 и ЕГЭ №21: опыт, схема, таблица измерений, решение и погрешности.">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("dp-theme");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="currentColor" opacity=".12"/>
+          <path d="M12 52V28a20 20 0 0 1 40 0v24H40V32a8 8 0 0 0-16 0v20z" fill="var(--accent)"/>
+          <circle cx="32" cy="30" r="5" fill="var(--surface)"/>
+        </svg>
+        Dungeon Physics
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="#catalog">Каталог</a>
+        <a href="#about">О проекте</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Переключить тему"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Экспериментальные задачи · ОГЭ №17 · ЕГЭ №21</p>
+        <h1>Dungeon Physics</h1>
+        <p class="hero__lead">
+          Видеоразборы экспериментальных задач по физике: постановка опыта, схема установки,
+          таблица измерений, решение и погрешности — в одном месте.
+        </p>
+        <div class="chips">
+          <span class="chip chip--accent">Бесплатно навсегда</span>
+          <span class="chip">Без регистрации</span>
+          <span class="chip"><strong>5</strong> разборов в подготовке</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-title">
+        <h2 id="catalog-title">Каталог разборов</h2>
+        <span class="section-title__count" id="result-count"></span>
+      </div>
+
+      <div class="filters">
+        <div class="filters__inner">
+          <div class="search-box" id="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input id="search-input" type="search" placeholder="Поиск по теме или оборудованию…" autocomplete="off" aria-label="Поиск по экспериментам">
+            <button class="search-clear" type="button" id="search-clear" aria-label="Очистить поиск">×</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Фильтр по экзамену и номеру задания" id="exam-filter">
+            <button type="button" data-exam="all" class="is-active">Все</button>
+            <button type="button" data-exam="ОГЭ">ОГЭ · №17</button>
+            <button type="button" data-exam="ЕГЭ">ЕГЭ · №21</button>
+          </div>
+
+          <div class="select-wrap">
+            <select id="topic-filter" aria-label="Фильтр по теме">
+              <option value="all">Все темы</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards" id="cards" aria-live="polite">
+        <p class="empty">Загружаем каталог…</p>
+      </div>
+    </section>
+
+    <section class="container" id="about">
+      <div class="features">
+        <article class="feature">
+          <h3>Единый формат</h3>
+          <p>Каждый разбор устроен одинаково: видео, схема, таблица измерений, погрешности и итоговый ответ.</p>
+        </article>
+        <article class="feature">
+          <h3>Фокус на номерах</h3>
+          <p>Только экспериментальные задания: ОГЭ №17 и ЕГЭ №21. Фильтр сразу отбирает нужный экзамен.</p>
+        </article>
+        <article class="feature">
+          <h3>Базовый и развёрнутый</h3>
+          <p>На странице эксперимента можно скрыть подробности и оставить только решение — или открыть погрешности и «почему так».</p>
+        </article>
+        <article class="feature">
+          <h3>Бесплатно и без регистрации</h3>
+          <p>Ни аккаунтов, ни платных тарифов: открыл, посмотрел, разобрался.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Dungeon Physics — учебный проект по физике и информатике, 2026.</span>
+      <span>Материалы готовятся: видео и измерения появятся после съёмки экспериментов.</span>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="container">Для работы каталога нужен JavaScript.</p>
+  </noscript>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/catalog.js"></script>
+</body>
+</html>

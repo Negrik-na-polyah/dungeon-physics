@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "updated": "2026-12-15",
+  "experiments": [
+    {
+      "id": "friction-force-vs-normal",
+      "title": "Зависимость силы трения от силы нормального давления",
+      "exam": "ОГЭ",
+      "task_number": 17,
+      "topic": "Механика",
+      "summary": "Исследование зависимости силы трения скольжения от силы нормального давления. Коэффициент трения находится по углу наклона графика.",
+      "equipment": [
+        "Динамометр",
+        "Брусок",
+        "Набор грузов",
+        "Весы"
+      ],
+      "status": "draft",
+      "video_sources": [
+        {
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": null
+        },
+        {
+          "platform": "rutube",
+          "label": "Rutube",
+          "url": null
+        },
+        {
+          "platform": "vk",
+          "label": "VK Video",
+          "url": null
+        }
+      ],
+      "schema_img": null,
+      "table_csv": null,
+      "solution_md": null,
+      "procedure_md": null,
+      "errors_md": null,
+      "theory_md": null,
+      "mistakes_md": null,
+      "pdf": null,
+      "updated": null
+    },
+    {
+      "id": "density-of-a-body",
+      "title": "Плотность тела: косвенные измерения",
+      "exam": "ОГЭ",
+      "task_number": 17,
+      "topic": "Молекулярная физика и термодинамика",
+      "summary": "Определение плотности твёрдого тела по массе, измеренной на весах, и объёму, найденному с помощью мензурки или перевешивания.",
+      "equipment": [
+        "Весы",
+        "Мензурка",
+        "Тело на нити",
+        "Вода"
+      ],
+      "status": "draft",
+      "video_sources": [
+        {
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": null
+        },
+        {
+          "platform": "rutube",
+          "label": "Rutube",
+          "url": null
+        },
+        {
+          "platform": "vk",
+          "label": "VK Video",
+          "url": null
+        }
+      ],
+      "schema_img": null,
+      "table_csv": null,
+      "solution_md": null,
+      "procedure_md": null,
+      "errors_md": null,
+      "theory_md": null,
+      "mistakes_md": null,
+      "pdf": null,
+      "updated": null
+    },
+    {
+      "id": "ohm-law-i-vs-u",
+      "title": "Закон Ома: зависимость силы тока от напряжения",
+      "exam": "ОГЭ",
+      "task_number": 17,
+      "topic": "Электродинамика",
+      "summary": "Исследование зависимости силы тока в резисторе от напряжения на нём. Сопротивление находится по углу наклона вольт-амперной характеристики.",
+      "equipment": [
+        "Источник тока",
+        "Реостат",
+        "Резистор",
+        "Вольтметр",
+        "Амперметр",
+        "Ключ",
+        "Соединительные провода"
+      ],
+      "status": "draft",
+      "video_sources": [
+        {
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": null
+        },
+        {
+          "platform": "rutube",
+          "label": "Rutube",
+          "url": null
+        },
+        {
+          "platform": "vk",
+          "label": "VK Video",
+          "url": null
+        }
+      ],
+      "schema_img": null,
+      "table_csv": null,
+      "solution_md": null,
+      "procedure_md": null,
+      "errors_md": null,
+      "theory_md": null,
+      "mistakes_md": null,
+      "pdf": null,
+      "updated": null
+    },
+    {
+      "id": "lens-focal-length",
+      "title": "Фокусное расстояние линзы (метод Бесселя)",
+      "exam": "ОГЭ",
+      "task_number": 17,
+      "topic": "Оптика",
+      "summary": "Определение фокусного расстояния собирающей линзы по расстоянию между предметом и изображением и перемещению линзы: f = (a² − l²) / (4a).",
+      "equipment": [
+        "Собирающая линза",
+        "Экран",
+        "Источник света",
+        "Оптическая скамья",
+        "Линейка"
+      ],
+      "status": "draft",
+      "video_sources": [
+        {
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": null
+        },
+        {
+          "platform": "rutube",
+          "label": "Rutube",
+          "url": null
+        },
+        {
+          "platform": "vk",
+          "label": "VK Video",
+          "url": null
+        }
+      ],
+      "schema_img": null,
+      "table_csv": null,
+      "solution_md": null,
+      "procedure_md": null,
+      "errors_md": null,
+      "theory_md": null,
+      "mistakes_md": null,
+      "pdf": null,
+      "updated": null
+    },
+    {
+      "id": "archimedes-force",
+      "title": "Сила Архимеда: вес тела в воздухе и в воде",
+      "exam": "ОГЭ",
+      "task_number": 17,
+      "topic": "Гидростатика",
+      "summary": "Измерение силы Архимеда как разности весов тела в воздухе и в жидкости; сравнение с расчётным значением FА = ρж·g·V.",
+      "equipment": [
+        "Динамометр",
+        "Стакан с водой",
+        "Тело на нити",
+        "Мензурка"
+      ],
+      "status": "draft",
+      "video_sources": [
+        {
+          "platform": "youtube",
+          "label": "YouTube",
+          "url": null
+        },
+        {
+          "platform": "rutube",
+          "label": "Rutube",
+          "url": null
+        },
+        {
+          "platform": "vk",
+          "label": "VK Video",
+          "url": null
+        }
+      ],
+      "schema_img": null,
+      "table_csv": null,
+      "solution_md": null,
+      "procedure_md": null,
+      "errors_md": null,
+      "theory_md": null,
+      "mistakes_md": null,
+      "pdf": null,
+      "updated": null
+    }
+  ]
+}
