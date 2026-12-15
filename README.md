@@ -128,6 +128,17 @@ python3 -m json.tool data/experiments.json > /dev/null && echo "JSON ok"
 - **Netlify** — Drag & Drop папки или подключение репозитория, build-команда пустая, publish directory — корень;
 - **VPS** — раздать папку nginx-ом или `python3 -m http.server` за прокси.
 
+## Публичная демо-ссылка
+
+Пока нет постоянного хостинга, сайт можно показать через временный tunnel:
+
+```bash
+scripts/serve-public.sh 8138   # печатает https://<random>.trycloudflare.com
+```
+
+Ссылка живёт, пока запущены `python3 -m http.server` и `cloudflared`. Для
+постоянного адреса нужен GitHub Pages / Netlify / nginx на VPS.
+
 ## Что дальше (TODO)
 
 - [ ] Схемы установок в `assets/img/` (SVG) и подключить в `schema_img`
