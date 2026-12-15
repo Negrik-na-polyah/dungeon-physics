@@ -17,6 +17,9 @@
     hudCount: document.getElementById("hud-count"),
     hudOgeNumbers: document.getElementById("hud-oge-numbers"),
     hudEgeNumbers: document.getElementById("hud-ege-numbers"),
+    examCards: Array.from(document.querySelectorAll("[data-exam-card]")),
+    examCountOge: document.getElementById("exam-count-oge"),
+    examCountEge: document.getElementById("exam-count-ege"),
   };
 
   function pluralTasks(value) {
@@ -186,11 +189,20 @@
   }
 
   function syncExamButtons() {
-    els.examFilter.querySelectorAll("button").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.dataset.exam === state.exam);
-      btn.setAttribute(
+    if (els.examFilter) {
+      els.examFilter.querySelectorAll("button").forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.dataset.exam === state.exam);
+        btn.setAttribute(
+          "aria-pressed",
+          btn.dataset.exam === state.exam ? "true" : "false"
+        );
+      });
+    }
+    els.examCards.forEach(function (card) {
+      card.classList.toggle("is-active", card.dataset.examCard === state.exam);
+      card.setAttribute(
         "aria-pressed",
-        btn.dataset.exam === state.exam ? "true" : "false"
+        card.dataset.examCard === state.exam ? "true" : "false"
       );
     });
   }
@@ -236,6 +248,20 @@
       writeStateToUrl();
       render();
     });
+
+    els.examCards.forEach(function (card) {
+      card.addEventListener("click", function () {
+        const exam = card.dataset.examCard;
+        state.exam = state.exam === exam ? "all" : exam;
+        syncExamButtons();
+        writeStateToUrl();
+        render();
+        const catalog = document.getElementById("catalog");
+        if (catalog && catalog.scrollIntoView) {
+          catalog.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
   }
 
   async function init() {
@@ -247,6 +273,8 @@
       if (els.hudCount) els.hudCount.textContent = String(tasks.length);
       setHudValue(els.hudOgeNumbers, countByExam("ОГЭ"));
       setHudValue(els.hudEgeNumbers, countByExam("ЕГЭ"));
+      if (els.examCountOge) els.examCountOge.textContent = pluralTasks(countByExam("ОГЭ"));
+      if (els.examCountEge) els.examCountEge.textContent = pluralTasks(countByExam("ЕГЭ"));
       populateTopics();
       syncExamButtons();
       render();

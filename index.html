@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dungeon Physics — задания и теория по физике (ОГЭ №17, ЕГЭ №21)</title>
-  <meta name="description" content="Задания ОГЭ №17 и ЕГЭ №21 по физике: условие, теория, затем видеоразбор эксперимента.">
-  <meta name="theme-color" content="#14161b">
+  <title>Dungeon Physics — экспериментальная физика по шагам (ОГЭ №17, ЕГЭ №21)</title>
+  <meta name="description" content="Подземная лаборатория экспериментальной физики: задания ОГЭ №17 и ЕГЭ №21, теория, постановка опыта, схема, измерения и погрешности.">
+  <meta name="theme-color" content="#12100d">
   <script>
     try {
       var savedTheme = localStorage.getItem("dp-theme");
-      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      document.documentElement.setAttribute("data-theme", savedTheme || "dark");
     } catch (e) {}
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261215d">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215f">
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к заданиям</a>
@@ -31,6 +31,7 @@
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="index.html" aria-current="page">Задания</a>
+        <a href="#how">Как устроен разбор</a>
         <a href="about.html">О проекте</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Переключить тему"></button>
       </nav>
@@ -44,19 +45,21 @@
 
       <div class="container hero__grid">
         <div class="hero__content">
-          <p class="eyebrow">ОГЭ №17 · ЕГЭ №21 · ФИПИ</p>
+          <p class="eyebrow">ОГЭ №17 · ЕГЭ №21 · Физика</p>
           <h1>Dungeon Physics</h1>
+          <p class="hero__headline">Экспериментальная физика, разобранная по шагам</p>
           <p class="hero__lead">
-            Сначала задание и теория, потом видеоразбор: постановка опыта, схема установки,
-            таблица измерений, решение и погрешности — по шагам, без выдуманных чисел.
+            От условия задачи до результата: теория, постановка опыта, схема установки,
+            реальные измерения, решение и оценка погрешности.
           </p>
-          <div class="chips">
-            <span class="chip chip--accent">Задание → теория → видеоразбор</span>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#catalog">Выбрать задание</a>
+            <a class="btn" href="#how">Как устроен разбор</a>
           </div>
         </div>
 
         <div class="hero__side">
-          <div class="hud-wrap">
+          <div class="lab-card">
             <div class="torch" aria-hidden="true">
               <canvas class="torch__sparks" width="106" height="106"></canvas>
               <span class="torch__flame"></span>
@@ -64,6 +67,33 @@
               <span class="torch__bowl"></span>
               <span class="torch__handle"></span>
             </div>
+            <svg class="lab-app" viewBox="0 0 420 250" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+              <g stroke="var(--gold-dim)" opacity="0.22" stroke-width="1">
+                <path d="M20 210H400M20 30V210M20 70H400M20 110H400M20 150H400"/>
+                <path d="M80 30V210M140 30V210M200 30V210M260 30V210M320 30V210M380 30V210"/>
+              </g>
+              <path d="M20 212H400" stroke="var(--gold)" stroke-width="2"/>
+              <path d="M54 212V46" stroke="var(--gold-bright)" stroke-width="3"/>
+              <path d="M38 212H74" stroke="var(--gold-bright)" stroke-width="4"/>
+              <path d="M54 66H150" stroke="var(--gold-bright)" stroke-width="3"/>
+              <path d="M146 66V84" stroke="var(--gold-bright)" stroke-width="2"/>
+              <path d="M132 84H160" stroke="var(--gold-bright)" stroke-width="2"/>
+              <path d="M136 84V104C112 112 104 140 106 162C108 184 126 200 146 200C166 200 184 184 186 162C188 140 180 112 156 104V84" stroke="var(--gold-bright)" stroke-width="2.4" fill="var(--surface-2)"/>
+              <path d="M110 166C112 184 127 197 146 197C165 197 180 184 182 166Z" fill="var(--accent-soft)"/>
+              <circle class="lab-bubble" cx="138" cy="176" r="2.4" fill="var(--gold-bright)"/>
+              <circle class="lab-bubble lab-bubble--2" cx="152" cy="184" r="2" fill="var(--gold-bright)"/>
+              <circle class="lab-bubble lab-bubble--3" cx="160" cy="172" r="2.2" fill="var(--gold-bright)"/>
+              <path class="lab-flame" d="M146 222c-7-8-9-14-6-20 2 5 5 6 6 3 1-6 5-9 8-13 2 8 8 13 6 21-2 6-8 10-14 9z" fill="var(--accent)"/>
+              <path d="M146 226c-3-4-4-7-3-10 1 2 3 2 3 1 1-2 3-4 4-6 1 4 4 6 3 10-1 3-4 5-7 5z" fill="var(--gold-bright)"/>
+              <path d="M150 50C230 26 300 76 342 112" stroke="var(--gold-bright)" stroke-width="2" stroke-dasharray="5 4"/>
+              <path d="M150 54C226 34 296 82 332 114" stroke="var(--gold-dim)" stroke-width="1.4"/>
+              <circle cx="342" cy="154" r="44" stroke="var(--gold-bright)" stroke-width="2.4" fill="var(--surface)"/>
+              <circle cx="342" cy="154" r="35" stroke="var(--gold-dim)" stroke-width="1"/>
+              <path d="M342 112V122M384 154H374M342 196V186M300 154H310M371 125l-7 7M371 183l-7-7M313 183l7-7M313 125l7 7" stroke="var(--gold-dim)" stroke-width="1.8"/>
+              <path class="lab-needle" d="M342 154V122" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="342" cy="154" r="4.5" fill="var(--gold-bright)"/>
+              <text x="328" y="210" fill="var(--muted)" font-size="10" font-family="monospace">P, Fтр</text>
+            </svg>
             <aside class="hud" aria-label="Сводка каталога">
               <div class="hud__row">
                 <span class="hud__label">Заданий</span>
@@ -78,17 +108,43 @@
                 <span class="hud__label">ЕГЭ <span class="hud__tag">№21</span></span>
                 <span class="hud__value hud__value--small" id="hud-ege-numbers">4 задания</span>
               </div>
-              <p class="hud__note">Список будет расширяться. Наверное.</p>
             </aside>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="container" id="catalog" aria-labelledby="catalog-title">
+    <section class="container catalog-section" id="catalog" aria-labelledby="catalog-title">
       <div class="section-title">
         <h2 id="catalog-title">Задания и теория</h2>
         <span class="section-title__count" id="result-count"></span>
+      </div>
+
+      <div class="exam-grid">
+        <button class="exam-card" type="button" data-exam-card="ОГЭ" aria-pressed="false">
+          <span class="exam-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span>
+          <span class="exam-card__body">
+            <span class="exam-card__eyebrow">ОГЭ · задание №17</span>
+            <span class="exam-card__title">Экспериментальные задачи</span>
+            <span class="exam-card__text">Каталог экспериментальных задач ОГЭ: условие, теория, затем видеоразбор.</span>
+          </span>
+          <span class="exam-card__meta">
+            <span class="exam-card__count" id="exam-count-oge">5 заданий</span>
+            <span class="exam-card__go">Открыть раздел →</span>
+          </span>
+        </button>
+        <button class="exam-card" type="button" data-exam-card="ЕГЭ" aria-pressed="false">
+          <span class="exam-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 13V7M16 16v-6M20 12V8"/></svg></span>
+          <span class="exam-card__body">
+            <span class="exam-card__eyebrow">ЕГЭ · задание №21</span>
+            <span class="exam-card__title">Экспериментальные задачи</span>
+            <span class="exam-card__text">Качественные задачи ЕГЭ №21: условие и теория, видеоразбор готовится.</span>
+          </span>
+          <span class="exam-card__meta">
+            <span class="exam-card__count" id="exam-count-ege">4 задания</span>
+            <span class="exam-card__go">Открыть раздел →</span>
+          </span>
+        </button>
       </div>
 
       <div class="filters">
@@ -118,6 +174,136 @@
 
       <div class="cards" id="cards" aria-live="polite">
         <p class="empty">Загружаем задания…</p>
+      </div>
+    </section>
+
+    <section class="container how-section" id="how" aria-labelledby="how-title">
+      <div class="section-title">
+        <h2 id="how-title">Как устроен разбор</h2>
+        <span class="section-title__count">6 шагов</span>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num">01</span>
+          <span class="step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h11v18H6zM9 7h5M9 11h5M9 15h3"/></svg></span>
+          <h3 class="step__title">Условие и теория</h3>
+          <p class="step__text">Что дано, что найти и какие законы работают.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <span class="step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M11 3v5l-4 9a2 2 0 0 0 2 3h6a2 2 0 0 0 2-3l-4-9V3M8 15h8"/></svg></span>
+          <h3 class="step__title">Постановка эксперимента</h3>
+          <p class="step__text">Оборудование, порядок действий и техника безопасности.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <span class="step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="5"/><rect x="14" y="14" width="7" height="5"/><path d="M10 8h4v8M14 8v6M5 14h9v4"/></svg></span>
+          <h3 class="step__title">Схема установки</h3>
+          <p class="step__text">Рисунок с подписями приборов и измеряемых величин.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">04</span>
+          <span class="step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg></span>
+          <h3 class="step__title">Таблица измерений</h3>
+          <p class="step__text">Реальные показания приборов по серии опытов.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">05</span>
+          <span class="step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6H7l5 6-5 6h10"/></svg></span>
+          <h3 class="step__title">Решение и вычисления</h3>
+          <p class="step__text">Формулы, подстановка и итоговый ответ.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">06</span>
+          <span class="step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 17v-5M12 17V8M16 17v-7M20 17v-4"/></svg></span>
+          <h3 class="step__title">Оценка погрешности</h3>
+          <p class="step__text">Приборная и случайная ошибка, запись результата.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="container example-section" id="example" aria-labelledby="example-title">
+      <div class="section-title">
+        <h2 id="example-title">Пример разбора</h2>
+        <a href="task.html?id=friction">Открыть задание целиком →</a>
+      </div>
+      <div class="example-panel">
+        <div class="example-panel__head">
+          <p class="eyebrow">ОГЭ №17 · Тип 17 № 23921</p>
+          <h3 class="example-panel__title">Коэффициент трения скольжения</h3>
+          <p class="example-panel__lead">Как выглядит разбор одного задания: условие, теория, установка, измерения, вычисления и оценка погрешности.</p>
+        </div>
+        <div class="example-grid">
+          <div class="example-block">
+            <h4>01 · Условие</h4>
+            <p>Соберите установку с бруском, грузами, двумя динамометрами и направляющей рейкой. Измерьте вес бруска с грузами и силу трения при равномерном движении, затем найдите коэффициент трения.</p>
+            <p class="example-block__hint">Полный текст условия — на странице задания.</p>
+          </div>
+          <div class="example-block">
+            <h4>02 · Теория</h4>
+            <p>При равномерном движении сила тяги равна силе трения скольжения, а сила нормального давления на горизонтальной рейке равна весу бруска с грузами.</p>
+            <span class="formula formula--block">μ = Fтяги / P = Fтр / N</span>
+          </div>
+          <div class="example-block">
+            <h4>03 · Схема установки</h4>
+            <div class="example-visual">
+              <svg viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24 118H296" stroke="var(--gold-bright)" stroke-width="2"/>
+                <path d="M56 118V36M40 118H72M56 50H84" stroke="var(--gold-bright)" stroke-width="3"/>
+                <rect x="84" y="42" width="46" height="16" stroke="var(--gold-bright)" stroke-width="2" fill="var(--surface)"/>
+                <path d="M130 50H150" stroke="var(--gold-bright)" stroke-width="2"/>
+                <rect x="150" y="94" width="54" height="24" stroke="var(--gold-bright)" stroke-width="2" fill="var(--surface-2)"/>
+                <path d="M162 82H212" stroke="var(--accent)" stroke-width="2"/>
+                <path d="M212 82l-7-4v8z" fill="var(--accent)"/>
+                <text x="184" y="75" fill="var(--accent)" font-size="10" font-family="monospace">F</text>
+                <text x="90" y="34" fill="var(--muted)" font-size="10" font-family="monospace">динамометр</text>
+                <text x="214" y="112" fill="var(--muted)" font-size="10" font-family="monospace">брусок</text>
+              </svg>
+            </div>
+            <p class="example-block__hint">Полноразмерная схема появится после съёмки.</p>
+          </div>
+          <div class="example-block">
+            <h4>04 · Таблица измерений</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Опыт</th><th>P, Н</th><th>Fтяги, Н</th><th>μ</th></tr></thead>
+                <tbody><tr><td>1</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+              </table>
+            </div>
+            <p class="example-block__hint">Пустые ячейки заполнятся реальными измерениями после съёмки.</p>
+          </div>
+          <div class="example-block">
+            <h4>05 · Решение</h4>
+            <p>Подставить измеренные значения в формулу: силу тяги разделить на вес бруска с грузами.</p>
+            <span class="formula formula--block">μ = Fтяги / P</span>
+          </div>
+          <div class="example-block">
+            <h4>06 · Погрешность</h4>
+            <p>Абсолютные погрешности динамометров: ±0,02 Н и ±0,1 Н. Относительная погрешность μ складывается из относительных погрешностей измерений.</p>
+            <p class="example-block__hint">Числа и итоговый интервал — после измерений.</p>
+          </div>
+        </div>
+        <div class="example-panel__foot">
+          <span class="example-panel__status">Выдуманных измерений нет: таблица, результат и полноразмерная схема появятся после съёмки опыта.</span>
+          <a class="btn btn--primary" href="task.html?id=friction">Открыть задание →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="container home-about" id="about" aria-labelledby="about-title">
+      <div class="section-title">
+        <h2 id="about-title">О проекте</h2>
+        <a href="about.html">Подробнее →</a>
+      </div>
+      <div class="home-about__grid">
+        <div class="home-about__text">
+          <h3>Подземная лаборатория экспериментальной физики</h3>
+          <p>Dungeon Physics помогает школьникам осваивать экспериментальную физику и готовиться к заданиям ОГЭ №17 и ЕГЭ №21: разбирает реальные опыты, объясняет методику измерений и обработку результатов.</p>
+        </div>
+        <div class="home-about__aside">
+          <p>Цель проекта — сделать экспериментальную физику понятнее и доступнее: от условия задачи до результата с оценкой погрешности.</p>
+          <a class="btn" href="about.html">О проекте →</a>
+        </div>
       </div>
     </section>
   </main>
@@ -160,8 +346,8 @@
     <p class="container">Для работы каталога нужен JavaScript.</p>
   </noscript>
 
-  <script src="assets/js/common.js?v=20261215d"></script>
-  <script src="assets/js/catalog.js?v=20261215d"></script>
-  <script src="assets/js/dungeon-fx.js?v=20261215d"></script>
+  <script src="assets/js/common.js?v=20261215f"></script>
+  <script src="assets/js/catalog.js?v=20261215f"></script>
+  <script src="assets/js/dungeon-fx.js?v=20261215f"></script>
 </body>
 </html>

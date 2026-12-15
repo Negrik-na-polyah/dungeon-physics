@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Задание и теория — Dungeon Physics</title>
   <meta name="description" content="Условие задания ОГЭ №17 или ЕГЭ №21, краткая теория и переход к видеоразбору.">
-  <meta name="theme-color" content="#14161b">
+  <meta name="theme-color" content="#12100d">
   <script>
     try {
       var savedTheme = localStorage.getItem("dp-theme");
-      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      document.documentElement.setAttribute("data-theme", savedTheme || "dark");
     } catch (e) {}
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261215d">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215f">
 </head>
 <body>
   <a class="skip-link" href="#task">Перейти к заданию</a>
@@ -81,11 +81,6 @@
           <div id="condition-slot" class="prose"></div>
         </section>
 
-        <section class="exp-section">
-          <h2>Теория</h2>
-          <div id="theory-slot" class="prose"></div>
-        </section>
-
         <section class="exp-section" id="equipment-section" hidden>
           <h2>Оборудование</h2>
           <ul class="equipment-list" id="equipment-list"></ul>
@@ -94,6 +89,11 @@
         <section class="exp-section" id="procedure-section" hidden>
           <h2>Ход эксперимента</h2>
           <div id="procedure-slot" class="prose"></div>
+        </section>
+
+        <section class="exp-section">
+          <h2>Теория</h2>
+          <div id="theory-slot" class="prose"></div>
         </section>
 
         <section class="exp-section" id="errors-section" hidden>
@@ -148,7 +148,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/common.js?v=20261215d"></script>
-  <script src="assets/js/task.js?v=20261215d"></script>
+  <script src="assets/js/common.js?v=20261215f"></script>
+  <script src="assets/js/task.js?v=20261215f"></script>
 </body>
 </html>
