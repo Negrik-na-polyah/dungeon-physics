@@ -249,6 +249,25 @@
         if (prefersReduced()) revealAllNow();
       });
     }
+    let ticking = false;
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          document.querySelectorAll(".reveal:not(.is-visible)").forEach(function (el) {
+            if (el.getBoundingClientRect().bottom < 0) {
+              if (el.dataset.id) seen.add(el.dataset.id);
+              el.classList.add("is-visible");
+              if (observer) observer.unobserve(el);
+            }
+          });
+        });
+      },
+      { passive: true }
+    );
     observe(document);
   }
 

@@ -248,6 +248,13 @@ input:focus-visible {
   text-decoration: none;
 }
 
+.site-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-color: var(--gold);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
 .theme-toggle {
   display: inline-grid;
   place-items: center;
@@ -472,7 +479,7 @@ input:focus-visible {
   border-bottom: 1px dashed var(--line);
 }
 
-.hud__row:last-child {
+.hud__row:last-of-type {
   border-bottom: 0;
   padding-bottom: 0;
 }
@@ -491,7 +498,40 @@ input:focus-visible {
 }
 
 .hud__value--small {
-  font-size: 1.3rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hud__value--small.is-zero {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hud__tag {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 1px 5px;
+  border: 1px solid var(--gold-dim);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  vertical-align: 1px;
+}
+
+.hud__sub {
+  margin: 2px 0 -2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hud__note {
+  margin: 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--muted);
 }
 
 /* ── RPG frames, catalog ──────────────────────────── */
@@ -500,7 +540,6 @@ input:focus-visible {
 .hud,
 .panel,
 .exp-section,
-.feature,
 .pager a {
   border: 3px solid var(--gold);
   box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--gold-dim);
@@ -985,29 +1024,52 @@ input:focus-visible {
   opacity: 0.65;
 }
 
-/* ── Features / about ─────────────────────────────── */
+/* ── About page ───────────────────────────────────── */
 
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
-  margin: 48px 0 56px;
+.about-page {
+  padding: 28px 0 64px;
 }
 
-.feature {
-  padding: 22px;
-  background: var(--surface);
+.about-page .breadcrumbs {
+  max-width: 820px;
+  margin: 0 auto 20px;
 }
 
-.feature h3 {
-  margin: 0 0 8px;
-  font-size: 1.15rem;
+.about-wrap {
+  max-width: 820px;
+  margin: 0 auto;
 }
 
-.feature p {
+.about-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.about-head h1 {
   margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.about-lead {
+  margin: 0;
+  max-width: 720px;
   color: var(--muted);
-  font-size: 0.96rem;
+  font-size: 1.1rem;
+}
+
+.about-page .exp-section {
+  margin-bottom: 18px;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
 }
 
 /* ── Experiment page ──────────────────────────────── */
@@ -1436,16 +1498,69 @@ body[data-mode="base"] .adv {
 
 .site-footer {
   border-top: 2px solid var(--gold-dim);
-  padding: 26px 0 34px;
+  padding: 34px 0 28px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.site-footer__inner {
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
+  gap: 28px;
+}
+
+.brand--footer {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.site-footer__brand p {
+  margin: 0;
+  max-width: 360px;
+}
+
+.site-footer__title {
+  margin: 0 0 10px;
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.site-footer__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.site-footer__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.site-footer__nav a:hover {
+  color: var(--ink);
+}
+
+.site-footer__about p {
+  margin: 0;
+}
+
+.site-footer__bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.82rem;
 }
 
 /* ── Responsive ───────────────────────────────────── */
@@ -1471,13 +1586,18 @@ body[data-mode="base"] .adv {
   .exp-top {
     grid-template-columns: 1fr;
   }
+
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .site-footer__nav a {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 720px) {
-  .site-nav a[href$="#about"] {
-    display: none;
-  }
-
   .site-header__inner {
     gap: 10px;
   }
@@ -1486,9 +1606,14 @@ body[data-mode="base"] .adv {
     font-size: 1.02rem;
   }
 
+  .site-nav {
+    gap: 2px;
+  }
+
   .site-nav a {
     padding: 8px 8px;
     min-height: 44px;
+    font-size: 0.9rem;
   }
 
   .theme-toggle {
@@ -1545,6 +1670,12 @@ body[data-mode="base"] .adv {
 
   .panel {
     padding: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand__text {
+    display: none;
   }
 }
 

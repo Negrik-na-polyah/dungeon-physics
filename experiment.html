@@ -20,18 +20,18 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="index.html" aria-label="Dungeon Physics — на главную">
         <svg class="brand__mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
           <rect width="16" height="16" fill="var(--surface-2)"/>
           <path fill="var(--gold-bright)" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
           <path fill="var(--accent)" d="M5 13V7h2v6zM9 13V7h2v6zM5 7h6v2H5z"/>
           <rect x="7" y="5" width="2" height="2" fill="var(--gold-bright)"/>
         </svg>
-        Dungeon Physics
+        <span class="brand__text">Dungeon Physics</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="index.html#catalog">Каталог</a>
-        <a href="index.html#about">О проекте</a>
+        <a href="about.html">О проекте</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Переключить тему"></button>
       </nav>
     </div>
@@ -146,9 +146,36 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <span>Dungeon Physics — учебный проект по физике и информатике, 2026.</span>
-      <span>Материалы готовятся: видео и измерения появятся после съёмки экспериментов.</span>
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <a class="brand brand--footer" href="index.html" aria-label="Dungeon Physics — на главную">
+            <svg class="brand__mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="var(--surface-2)"/>
+          <path fill="var(--gold-bright)" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
+          <path fill="var(--accent)" d="M5 13V7h2v6zM9 13V7h2v6zM5 7h6v2H5z"/>
+          <rect x="7" y="5" width="2" height="2" fill="var(--gold-bright)"/>
+        </svg>
+            <span class="brand__text">Dungeon Physics</span>
+          </a>
+          <p>Видеоразборы экспериментальных задач по физике: опыт, схема установки, таблица измерений, решение и погрешности — в одном разборе.</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="Разделы сайта">
+          <h2 class="site-footer__title">Разделы</h2>
+          <a href="index.html">Каталог разборов</a>
+          <a href="index.html?exam=ОГЭ">ОГЭ · №17</a>
+          <a href="index.html?exam=ЕГЭ">ЕГЭ · №21</a>
+          <a href="about.html">О проекте</a>
+        </nav>
+        <div class="site-footer__about">
+          <h2 class="site-footer__title">Статус</h2>
+          <p>Прототип: для пяти экспериментов готовы теория, ход опыта, погрешности и типовые ошибки. Видео, схемы и таблицы измерений появятся после съёмки.</p>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© 2026 Dungeon Physics — учебный проект по физике и информатике.</span>
+        <span>HTML · CSS · JavaScript, без фреймворков.</span>
+      </div>
     </div>
   </footer>
 

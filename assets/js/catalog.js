@@ -15,7 +15,27 @@
     examFilter: document.getElementById("exam-filter"),
     topicFilter: document.getElementById("topic-filter"),
     hudCount: document.getElementById("hud-count"),
+    hudOgeNumbers: document.getElementById("hud-oge-numbers"),
+    hudEgeNumbers: document.getElementById("hud-ege-numbers"),
   };
+
+  function pluralNumbers(value) {
+    const mod10 = value % 10;
+    const mod100 = value % 100;
+    if (mod10 === 1 && mod100 !== 11) return value + " номер";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
+      return value + " номера";
+    }
+    return value + " номеров";
+  }
+
+  function countTaskNumbers(exam) {
+    const numbers = new Set();
+    experiments.forEach(function (item) {
+      if (item.exam === exam) numbers.add(String(item.task_number));
+    });
+    return numbers.size;
+  }
 
   function normalize(text) {
     return String(text || "")
@@ -222,6 +242,16 @@
       const data = await DP.loadCatalog();
       experiments = data.experiments || [];
       if (els.hudCount) els.hudCount.textContent = String(experiments.length);
+      if (els.hudOgeNumbers) {
+        const ogeNumbers = countTaskNumbers("ОГЭ");
+        els.hudOgeNumbers.textContent = pluralNumbers(ogeNumbers);
+        els.hudOgeNumbers.classList.toggle("is-zero", ogeNumbers === 0);
+      }
+      if (els.hudEgeNumbers) {
+        const egeNumbers = countTaskNumbers("ЕГЭ");
+        els.hudEgeNumbers.textContent = pluralNumbers(egeNumbers);
+        els.hudEgeNumbers.classList.toggle("is-zero", egeNumbers === 0);
+      }
       populateTopics();
       syncExamButtons();
       render();
