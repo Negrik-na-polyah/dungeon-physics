@@ -17,6 +17,7 @@
   --accent: #f08a3c;
   --accent-ink: #1a0f06;
   --accent-soft: #33210f;
+  --water: #4f8391;
   --oge: #8bb8ff;
   --oge-soft: #1a2638;
   --ege: #c9a8f5;
@@ -59,6 +60,7 @@
   --accent: #9c4310;
   --accent-ink: #fff8ef;
   --accent-soft: #f3ddc2;
+  --water: #5f909d;
   --oge: #1d4f9c;
   --oge-soft: #dde7f4;
   --ege: #5b3a8c;
@@ -1911,7 +1913,7 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 44px 14px 14px;
+  padding: 14px;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--surface) 92%, transparent),
@@ -1923,11 +1925,6 @@ input:focus-visible {
     inset 0 0 0 3px var(--gold-dim),
     var(--shadow);
   clip-path: var(--pixel-corners);
-}
-
-.lab-card .torch {
-  top: -14px;
-  left: 24px;
 }
 
 .lab-app {
@@ -2341,10 +2338,141 @@ input:focus-visible {
   }
 }
 
-@media (max-width: 560px) {
-  .lab-card {
-    padding: 46px 12px 12px;
-  }
+/* ── D&D dungeon layer: stone, ornaments, beveled iron, water demo ── */
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 40%),
+    radial-gradient(ellipse at 50% 115%, rgba(0, 0, 0, 0.55), transparent 62%),
+    linear-gradient(color-mix(in srgb, var(--line) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 38%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 100% 42px, 84px 100%;
+}
+
+.site-header {
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.hero h1 {
+  text-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.45),
+    0 0 28px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.section-title {
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gold-dim);
+  position: relative;
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: color-mix(in srgb, var(--gold-dim) 55%, transparent);
+}
+
+.section-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.section-title h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--gold-bright);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold-dim);
+}
+
+.section-title a {
+  color: var(--gold-bright);
+}
+
+/* riveted dungeon frames */
+.card,
+.panel,
+.exp-section,
+.lab-card,
+.example-panel,
+.hud {
+  position: relative;
+}
+
+.card::before,
+.panel::before,
+.exp-section::before,
+.lab-card::before,
+.example-panel::before,
+.hud::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 11px 11px, var(--gold-bright) 0 1.7px, transparent 2.2px),
+    radial-gradient(circle at calc(100% - 11px) 11px, var(--gold-bright) 0 1.7px, transparent 2.2px),
+    radial-gradient(circle at 11px calc(100% - 11px), var(--gold-bright) 0 1.7px, transparent 2.2px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--gold-bright) 0 1.7px, transparent 2.2px);
+}
+
+.btn {
+  border-width: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, var(--gold) 12%), var(--surface));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold-bright) 22%, transparent),
+    0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.btn:hover {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold-bright) 45%, transparent),
+    0 3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.btn--primary {
+  background: linear-gradient(180deg, #ffab5e, var(--accent));
+  border-color: var(--gold-bright);
+  color: var(--accent-ink);
+}
+
+.btn--primary:hover {
+  border-color: var(--gold-bright);
+}
+
+.step {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--gold) 8%), var(--surface));
+}
+
+.water-jet {
+  animation: water-flow 1.4s ease-in-out infinite;
+}
+
+@keyframes water-flow {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.water-drop {
+  animation: water-drop 1.6s ease-in infinite;
+}
+
+.water-drop--2 { animation-delay: 0.5s; }
+.water-drop--3 { animation-delay: 1s; }
+
+@keyframes water-drop {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate(16px, 46px); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
