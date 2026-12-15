@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dungeon Physics — видеоразборы экспериментальных задач по физике</title>
   <meta name="description" content="Бесплатные видеоразборы экспериментальных задач ОГЭ №17 и ЕГЭ №21: опыт, схема, таблица измерений, решение и погрешности.">
+  <meta name="theme-color" content="#14161b">
   <script>
     try {
       var savedTheme = localStorage.getItem("dp-theme");
@@ -15,13 +16,16 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html">
-        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="currentColor" opacity=".12"/>
-          <path d="M12 52V28a20 20 0 0 1 40 0v24H40V32a8 8 0 0 0-16 0v20z" fill="var(--accent)"/>
-          <circle cx="32" cy="30" r="5" fill="var(--surface)"/>
+        <svg class="brand__mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="var(--surface-2)"/>
+          <path fill="var(--gold-bright)" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
+          <path fill="var(--accent)" d="M5 13V7h2v6zM9 13V7h2v6zM5 7h6v2H5z"/>
+          <rect x="7" y="5" width="2" height="2" fill="var(--gold-bright)"/>
         </svg>
         Dungeon Physics
       </a>
@@ -35,17 +39,47 @@
 
   <main>
     <section class="hero">
-      <div class="container">
-        <p class="eyebrow">Экспериментальные задачи · ОГЭ №17 · ЕГЭ №21</p>
-        <h1>Dungeon Physics</h1>
-        <p class="hero__lead">
-          Видеоразборы экспериментальных задач по физике: постановка опыта, схема установки,
-          таблица измерений, решение и погрешности — в одном месте.
-        </p>
-        <div class="chips">
-          <span class="chip chip--accent">Бесплатно навсегда</span>
-          <span class="chip">Без регистрации</span>
-          <span class="chip"><strong>5</strong> разборов в подготовке</span>
+      <div class="hero__layer hero__layer--grid" data-parallax data-depth="0.6" aria-hidden="true"></div>
+      <div class="hero__layer hero__layer--glow" data-parallax data-depth="0.3" aria-hidden="true"></div>
+
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="eyebrow">Экспериментальные задачи · ОГЭ №17 · ЕГЭ №21</p>
+          <h1>Dungeon Physics</h1>
+          <p class="hero__lead">
+            Видеоразборы экспериментальных задач по физике: постановка опыта, схема установки,
+            таблица измерений, решение и погрешности — в одном месте.
+          </p>
+          <div class="chips">
+            <span class="chip chip--accent">Бесплатно навсегда</span>
+            <span class="chip">Без регистрации</span>
+          </div>
+        </div>
+
+        <div class="hero__side">
+          <div class="hud-wrap">
+            <div class="torch" aria-hidden="true">
+              <canvas class="torch__sparks" width="106" height="106"></canvas>
+              <span class="torch__flame"></span>
+              <span class="torch__flame torch__flame--core"></span>
+              <span class="torch__bowl"></span>
+              <span class="torch__handle"></span>
+            </div>
+            <aside class="hud" aria-label="Сводка каталога">
+              <div class="hud__row">
+                <span class="hud__label">Экспериментов</span>
+                <span class="hud__value" id="hud-count">5</span>
+              </div>
+              <div class="hud__row">
+                <span class="hud__label">ОГЭ</span>
+                <span class="hud__value hud__value--small">№17</span>
+              </div>
+              <div class="hud__row">
+                <span class="hud__label">ЕГЭ</span>
+                <span class="hud__value hud__value--small">№21</span>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -121,5 +155,6 @@
 
   <script src="assets/js/common.js"></script>
   <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/dungeon-fx.js"></script>
 </body>
 </html>

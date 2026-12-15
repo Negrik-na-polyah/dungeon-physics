@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Разбор эксперимента — Dungeon Physics</title>
   <meta name="description" content="Видеоразбор экспериментальной задачи: схема установки, таблица измерений, решение и погрешности.">
+  <meta name="theme-color" content="#14161b">
   <script>
     try {
       var savedTheme = localStorage.getItem("dp-theme");
@@ -15,13 +16,16 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-mode="base">
+  <a class="skip-link" href="#exp">Перейти к разбору</a>
+
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html">
-        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="currentColor" opacity=".12"/>
-          <path d="M12 52V28a20 20 0 0 1 40 0v24H40V32a8 8 0 0 0-16 0v20z" fill="var(--accent)"/>
-          <circle cx="32" cy="30" r="5" fill="var(--surface)"/>
+        <svg class="brand__mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="var(--surface-2)"/>
+          <path fill="var(--gold-bright)" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
+          <path fill="var(--accent)" d="M5 13V7h2v6zM9 13V7h2v6zM5 7h6v2H5z"/>
+          <rect x="7" y="5" width="2" height="2" fill="var(--gold-bright)"/>
         </svg>
         Dungeon Physics
       </a>
@@ -64,7 +68,7 @@
 
         <div class="notice" id="exp-notice" hidden>
           <span class="notice__dot" aria-hidden="true"></span>
-          <span><strong>Черновик.</strong> Эксперимент ещё не снят: видео, схема, таблица измерений и решение появятся после съёмки.</span>
+          <span><strong>Черновик.</strong> Эксперимент ещё не снят: видео, схема, таблица измерений и решение появятся после съёмки. Теория, ход опыта, погрешности и типовые ошибки уже описаны ниже.</span>
         </div>
 
         <div class="exp-toolbar">

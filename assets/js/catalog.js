@@ -14,6 +14,7 @@
     clear: document.getElementById("search-clear"),
     examFilter: document.getElementById("exam-filter"),
     topicFilter: document.getElementById("topic-filter"),
+    hudCount: document.getElementById("hud-count"),
   };
 
   function normalize(text) {
@@ -59,6 +60,15 @@
     els.topicFilter.value = state.topic;
   }
 
+  function tokenMatches(haystack, token) {
+    if (haystack.indexOf(token) !== -1) return true;
+    if (token.length >= 5) {
+      const stem = token.slice(0, token.length - 2);
+      if (stem.length >= 3 && haystack.indexOf(stem) !== -1) return true;
+    }
+    return false;
+  }
+
   function matches(item) {
     if (state.exam !== "all" && item.exam !== state.exam) return false;
     if (state.topic !== "all" && item.topic !== state.topic) return false;
@@ -71,6 +81,8 @@
         item.exam,
         "№" + (item.task_number || ""),
         (item.equipment || []).join(" "),
+        item.theory_md || "",
+        item.procedure_md || "",
       ].join(" ")
     );
     return state.q
@@ -78,14 +90,16 @@
       .map(normalize)
       .filter(Boolean)
       .every(function (token) {
-        return haystack.indexOf(token) !== -1;
+        return tokenMatches(haystack, token);
       });
   }
 
   function cardHtml(item) {
     const equipment = (item.equipment || []).join(", ");
     return (
-      '<a class="card" href="experiment.html?id=' +
+      '<a class="card reveal" data-id="' +
+      DP.escapeHtml(item.id) +
+      '" href="experiment.html?id=' +
       encodeURIComponent(item.id) +
       '">' +
       '<div class="card__top">' +
@@ -108,7 +122,12 @@
         : "") +
       '<div class="card__foot"><span>' +
       (item.status === "published" ? "Открыть разбор" : "Готовится · открыть страницу") +
-      "</span><span>→</span></div>" +
+      "</span>" +
+      '<span class="card__seal" aria-hidden="true">' +
+      '<span class="card__seal-arrow">→</span>' +
+      '<span class="card__seal-half card__seal-half--l"></span>' +
+      '<span class="card__seal-half card__seal-half--r"></span>' +
+      "</span></div>" +
       "</a>"
     );
   }
@@ -141,6 +160,9 @@
     }
 
     els.cards.innerHTML = visible.map(cardHtml).join("");
+    document.dispatchEvent(
+      new CustomEvent("dp:cards-rendered", { detail: { root: els.cards } })
+    );
   }
 
   function syncExamButtons() {
@@ -199,6 +221,7 @@
     try {
       const data = await DP.loadCatalog();
       experiments = data.experiments || [];
+      if (els.hudCount) els.hudCount.textContent = String(experiments.length);
       populateTopics();
       syncExamButtons();
       render();

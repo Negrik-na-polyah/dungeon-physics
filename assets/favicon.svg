@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#1b1e23"/>
-  <path d="M12 52V28a20 20 0 0 1 40 0v24H40V32a8 8 0 0 0-16 0v20z" fill="#c2571a"/>
-  <circle cx="32" cy="30" r="5" fill="#f6e7d2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#14171c"/>
+  <path fill="#d6b26a" d="M3 1h10v1H3zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v10H1zM14 3h1v10h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h10v1H3z"/>
+  <rect x="7" y="3" width="2" height="1" fill="#f08a3c"/>
+  <rect x="6" y="4" width="4" height="1" fill="#f08a3c"/>
+  <rect x="6" y="5" width="4" height="2" fill="#f08a3c"/>
+  <rect x="7" y="5" width="2" height="1" fill="#f6d58a"/>
+  <path fill="#8f7a4f" d="M7 8h2v7H7zM5 8h6v1H5z"/>
+  <rect x="7" y="10" width="2" height="1" fill="#3a2a16"/>
+  <rect x="7" y="12" width="2" height="1" fill="#3a2a16"/>
 </svg>
