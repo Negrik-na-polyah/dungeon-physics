@@ -3464,3 +3464,445 @@ main {
     display: none;
   }
 }
+
+
+/* ── Catalog "how it works" 4 steps ──────────────────── */
+
+.steps--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.steps--four .step::after {
+  display: none !important;
+}
+
+/* ── Lab shell: step windows ─────────────────────────── */
+
+.lab-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.lab-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(160deg, rgba(35, 25, 17, 0.92), rgba(21, 15, 11, 0.92));
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.lab-step:hover { color: var(--parchment); border-color: var(--brass); }
+
+.lab-step.is-active {
+  color: var(--brass-hi);
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(216, 138, 50, 0.18), rgba(216, 138, 50, 0.05));
+  box-shadow: 0 0 18px rgba(216, 138, 50, 0.12);
+}
+
+.lab-step__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.lab-step__name { font-family: var(--font-head); font-size: 1rem; }
+
+.lab-window { margin-bottom: 18px; }
+
+.lab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.lab-condition .prose ol { margin-bottom: 10px; }
+
+/* ── Assembly workspace ──────────────────────────────── */
+
+.assembly-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.78fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.assembly-main {
+  position: relative;
+  padding: 12px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 8px),
+    linear-gradient(155deg, #2e1f14, #1c130d 58%, #17100b);
+  border: 1px solid var(--brass-dim);
+  box-shadow: inset 0 0 0 1px rgba(216, 138, 50, 0.09), var(--shadow);
+}
+
+.assembly-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.assembly-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.assembly-mode {
+  min-height: 42px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-2);
+  background: rgba(0, 0, 0, 0.24);
+  color: var(--muted);
+  font-family: var(--font-head);
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.assembly-mode:hover { color: var(--parchment); border-color: var(--brass); }
+
+.assembly-mode.is-active {
+  color: var(--brass-hi);
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(216, 138, 50, 0.18), rgba(216, 138, 50, 0.05));
+}
+
+.assembly-mode.is-done::after {
+  content: " ✓";
+  color: #9bd48a;
+}
+
+.assembly-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn--small { min-height: 38px; padding: 7px 12px; font-size: 0.86rem; }
+
+.assembly-scene {
+  position: relative;
+  border: 1px solid var(--line-2);
+  background: #17110c;
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+
+.assembly-mode-layer { width: 100%; }
+.assembly-mode-layer.is-hidden { display: none !important; }
+
+.assembly-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.as-slot { cursor: pointer; }
+.as-slot rect { transition: stroke 0.15s ease, fill 0.15s ease; }
+.as-slot:hover rect,
+.as-slot.is-drop-hover rect {
+  stroke: #f0b15f;
+  fill: rgba(216, 138, 50, 0.13);
+}
+.as-slot.is-flash rect { stroke: #e25c4a; fill: rgba(226, 92, 74, 0.12); }
+.as-slot.is-hidden { display: none !important; }
+
+.as-placed { cursor: pointer; }
+.as-placed:hover { filter: drop-shadow(0 0 6px rgba(240, 177, 95, 0.5)); }
+.as-placed.is-wrong rect,
+.as-placed.is-wrong path { stroke: #e25c4a !important; }
+
+.assembly-side {
+  position: relative;
+  padding: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #2b1e13, #1b140e 62%, #17110c);
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 0 0 1px rgba(216, 138, 50, 0.08), 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+.assembly-side h3 {
+  margin: 0 0 6px;
+  color: var(--brass-hi);
+  font-family: var(--font-head);
+  font-size: 1.16rem;
+}
+
+.assembly-tip {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.parts-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.part-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-2);
+  background: rgba(10, 8, 6, 0.35);
+  color: var(--parchment);
+  font-family: var(--font-ui);
+  font-size: 0.83rem;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  transition: border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+}
+
+.part-chip:hover { border-color: var(--brass); background: rgba(216, 138, 50, 0.07); }
+.part-chip:active { cursor: grabbing; }
+.part-chip.is-selected {
+  border-color: var(--brass-bright);
+  background: rgba(216, 138, 50, 0.16);
+  box-shadow: 0 0 14px rgba(216, 138, 50, 0.2);
+}
+.part-chip.is-used { opacity: 0.42; cursor: default; text-decoration: line-through; }
+
+.part-chip__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--brass-dim);
+  border-radius: 50%;
+  color: var(--brass-hi);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.part-ghost {
+  position: fixed;
+  z-index: 400;
+  transform: translate(-50%, -50%);
+  padding: 7px 12px;
+  border: 1px solid var(--brass-bright);
+  background: #2c1d12;
+  color: var(--parchment);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(216, 138, 50, 0.25);
+}
+
+body.as-dragging { cursor: grabbing; }
+body.as-dragging .as-slot rect { stroke: #d88a32; }
+
+.assembly-status {
+  min-height: 2.8em;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--brass);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.assembly-status.is-ok { border-left-color: #9bd48a; color: #d7e8c8; }
+.assembly-status.is-warn { border-left-color: #e8ba66; color: #f0d59b; }
+.assembly-status.is-err { border-left-color: #e25c4a; color: #f0b7ab; }
+
+.assembly-progress {
+  margin-bottom: 10px;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.assembly-progress__count {
+  display: block;
+  margin-bottom: 5px;
+  letter-spacing: 0.04em;
+}
+
+.assembly-progress__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.slot-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.slot-mark::before { content: "○"; color: var(--faint); }
+.slot-mark.is-ok::before { content: "✓"; color: #9bd48a; }
+.slot-mark.is-wrong::before { content: "✕"; color: #e25c4a; }
+
+/* ── Measurement panels ──────────────────────────────── */
+
+.measure-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.measure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.measure-actions .btn { flex: 1 1 170px; }
+
+.measure-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.self-check {
+  margin: 12px 0;
+  padding: 10px 0;
+  border-top: 1px dotted var(--line-2);
+  border-bottom: 1px dotted var(--line-2);
+}
+
+.self-check__label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.self-check__row { display: flex; gap: 6px; align-items: center; }
+.self-check__row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-2);
+  background: rgba(10, 8, 6, 0.55);
+  color: var(--parchment);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+.self-check__row input:focus { outline: none; border-color: var(--brass-bright); box-shadow: 0 0 0 2px rgba(216, 138, 50, 0.2); }
+
+.self-check__result {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.self-check__result.is-ok { color: #a8d894; }
+.self-check__result.is-warn { color: var(--warn); }
+
+.lab-status.is-warn { border-left-color: #e8ba66; color: #f0d59b; }
+
+.rheo-control {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: rgba(10, 8, 6, 0.32);
+}
+.rheo-control__label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+}
+.rheo-control__label strong { color: var(--brass-hi); font-family: var(--font-mono); }
+.rheo-control input[type="range"] { width: 100%; accent-color: var(--brass-bright); }
+.rheo-control__hint { margin-top: 5px; color: var(--muted); font-family: var(--font-mono); font-size: 0.74rem; }
+.rheo-control__hint.is-ok { color: #a8d894; }
+
+.measure-dials {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line-2);
+  background: #17110c;
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+
+/* light theme for assembly/measure additions */
+[data-theme="light"] .assembly-main,
+[data-theme="light"] .assembly-side {
+  background: repeating-linear-gradient(90deg, rgba(126, 85, 31, 0.035) 0 2px, transparent 2px 8px), linear-gradient(160deg, #fbf4e3, #f1e4c9);
+  border-color: var(--line-2);
+  box-shadow: inset 0 0 0 1px rgba(126, 85, 31, 0.1), 0 8px 18px rgba(70, 45, 20, 0.12);
+}
+[data-theme="light"] .assembly-mode,
+[data-theme="light"] .part-chip {
+  background: rgba(126, 85, 31, 0.05);
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+[data-theme="light"] .assembly-mode:hover,
+[data-theme="light"] .part-chip:hover { border-color: var(--brass); }
+[data-theme="light"] .assembly-mode.is-active { color: #7a4214; border-color: var(--brass); background: linear-gradient(180deg, rgba(166, 107, 41, 0.18), rgba(166, 107, 41, 0.06)); }
+[data-theme="light"] .assembly-side h3 { color: #7a4214; }
+[data-theme="light"] .assembly-tip { color: var(--muted); }
+[data-theme="light"] .assembly-status { background: rgba(126, 85, 31, 0.07); color: #33241a; border-left-color: var(--brass); }
+[data-theme="light"] .assembly-status.is-ok { color: #2f4d1f; border-left-color: #4f7a36; }
+[data-theme="light"] .assembly-status.is-warn { color: #6f4a0d; border-left-color: var(--warn-line); }
+[data-theme="light"] .assembly-status.is-err { color: #7a2a1e; border-left-color: #b24a3a; }
+[data-theme="light"] .part-chip__icon { color: #7a4214; border-color: var(--brass-dim); }
+[data-theme="light"] .self-check__row input { background: #fffaf0; color: var(--ink); border-color: var(--line-2); }
+[data-theme="light"] .self-check__result.is-ok { color: #2f4d1f; }
+[data-theme="light"] .self-check__result.is-warn { color: #6f4a0d; }
+[data-theme="light"] .rheo-control { background: rgba(255, 250, 240, 0.6); border-color: var(--line-2); }
+[data-theme="light"] .rheo-control__label { color: #33241a; }
+[data-theme="light"] .rheo-control__label strong { color: #7a4214; }
+[data-theme="light"] .lab-steps .lab-step { background: linear-gradient(160deg, #fbf4e3, #f1e4c9); border-color: var(--line-2); color: var(--muted); }
+[data-theme="light"] .lab-step.is-active { color: #7a4214; border-color: var(--brass); background: linear-gradient(180deg, rgba(166, 107, 41, 0.18), rgba(166, 107, 41, 0.06)); }
+
+@media (max-width: 1040px) {
+  .steps--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .assembly-layout,
+  .measure-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .steps--four { grid-template-columns: minmax(0, 1fr); }
+  .lab-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .assembly-main,
+  .assembly-side { padding: 9px; }
+  .part-chip { min-height: 44px; }
+}
+
+@media (max-width: 480px) {
+  .lab-step__name { font-size: 0.9rem; }
+}

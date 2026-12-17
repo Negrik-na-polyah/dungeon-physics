@@ -1,285 +1,214 @@
-/* Dungeon Physics — task catalog: filters, search, HUD counters. */
+/* Dungeon Physics — virtual labs catalog. */
 (function () {
   "use strict";
 
-  const DP = window.DP;
-  const state = { q: "", exam: "all", topic: "all" };
-  let tasks = [];
+  var state = { labs: [], q: "", exam: "all", topic: "all" };
 
-  const els = {
-    cards: document.getElementById("cards"),
-    count: document.getElementById("result-count"),
-    search: document.getElementById("search-input"),
-    searchBox: document.getElementById("search-box"),
-    clear: document.getElementById("search-clear"),
-    examFilter: document.getElementById("exam-filter"),
-    topicFilter: document.getElementById("topic-filter"),
-    hudCount: document.getElementById("hud-count"),
-    hudOgeNumbers: document.getElementById("hud-oge-numbers"),
-    hudEgeNumbers: document.getElementById("hud-ege-numbers"),
-    examCards: Array.from(document.querySelectorAll("[data-exam-card]")),
-    examCountOge: document.getElementById("exam-count-oge"),
-    examCountEge: document.getElementById("exam-count-ege"),
-  };
+  function $(id) { return document.getElementById(id); }
 
-  function pluralTasks(value) {
-    const mod10 = value % 10;
-    const mod100 = value % 100;
-    if (mod10 === 1 && mod100 !== 11) return value + " задание";
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
-      return value + " задания";
-    }
-    return value + " заданий";
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function countByExam(exam) {
-    return tasks.filter(function (task) {
-      return task.exam === exam;
-    }).length;
-  }
-
-  function setHudValue(node, value) {
-    if (!node) return;
-    node.textContent = pluralTasks(value);
-    node.classList.toggle("is-zero", value === 0);
-  }
-
-  function normalize(text) {
-    return String(text || "")
-      .toLowerCase()
-      .replace(/ё/g, "е")
-      .trim();
-  }
-
-  function tokenMatches(haystack, token) {
-    if (haystack.indexOf(token) !== -1) return true;
-    if (token.length >= 5) {
-      const stem = token.slice(0, token.length - 2);
-      if (stem.length >= 3 && haystack.indexOf(stem) !== -1) return true;
-    }
+  function tokenMatches(token, hay) {
+    if (hay.indexOf(token) !== -1) return true;
+    if (token.length >= 4 && hay.indexOf(token.slice(0, token.length - 2)) !== -1) return true;
     return false;
   }
 
-  function readStateFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    state.q = params.get("q") || "";
-    state.exam = params.get("exam") || "all";
-    state.topic = params.get("topic") || "all";
-    els.search.value = state.q;
-    els.searchBox.classList.toggle("has-value", state.q.length > 0);
-  }
-
-  function writeStateToUrl() {
-    const params = new URLSearchParams();
-    if (state.q) params.set("q", state.q);
-    if (state.exam !== "all") params.set("exam", state.exam);
-    if (state.topic !== "all") params.set("topic", state.topic);
-    const query = params.toString();
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + (query ? "?" + query : "")
-    );
-  }
-
-  function populateTopics() {
-    const topics = [];
-    tasks.forEach(function (task) {
-      if (topics.indexOf(task.topic) === -1) topics.push(task.topic);
-    });
-    topics.forEach(function (topic) {
-      const option = document.createElement("option");
-      option.value = topic;
-      option.textContent = topic;
-      els.topicFilter.appendChild(option);
-    });
-    if (state.topic !== "all" && topics.indexOf(state.topic) === -1) {
-      state.topic = "all";
-    }
-    els.topicFilter.value = state.topic;
-  }
-
-  function matches(task) {
-    if (state.exam !== "all" && task.exam !== state.exam) return false;
-    if (state.topic !== "all" && task.topic !== state.topic) return false;
-    if (!state.q) return true;
-    const haystack = normalize(
-      [
-        task.title,
-        task.summary,
-        task.topic,
-        task.exam,
-        task.fipi_task || "",
-        "№" + (task.task_number || ""),
-        task.condition_md || "",
-        task.theory_md || "",
-      ].join(" ")
-    );
-    return state.q
-      .split(/\s+/)
-      .map(normalize)
-      .filter(Boolean)
-      .every(function (token) {
-        return tokenMatches(haystack, token);
+  function renderExamCards() {
+    var grid = $("exam-grid");
+    if (!grid) return;
+    var oge = state.labs.filter(function (l) { return l.exam === "ОГЭ"; }).length;
+    var ege = state.labs.filter(function (l) { return l.exam === "ЕГЭ"; }).length;
+    grid.innerHTML =
+      '<button class="exam-card' + (state.exam === "ОГЭ" ? " is-active" : "") + '" type="button" data-exam="ОГЭ">' +
+        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span>' +
+        '<span class="exam-card__body">' +
+          '<span class="exam-card__eyebrow">ОГЭ · задание №17</span>' +
+          '<span class="exam-card__title">Экспериментальные задачи</span>' +
+          '<span class="exam-card__text">Каталог виртуальных опытов ОГЭ №17: собери установку, проведи измерения и получи ответ.</span>' +
+        '</span>' +
+        '<span class="exam-card__meta"><span class="exam-card__count">' + oge + ' ' + plural(oge, "опыт", "опыта", "опытов") + '</span><span class="exam-card__go">Смотреть задания →</span></span>' +
+      '</button>' +
+      '<button class="exam-card' + (state.exam === "ЕГЭ" ? " is-active" : "") + '" type="button" data-exam="ЕГЭ">' +
+        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></span>' +
+        '<span class="exam-card__body">' +
+          '<span class="exam-card__eyebrow">ЕГЭ · задание №21</span>' +
+          '<span class="exam-card__title">Экспериментальные задачи</span>' +
+          '<span class="exam-card__text">Виртуальные опыты ЕГЭ №21 готовятся. Пока доступны задания ОГЭ №17.</span>' +
+        '</span>' +
+        '<span class="exam-card__meta"><span class="exam-card__count">' + ege + ' ' + plural(ege, "опыт", "опыта", "опытов") + '</span><span class="exam-card__go">Скоро →</span></span>' +
+      '</button>';
+    grid.querySelectorAll(".exam-card").forEach(function (card) {
+      card.addEventListener("click", function () {
+        var exam = card.getAttribute("data-exam");
+        state.exam = state.exam === exam ? "all" : exam;
+        syncUI();
+        render();
       });
+    });
   }
 
-  function cardHtml(task) {
+  function plural(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+    return many;
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase().replace(/ё/g, "е");
+    var tokens = q ? q.split(/\s+/) : [];
+    return state.labs.filter(function (lab) {
+      if (state.exam !== "all" && lab.exam !== state.exam) return false;
+      if (state.topic !== "all" && lab.topic !== state.topic) return false;
+      if (!tokens.length) return true;
+      var hay = [lab.title, lab.summary, lab.topic, lab.exam, lab.fipi_task, lab.condition_md, (lab.equipment || []).join(" ")]
+        .join(" ").toLowerCase().replace(/ё/g, "е");
+      return tokens.every(function (t) { return tokenMatches(t, hay); });
+    });
+  }
+
+  function cardHTML(lab) {
+    var examClass = lab.exam === "ЕГЭ" ? "badge--ege" : "badge--oge";
+    var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
     return (
-      '<a class="card reveal" data-id="' +
-      DP.escapeHtml(task.id) +
-      '" href="task.html?id=' +
-      encodeURIComponent(task.id) +
-      '">' +
-      '<div class="card__top">' +
-      DP.examBadge(task.exam) +
-      '<span class="badge badge--fipi">' +
-      DP.escapeHtml(task.fipi_task || "ФИПИ: —") +
-      "</span>" +
-      '<span class="badge badge--topic">' +
-      DP.escapeHtml(task.topic) +
-      "</span>" +
-      "</div>" +
-      '<h3 class="card__title">' +
-      DP.escapeHtml(task.title) +
-      "</h3>" +
-      '<p class="card__summary">' +
-      DP.escapeHtml(task.summary) +
-      "</p>" +
-      '<div class="card__foot"><span>Задание и теория</span>' +
-      '<span class="card__seal" aria-hidden="true">' +
-      '<span class="card__seal-arrow">→</span>' +
-      "</span></div>" +
-      "</a>"
+      '<a class="card" href="lab.html?id=' + encodeURIComponent(lab.id) + '">' +
+        '<div class="card__top">' +
+          '<span class="badge ' + examClass + '">' + esc(lab.exam) + '</span>' +
+          '<span class="badge badge--num">' + esc(num) + '</span>' +
+          '<span class="badge badge--topic">' + esc(lab.topic) + '</span>' +
+          '<span class="badge badge--ready">Виртуальный опыт</span>' +
+        '</div>' +
+        '<h3 class="card__title">' + esc(lab.title) + '</h3>' +
+        '<p class="card__summary">' + esc(lab.summary) + '</p>' +
+        '<div class="card__foot">' +
+          '<span>Собрать установку →</span>' +
+          '<span class="card__seal" aria-hidden="true"><span class="card__seal-arrow">→</span></span>' +
+        '</div>' +
+      '</a>'
     );
   }
 
   function render() {
-    const visible = tasks.filter(matches);
-    els.count.textContent = "Показано " + visible.length + " из " + tasks.length;
-
-    if (!visible.length) {
-      els.cards.innerHTML =
+    var list = filtered();
+    var cards = $("cards");
+    var count = $("result-count");
+    if (count) count.textContent = "Показано " + list.length + " из " + state.labs.length;
+    if (!cards) return;
+    if (!list.length) {
+      cards.innerHTML =
         '<div class="empty"><h3>Ничего не найдено</h3>' +
-        "<p>Измени запрос или сбрось фильтр — в каталоге есть задания ОГЭ №17 и ЕГЭ №21.</p>" +
-        '<button class="btn" type="button" id="reset-filters">Сбросить фильтры</button></div>';
-      const reset = document.getElementById("reset-filters");
-      if (reset) {
-        reset.addEventListener("click", function () {
-          state.q = "";
-          state.exam = "all";
-          state.topic = "all";
-          els.search.value = "";
-          els.searchBox.classList.remove("has-value");
-          els.topicFilter.value = "all";
-          syncExamButtons();
-          writeStateToUrl();
-          render();
-        });
-      }
+        '<p>' + (state.exam === "ЕГЭ" ? "Виртуальные опыты для ЕГЭ №21 ещё готовятся. Выберите ОГЭ №17 или сбросьте фильтры." : "Попробуйте изменить запрос или сбросить фильтры.") + '</p>' +
+        '<button class="btn" type="button" id="empty-reset">Сбросить фильтры</button></div>';
+      var btn = $("empty-reset");
+      if (btn) btn.addEventListener("click", function () {
+        state.q = ""; state.exam = "all"; state.topic = "all";
+        syncUI(); render();
+      });
       return;
     }
-
-    els.cards.innerHTML = visible.map(cardHtml).join("");
-    document.dispatchEvent(
-      new CustomEvent("dp:cards-rendered", { detail: { root: els.cards } })
-    );
+    cards.innerHTML = list.map(cardHTML).join("");
   }
 
-  function syncExamButtons() {
-    if (els.examFilter) {
-      els.examFilter.querySelectorAll("button").forEach(function (btn) {
-        btn.classList.toggle("is-active", btn.dataset.exam === state.exam);
-        btn.setAttribute(
-          "aria-pressed",
-          btn.dataset.exam === state.exam ? "true" : "false"
-        );
-      });
-    }
-    els.examCards.forEach(function (card) {
-      card.classList.toggle("is-active", card.dataset.examCard === state.exam);
-      card.setAttribute(
-        "aria-pressed",
-        card.dataset.examCard === state.exam ? "true" : "false"
-      );
+  function syncUI() {
+    var input = $("search-input");
+    if (input && input.value !== state.q) input.value = state.q;
+    var box = $("search-box");
+    if (box) box.classList.toggle("has-value", !!state.q);
+    document.querySelectorAll("#exam-filter button").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-exam") === state.exam);
+    });
+    var sel = $("topic-select");
+    if (sel) sel.value = state.topic;
+    renderExamCards();
+    writeURL();
+  }
+
+  function syncFromURL() {
+    var p = new URLSearchParams(window.location.search);
+    state.q = p.get("q") || "";
+    state.exam = p.get("exam") || "all";
+    if (state.exam !== "ОГЭ" && state.exam !== "ЕГЭ") state.exam = "all";
+    state.topic = p.get("topic") || "all";
+  }
+
+  function writeURL() {
+    var p = new URLSearchParams();
+    if (state.q) p.set("q", state.q);
+    if (state.exam !== "all") p.set("exam", state.exam);
+    if (state.topic !== "all") p.set("topic", state.topic);
+    var qs = p.toString();
+    var url = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+    try { history.replaceState(null, "", url); } catch (e) {}
+  }
+
+  function initTopicSelect() {
+    var sel = $("topic-select");
+    if (!sel) return;
+    var topics = [];
+    state.labs.forEach(function (l) { if (l.topic && topics.indexOf(l.topic) === -1) topics.push(l.topic); });
+    topics.sort(function (a, b) { return a.localeCompare(b, "ru"); });
+    sel.innerHTML = '<option value="all">Все темы</option>' +
+      topics.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join("");
+    if (topics.indexOf(state.topic) === -1) state.topic = "all";
+    sel.value = state.topic;
+    sel.addEventListener("change", function () {
+      state.topic = sel.value;
+      render();
     });
   }
 
-  function showLoadError(error) {
-    els.count.textContent = "";
-    els.cards.innerHTML =
-      '<div class="empty"><h3>Каталог не загрузился</h3>' +
-      "<p>" +
-      DP.escapeHtml(error.message || "Ошибка загрузки") +
-      ". Если страница открыта напрямую из файла (file://), запусти локальный сервер: " +
-      "<code>python3 -m http.server</code> в папке проекта и открой <code>http://localhost:8000</code>.</p></div>";
-  }
+  function init() {
+    var input = $("search-input");
+    var clear = $("search-clear");
+    var box = $("search-box");
+    syncFromURL();
 
-  function bindEvents() {
-    els.search.addEventListener("input", function () {
-      state.q = els.search.value.trim();
-      els.searchBox.classList.toggle("has-value", els.search.value.length > 0);
-      writeStateToUrl();
-      render();
-    });
-
-    els.clear.addEventListener("click", function () {
-      els.search.value = "";
-      state.q = "";
-      els.searchBox.classList.remove("has-value");
-      els.search.focus();
-      writeStateToUrl();
-      render();
-    });
-
-    els.examFilter.addEventListener("click", function (event) {
-      const btn = event.target.closest("button[data-exam]");
-      if (!btn) return;
-      state.exam = btn.dataset.exam;
-      syncExamButtons();
-      writeStateToUrl();
-      render();
-    });
-
-    els.topicFilter.addEventListener("change", function () {
-      state.topic = els.topicFilter.value;
-      writeStateToUrl();
-      render();
-    });
-
-    els.examCards.forEach(function (card) {
-      card.addEventListener("click", function () {
-        const exam = card.dataset.examCard;
-        state.exam = state.exam === exam ? "all" : exam;
-        syncExamButtons();
-        writeStateToUrl();
+    fetch("data/labs.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        state.labs = data.labs || [];
+        initTopicSelect();
+        syncUI();
         render();
-        const catalog = document.getElementById("catalog");
-        if (catalog && catalog.scrollIntoView) {
-          catalog.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+      })
+      .catch(function (err) {
+        var cards = $("cards");
+        if (cards) cards.innerHTML = '<div class="empty"><h3>Не удалось загрузить базу опытов</h3><p>' + esc(err.message) + '</p></div>';
+        var count = $("result-count");
+        if (count) count.textContent = "Ошибка загрузки";
+      });
+
+    if (input) {
+      input.addEventListener("input", function () {
+        state.q = input.value;
+        if (box) box.classList.toggle("has-value", !!state.q);
+        render();
+        writeURL();
+      });
+    }
+    if (clear) {
+      clear.addEventListener("click", function () {
+        state.q = "";
+        if (input) { input.value = ""; input.focus(); }
+        if (box) box.classList.remove("has-value");
+        render(); writeURL();
+      });
+    }
+    document.querySelectorAll("#exam-filter button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.exam = b.getAttribute("data-exam");
+        syncUI(); render();
       });
     });
   }
 
-  async function init() {
-    readStateFromUrl();
-    bindEvents();
-    try {
-      const data = await DP.loadTasks();
-      tasks = data.tasks || [];
-      if (els.hudCount) els.hudCount.textContent = String(tasks.length);
-      setHudValue(els.hudOgeNumbers, countByExam("ОГЭ"));
-      setHudValue(els.hudEgeNumbers, countByExam("ЕГЭ"));
-      if (els.examCountOge) els.examCountOge.textContent = pluralTasks(countByExam("ОГЭ"));
-      if (els.examCountEge) els.examCountEge.textContent = pluralTasks(countByExam("ЕГЭ"));
-      populateTopics();
-      syncExamButtons();
-      render();
-    } catch (error) {
-      showLoadError(error);
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
