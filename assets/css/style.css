@@ -3929,3 +3929,74 @@ body.as-dragging .as-slot rect { stroke: #d88a32; }
   30% { opacity: 0.9; }
   100% { opacity: 0; transform: scale(2.6); }
 }
+
+/* ── sandbox + dungeon UI polish ───────────────────── */
+.assembly-goal {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--line-2);
+  border-left: 4px solid var(--brass-bright);
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 10px),
+    linear-gradient(150deg, rgba(216,138,50,.12), rgba(23,17,12,.25));
+  border-radius: 4px;
+}
+.assembly-goal__kicker {
+  color: var(--brass-hi);
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.assembly-goal__text { color: var(--parchment); font-family: var(--font-body); font-size: .9rem; }
+
+.sandbox-svg .sp-part { cursor: grab; }
+.sandbox-svg .sp-part:active { cursor: grabbing; }
+.sandbox-svg .sp-part:hover { filter: drop-shadow(0 0 7px rgba(240,177,95,.45)); }
+.sp-link { stroke: #c9ad7d; stroke-width: 1.6; stroke-dasharray: 4 3; opacity: .95; cursor: pointer; }
+.sp-wire { stroke: #d8b277; stroke-width: 3; stroke-linecap: round; }
+.sp-wire-hit { stroke: rgba(0,0,0,0); stroke-width: 16; cursor: pointer; }
+.sp-term { fill: #241a10; stroke: #f0b15f; stroke-width: 2.5; cursor: crosshair; }
+.sp-term:hover { stroke: #e6d1a8; }
+.sp-term.is-sel { fill: #f0b15f; stroke: #e6d1a8; }
+.sandbox-svg.is-live .sp-wire { stroke: #f0b15f; stroke-dasharray: 10 14; animation: current-flow 0.85s linear infinite; }
+.fipi-link { color: var(--brass-hi); border-bottom: 1px dashed var(--brass-dim); text-decoration: none; }
+.fipi-link:hover { color: var(--brass-bright); border-bottom-style: solid; }
+
+/* dungeon textures on interactive surfaces */
+.btn {
+  background:
+    linear-gradient(180deg, rgba(230,209,168,.08), rgba(0,0,0,.18)),
+    linear-gradient(150deg, #3a2b1c, #241a11 70%);
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 1px 0 rgba(230,209,168,.14), 0 3px 10px rgba(0,0,0,.35);
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+.btn:hover { border-color: var(--brass); box-shadow: inset 0 1px 0 rgba(230,209,168,.18), 0 0 14px rgba(216,138,50,.22); }
+.btn--primary {
+  background:
+    linear-gradient(180deg, rgba(255,220,160,.16), rgba(0,0,0,.1)),
+    linear-gradient(150deg, #a66b29, #6b4218 78%);
+  border-color: #c98a3c;
+  box-shadow: inset 0 1px 0 rgba(255,230,180,.25), 0 4px 14px rgba(0,0,0,.4), 0 0 18px rgba(216,138,50,.18);
+  text-shadow: 0 1px 2px rgba(30,15,0,.7);
+}
+.btn--primary:hover { filter: brightness(1.08); }
+.part-chip {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #2b1d12, #1d140d);
+  box-shadow: inset 0 1px 0 rgba(230,209,168,.08);
+}
+.lab-window { animation: dungeon-in .35s ease; }
+@keyframes dungeon-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.assembly-scene {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(216,138,50,.07), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 2px, transparent 2px 60px),
+    #141009;
+}

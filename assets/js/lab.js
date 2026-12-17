@@ -215,7 +215,7 @@
       '<section class="exp-section">' +
         '<h2>Оборудование</h2>' +
         '<ul class="equipment-list">' + eq + '</ul>' +
-        '<p class="exp-section__hint">Переходите к сборке: приборы нужно расставить по своим местам. Ошибиться не страшно — подсказка и пояснения помогут.</p>' +
+        '<p class="exp-section__hint">Сборка свободная: ставьте приборы как хотите, сцепляйте их и смотрите, что из этого выйдет. Правильная установка — на шаге «Ответ».</p>' +
         '<div class="lab-actions"><button class="btn btn--primary" type="button" data-goto="assembly">Начать сборку →</button></div>' +
       '</section>';
     host.querySelectorAll("[data-goto]").forEach(function (b) {
@@ -275,6 +275,7 @@
     var drag = null;
     var SVG_NS = "http://www.w3.org/2000/svg";
 
+    var partsList = Array.isArray(cfg.parts) ? cfg.parts : Object.keys(cfg.parts).map(function (k) { return cfg.parts[k]; });
     var html =
       '<div class="assembly-layout">' +
         '<div class="assembly-main">' +
@@ -650,116 +651,467 @@
     };
   }
 
+
+  /* ── Sandbox: free-form assembly ───────────────────────── */
+
+  function createSandbox(host, cfg, hooks) {
+    var SVG_NS = "http://www.w3.org/2000/svg";
+    var partsList = Array.isArray(cfg.parts) ? cfg.parts : Object.keys(cfg.parts).map(function (k) { return cfg.parts[k]; });
+    var uidSeq = 1;
+    var insts = [];
+    var links = [];
+    var drag = null;
+    var chipDrag = null;
+    var wireSel = null;
+    var spawnSeq = 0;
+
+    var html =
+      '<div class="assembly-layout">' +
+        '<div class="assembly-main">' +
+          '<div class="assembly-top">' +
+            '<div class="assembly-goal"><span class="assembly-goal__kicker">Цель сборки</span><span class="assembly-goal__text">' + esc(cfg.goal) + '</span></div>' +
+            '<div class="assembly-tools"><button class="btn btn--small" type="button" data-act="reset">Сбросить стол</button></div>' +
+          '</div>' +
+          '<div class="assembly-scene" data-scene>' +
+            '<svg viewBox="0 0 900 480" class="assembly-svg sandbox-svg" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Стол для свободной сборки">' +
+              cfg.decor +
+              '<g data-links></g>' +
+              '<g data-parts></g>' +
+            '</svg>' +
+          '</div>' +
+          '<p class="lab-stage__caption" data-caption>' + esc(cfg.tip) + '</p>' +
+        '</div>' +
+        '<aside class="assembly-side">' +
+          '<h3>Оборудование</h3>' +
+          '<p class="assembly-tip">Перетащите прибор на стол или кликните по нему. Деталь можно двигать; убрать — перетащить обратно в палитру. ' + (cfg.wire ? 'Соединяйте разъёмы: клик по одному, затем по другому. Клик по проводу разрывает его.' : 'Детали сцепляются при сближении крючками и подвесами; клик по нити разрывает сцепку.') + '</p>' +
+          '<div class="parts-tray" data-tray></div>' +
+          '<div class="assembly-status" data-status aria-live="polite"></div>' +
+          '<button class="btn btn--small" type="button" data-act="go-measure">К измерениям →</button>' +
+        '</aside>' +
+      '</div>';
+    host.innerHTML = html;
+
+    var scene = host.querySelector("[data-scene]");
+    var svgEl = scene.querySelector("svg");
+    var partsG = svgEl.querySelector("[data-parts]");
+    var linksG = svgEl.querySelector("[data-links]");
+    var tray = host.querySelector("[data-tray]");
+    var statusEl = host.querySelector("[data-status]");
+    var captionEl = host.querySelector("[data-caption]");
+
+    function setStatus(t, type) {
+      statusEl.textContent = t;
+      statusEl.className = "assembly-status" + (type ? " is-" + type : "");
+    }
+    function partDef(pid) { for (var i = 0; i < partsList.length; i += 1) if (partsList[i].id === pid) return partsList[i]; return null; }
+    function instByUid(uid) { for (var i = 0; i < insts.length; i += 1) if (insts[i].uid === uid) return insts[i]; return null; }
+    function anchorOf(uid, anchorId) {
+      var inst = instByUid(uid); if (!inst) return null;
+      var arr = partDef(inst.pid).anchors || [];
+      for (var i = 0; i < arr.length; i += 1) if (arr[i].id === anchorId) return arr[i];
+      return null;
+    }
+    function anchorWorld(uid, anchorId) {
+      var inst = instByUid(uid), a = anchorOf(uid, anchorId);
+      if (!inst || !a) return null;
+      return { x: inst.x + a.x, y: inst.y + a.y };
+    }
+    function scenePoint(cx, cy) {
+      var r = svgEl.getBoundingClientRect();
+      return { x: (cx - r.left) * (900 / r.width), y: (cy - r.top) * (480 / r.height) };
+    }
+    function notify() { if (hooks && hooks.onChange) hooks.onChange(); }
+
+    function removeLinksTouching(uid, anchorId) {
+      links = links.filter(function (L) {
+        var touch = (L.from.uid === uid && L.from.anchor === anchorId) || (L.to.uid === uid && L.to.anchor === anchorId);
+        return !touch;
+      });
+    }
+    function linkBetween(fUid, fAnch, tUid, tAnch) {
+      if (cfg.wire) {
+        for (var i = 0; i < links.length; i += 1) {
+          var L = links[i];
+          if ((L.from.uid === fUid && L.from.anchor === fAnch && L.to.uid === tUid && L.to.anchor === tAnch) ||
+              (L.from.uid === tUid && L.from.anchor === tAnch && L.to.uid === fUid && L.to.anchor === fAnch)) return;
+        }
+      } else {
+        removeLinksTouching(fUid, fAnch);
+        removeLinksTouching(tUid, tAnch);
+      }
+      links.push({ from: { uid: fUid, anchor: fAnch }, to: { uid: tUid, anchor: tAnch } });
+    }
+    function removeLink(L) {
+      links = links.filter(function (x) { return x !== L; });
+      render(); notify();
+    }
+
+    function spawn(pid, x, y) {
+      var def = partDef(pid);
+      if (def.max && countOf(pid) >= def.max) { setStatus("Все «" + def.label + "» уже на столе.", "warn"); return null; }
+      var inst = { uid: "u" + (uidSeq++), pid: pid, x: x, y: y };
+      insts.push(inst);
+      return inst;
+    }
+    function countOf(pid) { return insts.filter(function (i) { return i.pid === pid; }).length; }
+    var SPOTS = [[60, 60], [60, 180], [60, 300], [320, 60], [320, 180], [320, 300], [560, 60], [560, 180], [560, 300]];
+    function autoSpot() {
+      spawnSeq += 1;
+      var k = (spawnSeq - 1) % SPOTS.length;
+      var rep = Math.floor((spawnSeq - 1) / SPOTS.length);
+      return { x: SPOTS[k][0] + rep * 18, y: SPOTS[k][1] };
+    }
+
+    function render() {
+      partsG.innerHTML = "";
+      linksG.innerHTML = "";
+      insts.forEach(function (inst) {
+        var def = partDef(inst.pid);
+        var g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "sp-part");
+        g.setAttribute("data-uid", inst.uid);
+        g.setAttribute("transform", "translate(" + Math.round(inst.x) + "," + Math.round(inst.y) + ")");
+        g.innerHTML = def.svg;
+        if (cfg.wire) {
+          (def.anchors || []).forEach(function (a) {
+            var c = document.createElementNS(SVG_NS, "circle");
+            c.setAttribute("cx", a.x); c.setAttribute("cy", a.y); c.setAttribute("r", 8);
+            c.setAttribute("class", "sp-term" + (wireSel && wireSel.uid === inst.uid && wireSel.anchor === a.id ? " is-sel" : ""));
+            c.setAttribute("data-uid", inst.uid);
+            c.setAttribute("data-anchor", a.id);
+            g.appendChild(c);
+          });
+        }
+        partsG.appendChild(g);
+      });
+      links.forEach(function (L) {
+        var ia = instByUid(L.from.uid), ib = instByUid(L.to.uid);
+        if (!ia || !ib) return;
+        var pa = anchorWorld(L.from.uid, L.from.anchor), pb = anchorWorld(L.to.uid, L.to.anchor);
+        if (!pa || !pb) return;
+        var line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", pa.x); line.setAttribute("y1", pa.y);
+        line.setAttribute("x2", pb.x); line.setAttribute("y2", pb.y);
+        if (cfg.wire) {
+          line.setAttribute("class", "sp-wire");
+          var hit = document.createElementNS(SVG_NS, "line");
+          hit.setAttribute("x1", pa.x); hit.setAttribute("y1", pa.y);
+          hit.setAttribute("x2", pb.x); hit.setAttribute("y2", pb.y);
+          hit.setAttribute("class", "sp-wire-hit");
+          hit.addEventListener("click", function () { removeLink(L); });
+          linksG.appendChild(hit);
+        } else {
+          line.setAttribute("class", "sp-link");
+          line.addEventListener("click", function () { removeLink(L); });
+        }
+        linksG.appendChild(line);
+      });
+    }
+
+    /* chips: click or drag-to-spawn */
+    partsList.forEach(function (def) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "part-chip";
+      chip.setAttribute("data-part", def.id);
+      chip.innerHTML = '<span class="part-chip__icon" aria-hidden="true">' + esc(def.glyph) + '</span><span class="part-chip__name">' + esc(def.label) + '</span>';
+      chip.addEventListener("pointerdown", function (e) {
+        if (def.max && countOf(def.id) >= def.max) { setStatus("Все «" + def.label + "» уже на столе.", "warn"); return; }
+        e.preventDefault();
+        chipDrag = { pid: def.id, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+        try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      chip.addEventListener("pointermove", function (e) {
+        if (!chipDrag || chipDrag.pid !== def.id) return;
+        var dx = e.clientX - chipDrag.x0, dy = e.clientY - chipDrag.y0;
+        if (!chipDrag.moved && Math.sqrt(dx * dx + dy * dy) > 5) {
+          chipDrag.moved = true;
+          var gh = document.createElement("div");
+          gh.className = "part-ghost";
+          gh.textContent = def.label;
+          document.body.appendChild(gh);
+          chipDrag.ghost = gh;
+          document.body.classList.add("as-dragging");
+        }
+        if (chipDrag.moved) { chipDrag.ghost.style.left = e.clientX + "px"; chipDrag.ghost.style.top = e.clientY + "px"; }
+      });
+      chip.addEventListener("pointerup", function (e) {
+        if (!chipDrag || chipDrag.pid !== def.id) return;
+        var d = chipDrag; chipDrag = null;
+        if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+        document.body.classList.remove("as-dragging");
+        var p = scenePoint(e.clientX, e.clientY);
+        var overScene = p.x >= 0 && p.x <= 900 && p.y >= 0 && p.y <= 480 && d.moved;
+        var def2 = partDef(d.pid);
+        var inst;
+        if (overScene) inst = spawn(d.pid, p.x - def2.w / 2, p.y - def2.h / 2);
+        else inst = spawn(d.pid, autoSpot().x, autoSpot().y);
+        if (inst) { render(); notify(); setStatus("«" + def2.label + "» на столе. Перетаскивайте его, сцепляйте с другими деталями.", ""); }
+      });
+      chip.addEventListener("pointercancel", function () {
+        if (chipDrag && chipDrag.ghost && chipDrag.ghost.parentNode) chipDrag.ghost.parentNode.removeChild(chipDrag.ghost);
+        document.body.classList.remove("as-dragging");
+        chipDrag = null;
+      });
+      chip.addEventListener("click", function (e) {
+        if (e.detail !== 0) return;
+        if (def.max && countOf(def.id) >= def.max) { setStatus("Все «" + def.label + "» уже на столе.", "warn"); return; }
+        var sp = autoSpot();
+        var inst = spawn(def.id, sp.x, sp.y);
+        if (inst) { render(); notify(); setStatus("«" + def.label + "» на столе.", ""); }
+      });
+      tray.appendChild(chip);
+    });
+
+    /* part drag: pointerdown delegation on the scene */
+    scene.addEventListener("pointerdown", function (e) {
+      var g = e.target.closest ? e.target.closest(".sp-part") : null;
+      if (!g) return;
+      var inst = instByUid(g.getAttribute("data-uid"));
+      if (inst) startPartDrag(inst, e);
+    });
+
+    function startPartDrag(inst, ev) {
+      var p = scenePoint(ev.clientX, ev.clientY);
+      drag = { inst: inst, offX: p.x - inst.x, offY: p.y - inst.y, moved: false, x0: ev.clientX, y0: ev.clientY };
+      document.addEventListener("pointermove", movePartDrag);
+      document.addEventListener("pointerup", endPartDrag);
+      document.addEventListener("pointercancel", clearPartDrag);
+    }
+    function movePartDrag(ev) {
+      if (!drag) return;
+      var dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+      if (!drag.moved && Math.sqrt(dx * dx + dy * dy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      var def = partDef(drag.inst.pid);
+      var p = scenePoint(ev.clientX, ev.clientY);
+      drag.inst.x = Math.max(2, Math.min(898 - def.w, p.x - drag.offX));
+      drag.inst.y = Math.max(2, Math.min(478 - def.h, p.y - drag.offY));
+      render();
+    }
+    function endPartDrag(ev) {
+      if (!drag) return;
+      var d = drag;
+      clearPartDrag();
+      if (!d.moved) return;
+      var trayRect = tray.getBoundingClientRect();
+      var overTray = ev.clientX >= trayRect.left && ev.clientX <= trayRect.right && ev.clientY >= trayRect.top && ev.clientY <= trayRect.bottom;
+      if (overTray) {
+        insts = insts.filter(function (i) { return i.uid !== d.inst.uid; });
+        links = links.filter(function (L) { return L.from.uid !== d.inst.uid && L.to.uid !== d.inst.uid; });
+        render(); notify();
+        setStatus("«" + partDef(d.inst.pid).label + "» убран(а) со стола.", "");
+        return;
+      }
+      if (!cfg.wire) {
+        var snap = findNearestSnap(d.inst);
+        if (snap) {
+          d.inst.x = snap.tx - snap.ax;
+          d.inst.y = snap.ty - snap.ay;
+          linkBetween(snap.fUid, snap.fAnch, snap.tUid, snap.tAnch);
+          render(); notify();
+          setStatus("«" + partDef(d.inst.pid).label + "» сцеплен(а). Нити показывают соединения; клик по нити разрывает сцепку.", "");
+        } else {
+          render(); notify();
+        }
+      } else {
+        render(); notify();
+      }
+    }
+    function clearPartDrag() {
+      document.removeEventListener("pointermove", movePartDrag);
+      document.removeEventListener("pointerup", endPartDrag);
+      document.removeEventListener("pointercancel", clearPartDrag);
+      drag = null;
+    }
+    function findNearestSnap(inst) {
+      var best = null, bestD = cfg.snapDist || 70;
+      var def = partDef(inst.pid);
+      (def.anchors || []).forEach(function (a) {
+        insts.forEach(function (other) {
+          if (other.uid === inst.uid) return;
+          var od = partDef(other.pid);
+          (od.anchors || []).forEach(function (b) {
+            var ok = (a.kind === "in" && b.kind === "out" && a.pi && a.pi === b.po) ||
+                      (a.kind === "out" && b.kind === "in" && a.po && a.po === b.pi);
+            if (!ok) return;
+            var ax = inst.x + a.x, ay = inst.y + a.y;
+            var bx = other.x + b.x, by = other.y + b.y;
+            var d = Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+            if (d < bestD) {
+              bestD = d;
+              best = { d: d, ax: a.x, ay: a.y, tx: bx, ty: by,
+                fUid: a.kind === "out" ? inst.uid : other.uid, fAnch: a.kind === "out" ? a.id : b.id,
+                tUid: a.kind === "out" ? other.uid : inst.uid, tAnch: a.kind === "out" ? b.id : a.id };
+            }
+          });
+        });
+      });
+      return best;
+    }
+
+    /* wire mode: terminals and wires */
+    if (cfg.wire) {
+      scene.addEventListener("click", function (e) {
+        var t = e.target.closest ? e.target.closest(".sp-term") : null;
+        var w = e.target.closest ? e.target.closest(".sp-wire-hit, .sp-wire") : null;
+        if (w) return;
+        if (!t) { if (wireSel) { wireSel = null; render(); } return; }
+        var uid = t.getAttribute("data-uid"), anch = t.getAttribute("data-anchor");
+        if (!wireSel) {
+          wireSel = { uid: uid, anchor: anch };
+          render();
+          setStatus("Разъём выбран. Кликните по другому разъёму, чтобы провести провод.", "");
+        } else if (wireSel.uid === uid && wireSel.anchor === anch) {
+          wireSel = null; render(); setStatus("Выбор снят.", "");
+        } else {
+          linkBetween(wireSel.uid, wireSel.anchor, uid, anch);
+          wireSel = null; render(); notify();
+          setStatus("Провод проложен. Кликните по проводу, чтобы разорвать его.", "");
+        }
+      });
+    }
+
+    /* reset button + go-measure */
+    host.querySelectorAll("[data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var act = b.getAttribute("data-act");
+        if (act === "reset") {
+          insts = []; links = []; wireSel = null;
+          render(); notify();
+          setStatus("Стол очищен. Соберите установку заново.", "");
+        } else if (act === "go-measure") {
+          if (hooks && hooks.goMeasure) hooks.goMeasure();
+        }
+      });
+    });
+
+    render();
+
+    return {
+      insts: function () { return insts.map(function (i) { return { uid: i.uid, pid: i.pid, x: i.x, y: i.y }; }); },
+      links: function () { return links.map(function (L) { return { from: { uid: L.from.uid, anchor: L.from.anchor }, to: { uid: L.to.uid, anchor: L.to.anchor } }; }); },
+      anchor: anchorOf,
+      anchorWorld: anchorWorld,
+      count: countOf,
+      linkAt: function (uid, anchorId) {
+        for (var i = 0; i < links.length; i += 1) {
+          var L = links[i];
+          if ((L.from.uid === uid && L.from.anchor === anchorId) || (L.to.uid === uid && L.to.anchor === anchorId)) return L;
+        }
+        return null;
+      },
+      child: function (uid, anchorId) {
+        for (var i = 0; i < links.length; i += 1) {
+          var L = links[i];
+          if (L.from.uid === uid && L.from.anchor === anchorId) return { uid: L.to.uid, pid: instByUid(L.to.uid) ? instByUid(L.to.uid).pid : null, anchor: L.to.anchor };
+        }
+        return null;
+      },
+      parent: function (uid, anchorId) {
+        for (var i = 0; i < links.length; i += 1) {
+          var L = links[i];
+          if (L.to.uid === uid && L.to.anchor === anchorId) return { uid: L.from.uid, pid: instByUid(L.from.uid) ? instByUid(L.from.uid).pid : null, anchor: L.from.anchor };
+        }
+        return null;
+      },
+      reset: function () { insts = []; links = []; wireSel = null; render(); notify(); }
+    };
+  }
+
   /* ── Friction lab ────────────────────────────────────── */
 
   function mountFriction(lab, api) {
-    var frictionParts = [
-      { id: "stand", label: "Штатив", glyph: "Ш" },
-      { id: "rail", label: "Рейка (поверхность А)", glyph: "Р" },
-      { id: "block", label: "Брусок с крючком", glyph: "Б" },
-      { id: "weights", label: "Грузы №1–3", glyph: "Г" },
-      { id: "dyn1", label: "Динамометр №1 (±0,02 Н)", glyph: "Д1" },
-      { id: "dyn2", label: "Динамометр №2 (±0,1 Н)", glyph: "Д2" }
-    ];
+    /* ── sandbox assembly ── */
+    var frictionDecor =
+      '<rect width="900" height="480" fill="#17110c"/>' +
+      '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
 
-    var weighSvg =
-      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Стол для сборки: взвешивание">' +
-        '<rect width="900" height="480" fill="#17110c"/>' +
-        '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
-        '<g class="as-slot" data-slot="stand"><rect x="306" y="62" width="86" height="374" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="349" y="250" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Штатив</text><text x="349" y="272" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">зона 1</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="stand" data-part="stand">' +
-          '<rect x="316" y="420" width="268" height="16" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="330" y="70" width="12" height="352" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="340" y="82" width="116" height="11" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><circle cx="340" cy="88" r="8" fill="#2a1d12" stroke="#8a622f" stroke-width="1.4"/>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="dyn"><rect x="398" y="88" width="104" height="200" rx="12" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="178" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">Динамометр</text><text x="450" y="198" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">для взвешивания</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="dyn" data-part="dyn2">' +
-          '<circle cx="450" cy="96" r="11" stroke="#3b2a18" stroke-width="3"/><rect x="414" y="104" width="72" height="224" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/><rect x="424" y="116" width="52" height="188" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
-          '<g stroke="#3b2a18" stroke-width="1.2"><path d="M424 292h20M424 284.8h10M424 277.6h10M424 270.4h10M424 263.2h10M424 256h20M424 248.8h10M424 241.6h10M424 234.4h10M424 227.2h10M424 220h20M424 212.8h10M424 205.6h10M424 198.4h10M424 191.2h10M424 184h20M424 176.8h10M424 169.6h10M424 162.4h10M424 155.2h10M424 148h20M424 140.8h10M424 133.6h10M424 126.4h10M424 119.2h10M424 112h20"/></g>' +
-          '<g font-family="monospace" font-size="10" fill="#3b2a18" text-anchor="end"><text x="470" y="295">0</text><text x="470" y="259">1</text><text x="470" y="223">2</text><text x="470" y="187">3</text><text x="470" y="151">4</text><text x="470" y="115">5</text></g>' +
-          '<rect x="444" y="328" width="12" height="16" fill="#5c4226"/><path d="M450 344v10" stroke="#2a1d12" stroke-width="3"/><text x="500" y="150" fill="#e6d1a8" font-size="15" font-family="Georgia,serif">Динамометр №2</text><text x="500" y="170" fill="#b7a28a" font-size="12" font-family="monospace">вес P · ±0,1 Н</text>' +
-        '</g>' +
-        '<g class="as-placed is-hidden" data-slot="dyn" data-part="dyn1">' +
-          '<circle cx="450" cy="96" r="11" stroke="#3b2a18" stroke-width="3"/><rect x="414" y="104" width="72" height="224" rx="10" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/><rect x="424" y="116" width="52" height="188" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
-          '<text x="450" y="200" text-anchor="middle" fill="#9a4b18" font-family="monospace" font-size="14">№1</text><text x="450" y="222" text-anchor="middle" fill="#5f4a31" font-family="monospace" font-size="10">±0,02 Н</text><text x="500" y="150" fill="#f0c0a0" font-size="15" font-family="Georgia,serif">Динамометр №1</text><text x="500" y="170" fill="#b7a28a" font-size="12" font-family="monospace">не для взвешивания</text>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="block"><rect x="374" y="360" width="152" height="76" rx="8" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="403" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Брусок</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="block" data-part="block">' +
-          '<path d="M450 354c-10 6-44 6-58 18M450 354c10 6 44 6 58 18" stroke="#d8c08e" stroke-width="2" opacity=".85"/>' +
-          '<rect x="384" y="376" width="132" height="46" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/><path d="M392 384h116M392 392h116M392 400h116" stroke="#6d4b2b" stroke-width=".7" opacity=".5"/><text x="450" y="405" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">брусок с крючком</text>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="weights"><rect x="396" y="294" width="108" height="61" rx="8" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="331" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">Грузы</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="weights" data-part="weights">' +
-          '<rect x="408" y="362" width="84" height="14" rx="2" fill="#4c4c55" stroke="#1b1a20" stroke-width="1.4"/><rect x="408" y="348" width="84" height="14" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.4"/><rect x="408" y="334" width="84" height="14" rx="2" fill="#666672" stroke="#1b1a20" stroke-width="1.4"/><text x="450" y="373" text-anchor="middle" fill="#f0e2c6" font-size="9" font-family="monospace">1</text><text x="450" y="359" text-anchor="middle" fill="#f0e2c6" font-size="9" font-family="monospace">2</text><text x="450" y="345" text-anchor="middle" fill="#f0e2c6" font-size="9" font-family="monospace">3</text>' +
-        '</g>' +
-      '</svg>';
+    function dynSvgF(num, stroke) {
+      return '<circle cx="24" cy="8" r="9" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
+        '<rect x="2" y="16" width="44" height="176" rx="8" fill="#d7b072" stroke="' + stroke + '" stroke-width="2.2"/>' +
+        '<rect x="8" y="26" width="32" height="158" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+        '<g stroke="#3b2a18" stroke-width="1"><path d="M8 174h9M8 162h9M8 150h9M8 138h9M8 126h9M8 114h9M8 102h9M8 90h9M8 78h9M8 66h9M8 54h9M8 42h9M8 30h9"/></g>' +
+        '<rect x="18" y="192" width="12" height="8" fill="#5c4226"/><path d="M24 200v6" stroke="#2a1d12" stroke-width="3"/>' +
+        '<text x="24" y="100" text-anchor="middle" fill="' + stroke + '" font-family="monospace" font-size="12">№' + num + '</text>';
+    }
 
-    var slideSvg =
-      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Стол для сборки: скольжение">' +
-        '<rect width="900" height="480" fill="#17110c"/>' +
-        '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
-        '<g class="as-slot" data-slot="surface"><rect x="52" y="356" width="800" height="48" rx="8" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="452" y="386" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Рейка · поверхность А</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="surface" data-part="rail">' +
-          '<rect x="60" y="352" width="790" height="20" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><path d="M66 358H844" stroke="#e6d1a8" stroke-width="1" opacity=".35"/><g stroke="#3b2a18" stroke-width="1" opacity=".45"><path d="M84 362v10M116 362v10M148 362v10M180 362v10M212 362v10M244 362v10M276 362v10M308 362v10M340 362v10M372 362v10M404 362v10M436 362v10M468 362v10M500 362v10M532 362v10M564 362v10M596 362v10M628 362v10M660 362v10M692 362v10M724 362v10M756 362v10M788 362v10M820 362v10"/></g>' +
-          '<rect x="64" y="372" width="782" height="10" fill="#2b1c10" opacity=".85"/><g stroke="#5c4226" stroke-width="1.2" opacity=".5"><path d="M74 382l-8 12M106 382l-8 12M138 382l-8 12M170 382l-8 12M202 382l-8 12M234 382l-8 12M266 382l-8 12M298 382l-8 12M330 382l-8 12M362 382l-8 12M394 382l-8 12M426 382l-8 12M458 382l-8 12M490 382l-8 12M522 382l-8 12M554 382l-8 12M586 382l-8 12M618 382l-8 12M650 382l-8 12M682 382l-8 12M714 382l-8 12M746 382l-8 12M778 382l-8 12M810 382l-8 12M842 382l-8 12"/></g>' +
-          '<rect x="704" y="398" width="128" height="28" rx="2" fill="#2e2117" stroke="#8a622f" stroke-width="1.4"/><text x="768" y="417" text-anchor="middle" fill="#f0b15f" font-size="13" font-family="monospace">Поверхность А</text>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="block"><rect x="144" y="286" width="136" height="60" rx="8" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="212" y="322" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">Брусок</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="block" data-part="block">' +
-          '<rect x="150" y="288" width="124" height="64" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/><path d="M158 298h108M158 308h108M158 318h108M158 328h108M158 338h108" stroke="#6d4b2b" stroke-width=".7" opacity=".45"/><path d="M274 320h26" stroke="#2b1c10" stroke-width="3"/>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="weights"><rect x="164" y="222" width="96" height="58" rx="8" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="212" y="256" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="14">Грузы №1–3</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="weights" data-part="weights">' +
-          '<rect x="170" y="268" width="84" height="20" rx="2" fill="#4c4c55" stroke="#1b1a20" stroke-width="1.5"/><rect x="170" y="248" width="84" height="20" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.5"/><rect x="170" y="228" width="84" height="20" rx="2" fill="#666672" stroke="#1b1a20" stroke-width="1.5"/><text x="212" y="282" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">1</text><text x="212" y="262" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">2</text><text x="212" y="242" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">3</text>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="pull"><rect x="306" y="284" width="270" height="58" rx="8" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="441" y="308" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">Динамометр</text><text x="441" y="327" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">для силы тяги</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="pull" data-part="dyn1">' +
-          '<path d="M300 320h14" stroke="#2b1c10" stroke-width="3"/><rect x="310" y="294" width="190" height="52" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/><rect x="322" y="302" width="166" height="36" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
-          '<g stroke="#3b2a18" stroke-width="1"><path d="M334 304v10M341 304v7M349 304v7M356 304v7M364 304v7M371 304v10M379 304v7M386 304v7M394 304v7M401 304v7M409 304v10M416 304v7M424 304v7M431 304v7M439 304v7M446 304v10M454 304v7M461 304v7M469 304v7M476 304v7M484 304v10"/></g>' +
-          '<g font-family="monospace" font-size="9" fill="#3b2a18" text-anchor="middle"><text x="334" y="334">0</text><text x="371" y="334">0,5</text><text x="409" y="334">1,0</text><text x="446" y="334">1,5</text><text x="484" y="334">2,0</text></g>' +
-          '<path d="M500 320h14" stroke="#2b1c10" stroke-width="2.6"/><circle cx="522" cy="320" r="10" stroke="#3b2a18" stroke-width="2.6"/><path d="M532 320h12" stroke="#3b2a18" stroke-width="2.6"/><rect x="544" y="308" width="26" height="24" rx="5" fill="#4a3624" stroke="#2a1d12" stroke-width="1.6"/>' +
-          '<text x="405" y="280" text-anchor="middle" fill="#e6d1a8" font-size="13" font-family="Georgia,serif">Динамометр №1 · ±0,02 Н</text>' +
-        '</g>' +
-        '<g class="as-placed is-hidden" data-slot="pull" data-part="dyn2">' +
-          '<rect x="310" y="294" width="190" height="52" rx="10" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/><rect x="322" y="302" width="166" height="36" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/><text x="405" y="326" text-anchor="middle" fill="#9a4b18" font-family="monospace" font-size="14">№2 · ±0,1 Н</text><text x="405" y="280" text-anchor="middle" fill="#f0c0a0" font-size="13" font-family="Georgia,serif">Динамометр №2</text>' +
-        '</g>' +
-      '</svg>';
-
-    var frictionCfg = {
-      parts: frictionParts,
-      modes: [
-        {
-          id: "weigh", label: "Взвешивание",
-          caption: "Соберите установку для взвешивания: штатив, динамометр для измерения веса, брусок и грузы №1–3 на нём.",
-          slots: {
-            stand: { expected: "stand", accepts: ["stand"], name: "Штатив", short: "Штатив", reject: { rail: "Рейка не нужна: брусок с грузами подвешивают на штативе.", block: "Сначала закрепите штатив.", weights: "Грузы ставят на брусок.", dyn1: "Приборы размещают в своих зонах.", dyn2: "Приборы размещают в своих зонах." } },
-            dyn: { expected: "dyn2", accepts: ["dyn1", "dyn2"], name: "Динамометр для взвешивания", short: "Динамометр", wrong: { dyn1: "Динамометр №1 рассчитан на 2 Н и имеет погрешность ±0,02 Н — им измеряют силу тяги. Для взвешивания нужен динамометр №2 (±0,1 Н)." }, reject: { stand: "Штатив уже занял своё место.", rail: "Рейка здесь не нужна.", block: "Брусок подвешивают отдельно.", weights: "Грузы ставят на брусок." } },
-            block: { expected: "block", accepts: ["block"], name: "Брусок", short: "Брусок", reject: { rail: "Рейка здесь не нужна: брусок подвешен к динамометру.", stand: "Штатив — в свою зону.", weights: "Грузы ставят на брусок.", dyn1: "Динамометр — в свою зону.", dyn2: "Динамометр — в свою зону." } },
-            weights: { expected: "weights", accepts: ["weights"], name: "Грузы №1–3", short: "Грузы", reject: { rail: "Рейка здесь не нужна.", stand: "Штатив — в свою зону.", block: "Сначала закрепите брусок.", dyn1: "Динамометр — в свою зону.", dyn2: "Динамометр — в свою зону." } }
-          },
-          svg: weighSvg
-        },
-        {
-          id: "slide", label: "Скольжение",
-          caption: "Соберите установку для скольжения: рейка (поверхность А), брусок с грузами на рейке и динамометр для силы тяги справа.",
-          slots: {
-            surface: { expected: "rail", accepts: ["rail"], name: "Рейка · поверхность А", short: "Рейка А", reject: { stand: "Штатив нужен для взвешивания, а не для скольжения.", block: "Брусок ставят на рейку.", weights: "Грузы ставят на брусок.", dyn1: "Динамометр — правее бруска.", dyn2: "Динамометр — правее бруска." } },
-            block: { expected: "block", accepts: ["block"], name: "Брусок на рейке", short: "Брусок", reject: { rail: "Рейка уже на месте.", stand: "Штатив здесь не нужен.", weights: "Грузы ставят на брусок.", dyn1: "Динамометр — правее бруска.", dyn2: "Динамометр — правее бруска." } },
-            weights: { expected: "weights", accepts: ["weights"], name: "Грузы №1–3 на бруске", short: "Грузы", reject: { rail: "Рейка уже на месте.", stand: "Штатив здесь не нужен.", block: "Сначала поставьте брусок на рейку.", dyn1: "Динамометр — правее бруска.", dyn2: "Динамометр — правее бруска." } },
-            pull: { expected: "dyn1", accepts: ["dyn1", "dyn2"], name: "Динамометр для силы тяги", short: "Динамометр", wrong: { dyn2: "Динамометр №2 (±0,1 Н) предназначен для взвешивания. Для измерения силы тяги нужен динамометр №1 — он точнее (±0,02 Н)." }, reject: { rail: "Рейка уже на месте.", stand: "Штатив здесь не нужен.", block: "Брусок ставят на рейку.", weights: "Грузы ставят на брусок." } }
-          },
-          svg: slideSvg
-        }
-      ],
-      hint: "Перетащите детали из палитры в подсвеченные зоны на схеме."
+    var frictionParts = {
+      stand: { id: "stand", label: "Штатив", glyph: "Ш", w: 150, h: 400,
+        anchors: [{ id: "arm", x: 140, y: 18, kind: "out", po: "arm" }],
+        svg: '<rect x="10" y="384" width="130" height="14" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="68" y="10" width="12" height="378" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="78" y="22" width="64" height="9" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><text x="75" y="360" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">штатив</text>' },
+      rail: { id: "rail", label: "Рейка · поверхность А", glyph: "Р", w: 400, h: 46,
+        anchors: [{ id: "top", x: 200, y: 4, kind: "out", po: "sit" }],
+        svg: '<rect x="0" y="4" width="400" height="18" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><rect x="2" y="22" width="396" height="12" fill="#2b1c10" opacity=".9"/><g stroke="#5c4226" stroke-width="1.2" opacity=".5"><path d="M20 34l-8 10M52 34l-8 10M84 34l-8 10M116 34l-8 10M148 34l-8 10M180 34l-8 10M212 34l-8 10M244 34l-8 10M276 34l-8 10M308 34l-8 10M340 34l-8 10M372 34l-8 10"/></g><text x="200" y="40" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="10">поверхность А</text>' },
+      block: { id: "block", label: "Брусок с крючком", glyph: "Б", w: 64, h: 58,
+        anchors: [{ id: "top", x: 32, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 32, y: 58, kind: "out", po: "hang", pi: "sit" }, { id: "side", x: 64, y: 30, kind: "in", pi: "pull" }],
+        svg: '<path d="M32 6c-4 4-14 4-18 10M32 6c4 4 14 4 18 10" stroke="#d8c08e" stroke-width="2"/><rect x="4" y="12" width="56" height="44" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/><path d="M10 20h44M10 28h44M10 36h44M10 44h44" stroke="#6d4b2b" stroke-width=".7" opacity=".5"/><text x="32" y="40" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="9">брусок</text>' },
+      weight: { id: "weight", label: "Груз", glyph: "Г", w: 44, h: 32, max: 3,
+        anchors: [{ id: "top", x: 22, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 22, y: 32, kind: "out", po: "hang" }],
+        svg: '<rect x="2" y="6" width="40" height="22" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.6"/><text x="22" y="21" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">гр.</text><rect x="16" y="28" width="12" height="4" fill="#1b1a20"/>' },
+      dyn1: { id: "dyn1", label: "Динамометр №1 (±0,02 Н)", glyph: "Д1", w: 48, h: 206,
+        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 206, kind: "out", po: "hang" }, { id: "hook", x: 48, y: 110, kind: "out", po: "pull" }],
+        svg: dynSvgF("1", "#a34a30") },
+      dyn2: { id: "dyn2", label: "Динамометр №2 (±0,1 Н)", glyph: "Д2", w: 48, h: 206,
+        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 206, kind: "out", po: "hang" }, { id: "hook", x: 48, y: 110, kind: "out", po: "pull" }],
+        svg: dynSvgF("2", "#4a321c") }
     };
 
-    var assembly = createAssembly($("panel-assembly"), frictionCfg, {
-      onChange: function () {
-        resetMeasurements("Сборка изменилась — измерения сброшены.");
-      },
+    var sandbox = createSandbox($("panel-assembly"), {
+      parts: frictionParts,
+      decor: frictionDecor,
+      wire: false,
+      snapDist: 72,
+      goal: "Измерьте вес P: подвесьте брусок с грузами к динамометру. Для силы тяги F поставьте брусок с грузами на рейку и прицепите к бруску динамометр сбоку.",
+      tip: "Перетаскивайте приборы по столу. Крючки и подвесы сцепляются при сближении — появится нить; клик по нити разрывает сцепку."
+    }, {
+      onChange: function () { resetMeasurements("Сборка изменилась — измерения сброшены."); },
       goMeasure: function () { api.go("measure"); }
     });
+
+    function chainFrom(uid, anchorId) {
+      var out = [];
+      var node = sandbox.child(uid, anchorId);
+      var guard = 0;
+      while (node && (node.pid === "block" || node.pid === "weight") && guard < 8) {
+        out.push(node);
+        node = sandbox.child(node.uid, "bottom");
+        guard += 1;
+      }
+      return out;
+    }
+    function weighEval() {
+      var dyns = sandbox.insts().filter(function (i) { return i.pid === "dyn1" || i.pid === "dyn2"; });
+      for (var d = 0; d < dyns.length; d += 1) {
+        var chain = chainFrom(dyns[d].uid, "bottom");
+        if (chain.length) {
+          var n = 0;
+          chain.forEach(function (c) { n += 1; });
+          return { ok: true, P: Math.round(n * 1.0 * 10) / 10, instrument: dyns[d].pid, chain: chain, dP: dyns[d].pid === "dyn2" ? 0.1 : 0.02 };
+        }
+      }
+      return { ok: false, reason: "Подвесьте брусок (и грузы) к нижнему крючку динамометра." };
+    }
+    function slideEval() {
+      var rails = sandbox.insts().filter(function (i) { return i.pid === "rail"; });
+      if (!rails.length) return { ok: false, reason: "Поставьте на стол рейку (поверхность А)." };
+      var blockInst = null;
+      sandbox.insts().forEach(function (i) {
+        if (i.pid !== "block") return;
+        var par = sandbox.parent(i.uid, "bottom");
+        if (par && par.pid === "rail") blockInst = i;
+      });
+      if (!blockInst) return { ok: false, reason: "Поставьте брусок на рейку — сцепите его низ с поверхностью." };
+      var weights = [];
+      var w = sandbox.parent(blockInst.uid, "top");
+      var guard = 0;
+      while (w && w.pid === "weight" && guard < 4) { weights.push(w); w = sandbox.parent(w.uid, "top"); guard += 1; }
+      var pull = sandbox.parent(blockInst.uid, "side");
+      if (!pull || (pull.pid !== "dyn1" && pull.pid !== "dyn2")) return { ok: false, reason: "Прицепите динамометр сбоку к бруску — им будут тянуть." };
+      var P = 1.0 + weights.length * 1.0;
+      return { ok: true, F: Math.round(0.25 * P * 100) / 100, P: P, instrument: pull.pid, dF: pull.pid === "dyn1" ? 0.02 : 0.1, nWeights: weights.length };
+    }
 
     /* measurements */
     var measured = { p: null, f: null };
@@ -772,7 +1124,7 @@
         '<div class="measure-layout">' +
           '<div class="lab-stage">' +
             '<div class="lab-stage__top"><span class="lab-badge" id="fm-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
-            SVG_FRICTION_MEASURE +
+            '<div id="fm-scene-host"></div>' +
             '<div class="lab-stage__caption" id="fm-caption">Соберите установку на шаге 2, затем измерьте вес P и силу тяги F.</div>' +
           '</div>' +
           '<aside class="lab-panel">' +
@@ -816,19 +1168,73 @@
       if (el("fm-check-result")) el("fm-check-result").textContent = "";
       if (el("fm-check-result")) el("fm-check-result").className = "self-check__result";
       if (el("fm-status") && message) { el("fm-status").textContent = message; el("fm-status").className = "lab-status"; }
-      setDyn2(0); setDyn1(0); setRig(0);
+      setFmPointer("fm-w-pointer", 0); setFmPointer("fm-f-pointer", 0); setFmRig(0); setFmString(0);
       syncMeasureUI();
     }
 
-    function setDyn2(v) { var p = el("dyn2-pointer"); if (p) p.setAttribute("transform", "translate(0," + (-v * 36).toFixed(2) + ")"); }
-    function setDyn1(v) { var p = el("dyn1-pointer"); if (p) p.setAttribute("transform", "translate(" + (v * 75).toFixed(2) + ",0)"); }
-    function setRig(px) { var r = el("slide-rig"); if (r) r.setAttribute("transform", "translate(" + px.toFixed(1) + ",0)"); }
-    function showMeasureScene(which) {
-      var w = el("scene-weigh"), s = el("scene-slide");
-      if (w) w.classList.toggle("is-hidden", which !== "weigh");
-      if (s) s.classList.toggle("is-hidden", which !== "slide");
-      var b = el("fm-badge");
-      if (b) b.textContent = which === "weigh" ? "Шаг 3 · Взвешивание" : "Шаг 3 · Скольжение";
+    function setFmPointer(id, dy) { var p = el(id); if (p) p.setAttribute("transform", "translate(0," + dy.toFixed(2) + ")"); }
+    function setFmRig(px) { var r = el("fm-slide-rig"); if (r) r.setAttribute("transform", "translate(" + px.toFixed(1) + ",0)"); }
+    function setFmString(px) { var ln = el("fm-slide-string"); if (ln) ln.setAttribute("x1", (274 + px).toFixed(1)); }
+    function weighSceneSvg(wEval) {
+      var hanging = "";
+      var y = 330;
+      wEval.chain.forEach(function (c) {
+        if (c.pid === "block") {
+          hanging += '<rect x="394" y="' + y + '" width="112" height="40" rx="3" fill="#b98a52" stroke="#2b1c10" stroke-width="2"/>' +
+            '<text x="450" y="' + (y + 25) + '" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>';
+          y += 46;
+        } else {
+          hanging += '<rect x="408" y="' + y + '" width="84" height="16" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.5"/>' +
+            '<text x="450" y="' + (y + 12) + '" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="9">гр.</text>';
+          y += 20;
+        }
+      });
+      return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Взвешивание бруска с грузами">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение веса P</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр ' + (wEval.instrument === "dyn1" ? "№1 (±0,02 Н)" : "№2 (±0,1 Н)") + ' · подвешено деталей: ' + wEval.chain.length + '</text>' +
+        '<rect x="250" y="430" width="120" height="14" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="302" y="70" width="12" height="360" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><path d="M308 84H430" stroke="#7b5a32" stroke-width="6"/>' +
+        '<circle cx="450" cy="96" r="11" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
+        '<rect x="414" y="104" width="72" height="200" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/>' +
+        '<rect x="424" y="116" width="52" height="176" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+        '<g stroke="#3b2a18" stroke-width="1.2"><path d="M424 284h20M424 272h10M424 260h10M424 248h10M424 236h10M424 224h20M424 212h10M424 200h10M424 188h10M424 176h10M424 164h20M424 152h10M424 140h10M424 128h10M424 116h10"/></g>' +
+        '<g id="fm-w-pointer"><rect x="446" y="118" width="12" height="166" fill="#a34a30" opacity=".6"/></g>' +
+        '<path d="M450 304v10" stroke="#2a1d12" stroke-width="3"/>' +
+        hanging +
+      '</svg>';
+    }
+    function slideSceneSvg(sEval) {
+      var wStack = "";
+      var wy = 272;
+      for (var k = 0; k < sEval.nWeights; k += 1) {
+        wStack += '<rect x="178" y="' + wy + '" width="72" height="16" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.4"/>';
+        wy -= 18;
+      }
+      return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Скольжение бруска по рейке">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение силы тяги F</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр ' + (sEval.instrument === "dyn1" ? "№1 (±0,02 Н)" : "№2 (±0,1 Н)") + ' тянет брусок · грузов сверху: ' + sEval.nWeights + '</text>' +
+        '<rect x="60" y="352" width="790" height="20" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><rect x="64" y="372" width="782" height="10" fill="#2b1c10" opacity=".85"/>' +
+        '<g id="fm-slide-rig">' + wStack +
+          '<rect x="150" y="290" width="124" height="58" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/>' +
+          '<path d="M158 300h108M158 310h108M158 320h108M158 330h108" stroke="#6d4b2b" stroke-width=".7" opacity=".45"/>' +
+          '<text x="212" y="328" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>' +
+        '</g>' +
+        '<line id="fm-slide-string" x1="274" y1="318" x2="600" y2="318" stroke="#2a1d12" stroke-width="3"/>' +
+        '<rect x="604" y="292" width="190" height="52" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/>' +
+        '<rect x="616" y="300" width="166" height="36" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+        '<g id="fm-f-pointer"><rect x="616" y="302" width="8" height="32" fill="#a34a30" opacity=".7"/></g>' +
+        '<text x="699" y="326" text-anchor="middle" fill="#4a321c" font-family="monospace" font-size="13">№' + (sEval.instrument === "dyn1" ? "1" : "2") + '</text>' +
+        '<text x="300" y="404" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="13">Поверхность А</text>' +
+      '</svg>';
+    }
+    function renderFmScene(which) {
+      var host = el("fm-scene-host");
+      if (!host) return;
+      var w = weighEval(), sl = slideEval();
+      host.innerHTML = which === "slide" ? slideSceneSvg(sl.ok ? sl : { nWeights: 0, instrument: "dyn1" }) : weighSceneSvg(w.ok ? w : { chain: [], instrument: "dyn2" });
     }
 
     function animate(duration, onFrame, onDone) {
@@ -846,67 +1252,73 @@
 
     function syncMeasureUI() {
       if (!el("panel-measure")) return;
-      var vWeigh = assembly.getModeValid("weigh");
-      var vSlide = assembly.getModeValid("slide");
+      var w = weighEval(), sl = slideEval();
       var wb = el("fm-weigh-btn"), sb = el("fm-slide-btn");
-      if (wb) { wb.disabled = !vWeigh || measured.p !== null || busy; wb.textContent = measured.p !== null ? "✓ Вес измерен" : "▶ Измерить вес P"; }
-      if (sb) { sb.disabled = !vSlide || measured.f !== null || busy; sb.textContent = measured.f !== null ? "✓ Сила измерена" : "▶ Измерить силу F"; }
+      if (wb) { wb.disabled = !w.ok || measured.p !== null || busy; wb.textContent = measured.p !== null ? "✓ Вес измерен" : "▶ Измерить вес P"; }
+      if (sb) { sb.disabled = !sl.ok || measured.f !== null || busy; sb.textContent = measured.f !== null ? "✓ Сила измерена" : "▶ Измерить силу F"; }
       var note = el("fm-note");
       if (note) {
-        var missing = [];
-        if (!vWeigh) missing.push("взвешивание");
-        if (!vSlide) missing.push("скольжение");
-        note.textContent = missing.length
-          ? "Сначала соберите правильно установку на шаге «Сборка»: " + missing.join(" и ") + "."
-          : (measured.p !== null && measured.f !== null ? "Измерения готовы. Вычислите μ = Fтяги / P и проверьте себя — или откройте шаг «Ответ»." : "Установка собрана. Проведите оба измерения.");
+        var msgs = [];
+        if (!w.ok) msgs.push(w.reason);
+        if (!sl.ok) msgs.push(sl.reason);
+        note.textContent = msgs.length
+          ? msgs.join(" ")
+          : (measured.p !== null && measured.f !== null ? "Измерения готовы. Вычислите μ = Fтяги / P и проверьте себя — или откройте шаг «Ответ»." : "Сборка позволяет провести оба измерения. Нажимайте кнопки.");
       }
-      if (!vWeigh && measured.p === null) showMeasureScene("weigh");
+      if (measured.p === null && measured.f === null) renderFmScene("weigh");
+      else if (measured.p !== null && measured.f === null) renderFmScene("slide");
       var cap = el("fm-caption");
       if (cap) {
-        if (missing.length) cap.textContent = "Сначала соберите установку на шаге «Сборка»: " + missing.join(" и ") + ".";
-        else if (measured.p === null) cap.textContent = "Нажмите «Измерить вес P»: брусок с грузами подвешен к динамометру №2.";
-        else if (measured.f === null) cap.textContent = "Вес P измерен. Нажмите «Измерить силу F»: динамометр №1 тянет брусок равномерно по поверхности А.";
-        else cap.textContent = "Опыт завершён: P = " + fmt(M.P, 1) + " Н, F = " + fmt(M.F, 2) + " Н. Вычислите μ = Fтяги / P и сверьтесь с ответом.";
+        if (!w.ok) cap.textContent = w.reason;
+        else if (measured.p === null) cap.textContent = "Нажмите «Измерить вес P» — показание зависит от того, что вы подвесили к динамометру.";
+        else if (!sl.ok) cap.textContent = sl.reason;
+        else if (measured.f === null) cap.textContent = "Нажмите «Измерить силу F» — брусок движется равномерно по поверхности А.";
+        else cap.textContent = "Опыт завершён: P = " + fmt(measured.p, 1) + " Н, F = " + fmt(measured.f, 2) + " Н. Вычислите μ = Fтяги / P и сверьтесь с ответом.";
       }
     }
 
     function doWeigh() {
-      if (busy || measured.p !== null || !assembly.getModeValid("weigh")) return;
-      busy = true; syncMeasureUI(); showMeasureScene("weigh");
-      setStatusFm("Измеряем вес бруска с грузами динамометром №2…");
+      var w = weighEval();
+      if (busy || measured.p !== null || !w.ok) return;
+      busy = true; syncMeasureUI(); renderFmScene("weigh");
+      setStatusFm("Измеряем вес: к динамометру " + (w.instrument === "dyn1" ? "№1" : "№2") + " подвешено деталей: " + w.chain.length + "…");
       animate(1500, function (t) {
         var eased = 1 - Math.pow(1 - t, 3);
-        var v = Math.max(0, Math.min(5, M.P * eased + Math.sin(t * 24) * 0.07 * (1 - t)));
-        setDyn2(v);
+        var v = Math.max(0, Math.min(5, w.P * eased + Math.sin(t * 24) * 0.07 * (1 - t)));
+        setFmPointer("fm-w-pointer", -v * 33);
         if (el("fm-out-p")) el("fm-out-p").textContent = fmt(v, 1) + " Н";
       }, function () {
-        setDyn2(M.P);
-        measured.p = M.P;
+        setFmPointer("fm-w-pointer", -w.P * 33);
+        measured.p = w.P;
+        measured.pErr = w.dP;
         busy = false;
-        if (el("fm-out-p")) el("fm-out-p").textContent = fmt(M.P, 1) + " Н";
-        if (el("fm-j-p")) el("fm-j-p").textContent = "(" + fmt(M.P, 1) + " ± " + fmt(M.D_P, 1) + ") Н";
-        setStatusFm("Вес P = " + fmt(M.P, 1) + " Н. Теперь измерьте силу тяги F при равномерном движении.");
+        if (el("fm-out-p")) el("fm-out-p").textContent = fmt(w.P, 1) + " Н";
+        if (el("fm-j-p")) el("fm-j-p").textContent = "(" + fmt(w.P, 1) + " ± " + fmt(w.dP, w.dP >= 0.1 ? 1 : 2) + ") Н · дин. " + (w.instrument === "dyn1" ? "№1" : "№2");
+        setStatusFm("Вес P = " + fmt(w.P, 1) + " Н (динамометр " + (w.instrument === "dyn1" ? "№1" : "№2") + "). Теперь измерьте силу тяги F.");
         syncMeasureUI();
       });
     }
 
     function doSlide() {
-      if (busy || measured.f !== null || !assembly.getModeValid("slide")) return;
-      busy = true; syncMeasureUI(); showMeasureScene("slide");
-      setStatusFm("Брусок движется равномерно по поверхности А…");
+      var sl = slideEval();
+      if (busy || measured.f !== null || !sl.ok) return;
+      busy = true; syncMeasureUI(); renderFmScene("slide");
+      setStatusFm("Брусок с " + sl.nWeights + " грузом(ами) движется равномерно по поверхности А…");
       animate(4200, function (t) {
-        setRig(230 * t);
+        setFmRig(230 * t);
+        setFmString(230 * t);
         var jitter = Math.sin(t * 42) * 0.006;
-        var v = Math.max(0, M.F * Math.min(1, t * 6) + jitter * (t > 0.08 ? 1 : 0));
-        setDyn1(v);
+        var v = Math.max(0, sl.F * Math.min(1, t * 6) + jitter * (t > 0.08 ? 1 : 0));
+        setFmPointer("fm-f-pointer", v * 150);
         if (el("fm-out-f")) el("fm-out-f").textContent = fmt(v, 2) + " Н";
       }, function () {
-        setRig(230); setDyn1(M.F);
-        measured.f = M.F;
+        setFmRig(230); setFmString(230); setFmPointer("fm-f-pointer", sl.F * 150);
+        measured.f = sl.F;
+        measured.fErr = sl.dF;
         busy = false;
-        if (el("fm-out-f")) el("fm-out-f").textContent = fmt(M.F, 2) + " Н";
-        if (el("fm-j-f")) el("fm-j-f").textContent = "(" + fmt(M.F, 2) + " ± " + fmt(M.D_F, 2) + ") Н";
-        setStatusFm("Сила тяги F = " + fmt(M.F, 2) + " Н. Вычислите μ = Fтяги / P и проверьте себя.");
+        if (el("fm-out-f")) el("fm-out-f").textContent = fmt(sl.F, 2) + " Н";
+        if (el("fm-j-f")) el("fm-j-f").textContent = "(" + fmt(sl.F, 2) + " ± " + fmt(sl.dF, sl.dF >= 0.1 ? 1 : 2) + ") Н · дин. " + (sl.instrument === "dyn1" ? "№1" : "№2");
+        setStatusFm("Сила тяги F = " + fmt(sl.F, 2) + " Н (динамометр " + (sl.instrument === "dyn1" ? "№1" : "№2") + "). Вычислите μ = Fтяги / P и проверьте себя.");
         syncMeasureUI();
       });
     }
@@ -933,8 +1345,9 @@
         res.className = "self-check__result is-warn";
         return;
       }
-      if (Math.abs(val - M.MU) <= 0.011) {
-        res.textContent = "Верно! μ ≈ " + fmt(M.MU, 2) + ". Полное решение — на шаге «Ответ».";
+      var expect = measured.f / measured.p;
+      if (Math.abs(val - expect) <= 0.011) {
+        res.textContent = "Верно! μ ≈ " + fmt(expect, 2) + ". Полное решение — на шаге «Ответ».";
         res.className = "self-check__result is-ok";
       } else {
         res.textContent = "Не сходится. Проверьте: μ = Fтяги / P — разделите силу тяги на вес.";
@@ -945,7 +1358,7 @@
     function mountMeasure() {
       var host = $("panel-measure");
       host.innerHTML = measureSkeleton();
-      showMeasureScene("weigh");
+      renderFmScene("weigh");
       if (el("fm-weigh-btn")) el("fm-weigh-btn").addEventListener("click", doWeigh);
       if (el("fm-slide-btn")) el("fm-slide-btn").addEventListener("click", doSlide);
       if (el("fm-check-btn")) el("fm-check-btn").addEventListener("click", checkFriction);
@@ -1073,74 +1486,83 @@
   }
 
   function mountElectric(lab, api) {
-    var parts = [
-      { id: "source", label: "Источник тока", glyph: "И" },
-      { id: "switch", label: "Ключ", glyph: "К" },
-      { id: "rheostat", label: "Реостат", glyph: "Р" },
-      { id: "ammeter", label: "Амперметр", glyph: "A" },
-      { id: "resistor", label: "Резистор R1", glyph: "R" },
-      { id: "voltmeter", label: "Вольтметр", glyph: "V" }
-    ];
+    /* ── sandbox: instruments + wires ── */
+    var eDecor =
+      '<rect width="900" height="480" fill="#17110c"/>' +
+      '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
 
-    function toggleElectricFlow(on) {
-      var f = document.querySelector("#panel-assembly .current-flow");
-      if (f) f.classList.toggle("is-on", !!on);
+    function boxSvg(w, h, inner, label) {
+      return '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="6" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/>' +
+        inner +
+        '<text x="' + (w / 2) + '" y="' + (h + 14) + '" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="11">' + label + '</text>' +
+        '<rect x="0" y="' + (h / 2 - 5) + '" width="6" height="10" fill="#8b6a3e"/><rect x="' + (w - 6) + '" y="' + (h / 2 - 5) + '" width="6" height="10" fill="#8b6a3e"/>';
     }
 
-    function slotBox(sid, x, y, w, h, label, sub) {
-      return '<g class="as-slot" data-slot="' + sid + '"><rect x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="10" fill="rgba(216,138,50,.05)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="7 5"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">' + label + '</text>' + (sub ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 24) + '" text-anchor="middle" fill="#8f7c64" font-family="monospace" font-size="10">' + sub + '</text>' : '') + '</g>';
-    }
-    function placed(sid, part, inner) {
-      return '<g class="as-placed is-hidden" data-slot="' + sid + '" data-part="' + part + '">' + inner + '</g>';
-    }
-
-    var wires = '<g stroke="#5c4226" stroke-width="7" stroke-linecap="round"><path d="M140 150H220M290 150H365M460 150H540M610 150H720M720 150V210M720 330V360M720 360H140M140 360V280M140 240V150"/><path d="M720 200H810V240M810 340V360H720" stroke-width="5"/></g>' +
-      '<g stroke="#d8b277" stroke-width="2.4" stroke-linecap="round"><path d="M140 150H220M290 150H365M460 150H540M610 150H720M720 150V210M720 330V360M720 360H140M140 360V280M140 240V150"/><path d="M720 200H810V240M810 340V360H720" stroke-width="2"/></g>';
-
-    var circuitSvg =
-      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка электрической цепи">' +
-        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
-        wires +
-        slotBox("source", 100, 240, 80, 70, "Источник", "последовательно") +
-        '<g class="as-placed is-hidden" data-slot="source" data-part="source"><rect x="96" y="236" width="88" height="78" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><g stroke="#33241a" stroke-width="2.4"><path d="M110 252v46M122 242v66M134 252v46M146 242v66M158 252v46M170 252v46"/></g><text x="130" y="334" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="12">источник</text></g>' +
-        slotBox("switch", 220, 120, 70, 60, "Ключ", "замыкает цепь") +
-        '<g class="as-placed is-hidden" data-slot="switch" data-part="switch"><rect x="216" y="116" width="78" height="68" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><path d="M228 158l32-26" stroke="#33241a" stroke-width="3"/><circle cx="228" cy="158" r="5" fill="#33241a"/><circle cx="260" cy="132" r="5" fill="#33241a"/><text x="255" y="204" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">ключ</text></g>' +
-        slotBox("rheostat", 365, 120, 95, 60, "Реостат", "меняет сопротивление") +
-        '<g class="as-placed is-hidden" data-slot="rheostat" data-part="rheostat"><rect x="361" y="116" width="103" height="68" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><path d="M374 166l34-30 34 12" stroke="#33241a" stroke-width="2.6" fill="none"/><circle cx="442" cy="148" r="5" fill="#33241a"/><text x="412" y="204" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">реостат</text></g>' +
-        slotBox("ammeter", 540, 120, 70, 60, "Амперметр", "последовательно") +
-        '<g class="as-placed is-hidden" data-slot="ammeter" data-part="ammeter"><rect x="536" y="116" width="78" height="68" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><circle cx="575" cy="150" r="23" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="575" y="158" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="22">A</text><text x="575" y="204" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">амперметр</text></g>' +
-        slotBox("resistor", 652, 238, 96, 96, "Резистор R1", "принимает ток") +
-        '<g class="as-placed is-hidden" data-slot="resistor" data-part="resistor"><rect x="656" y="236" width="128" height="98" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><rect x="688" y="252" width="64" height="34" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="720" y="278" text-anchor="middle" fill="#33241a" font-family="monospace" font-size="16">R1</text><text x="720" y="352" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">резистор R1</text></g>' +
-        slotBox("voltmeter", 766, 250, 108, 80, "Вольтметр", "параллельно R1") +
-        '<g class="as-placed is-hidden" data-slot="voltmeter" data-part="voltmeter"><rect x="772" y="246" width="114" height="92" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><circle cx="829" cy="286" r="26" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="829" y="296" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="24">V</text><text x="829" y="356" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">вольтметр</text></g>' +
-        '<path class="current-flow" d="M140 150H220M290 150H365M460 150H540M610 150H720V210M720 330V360H140V280M140 240V150"/>' +
-        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите электрическую цепь: приборы — на свои места</text>' +
-        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">вольтметр — параллельно резистору R1, амперметр — последовательно</text>' +
-      '</svg>';
-
-    var eCfg = {
-      parts: parts,
-      modes: [{
-        id: "circuit", label: "Цепь",
-        caption: "Соберите цепь: источник, ключ, реостат, амперметр и резистор R1 — последовательно; вольтметр — параллельно резистору R1.",
-        slots: {
-          source: { expected: "source", accepts: ["source"], name: "Источник тока", short: "Источник", reject: { switch: "Ключ ставят в разрыв цепи сверху.", rheostat: "Реостат — в верхнюю ветвь.", ammeter: "Амперметр включают последовательно.", resistor: "Резистор R1 — на правой ветви.", voltmeter: "Вольтметр — параллельно резистору R1." } },
-          switch: { expected: "switch", accepts: ["switch"], name: "Ключ", short: "Ключ", reject: { source: "Источник — на левой ветви.", rheostat: "Реостат — правее ключа.", ammeter: "Амперметр — правее реостата.", resistor: "Резистор R1 — на правой ветви.", voltmeter: "Вольтметр — параллельно резистору R1." } },
-          rheostat: { expected: "rheostat", accepts: ["rheostat"], name: "Реостат", short: "Реостат", reject: { source: "Источник — слева.", switch: "Ключ — левее реостата.", ammeter: "Амперметр — правее реостата.", resistor: "Резистор R1 — на правой ветви.", voltmeter: "Вольтметр — параллельно резистору R1." } },
-          ammeter: { expected: "ammeter", accepts: ["ammeter"], name: "Амперметр", short: "Амперметр", reject: { source: "Источник — слева.", switch: "Ключ — левее.", rheostat: "Реостат — левее амперметра.", resistor: "Резистор R1 — на правой ветви.", voltmeter: "Вольтметр включают параллельно резистору R1, а не в разрыв цепи." } },
-          resistor: { expected: "resistor", accepts: ["resistor"], name: "Резистор R1", short: "R1", reject: { source: "Источник — слева.", switch: "Ключ — в верхней ветви.", rheostat: "Реостат — в верхней ветви.", ammeter: "Амперметр — в верхней ветви.", voltmeter: "Вольтметр — в параллельной ветви справа." } },
-          voltmeter: { expected: "voltmeter", accepts: ["voltmeter"], name: "Вольтметр", short: "Вольтметр", reject: { source: "Источник — слева.", switch: "Ключ — в верхней ветви.", rheostat: "Реостат — в верхней ветви.", ammeter: "Амперметр включают последовательно, а вольтметр — параллельно резистору R1.", resistor: "Резистор R1 — на основной правой ветви." } }
-        },
-        svg: circuitSvg
-      }],
-      hint: "Перетащите приборы из палитры на отмеченные места схемы."
+    var eParts = {
+      source: { id: "source", label: "Источник тока (4,5 В)", glyph: "И", w: 96, h: 78, max: 1,
+        anchors: [{ id: "p", x: 0, y: 39, kind: "term" }, { id: "n", x: 96, y: 39, kind: "term" }],
+        svg: boxSvg(96, 78, '<g stroke="#33241a" stroke-width="2.4"><path d="M18 26v26M30 20v38M42 26v26M54 20v38M66 26v26M78 26v26"/></g><text x="22" y="70" fill="#9a4b18" font-family="monospace" font-size="12">+</text><text x="80" y="70" fill="#33241a" font-family="monospace" font-size="12">−</text>', "источник") },
+      switch: { id: "switch", label: "Ключ", glyph: "К", w: 78, h: 68, max: 1,
+        anchors: [{ id: "a", x: 0, y: 34, kind: "term" }, { id: "b", x: 78, y: 34, kind: "term" }],
+        svg: boxSvg(78, 68, '<path d="M30 48l26-22" stroke="#33241a" stroke-width="3"/><circle cx="30" cy="48" r="5" fill="#33241a"/><circle cx="56" cy="26" r="5" fill="#33241a"/>', "ключ") },
+      rheostat: { id: "rheostat", label: "Реостат (0–10 Ом)", glyph: "Р", w: 103, h: 68, max: 1,
+        anchors: [{ id: "a", x: 0, y: 34, kind: "term" }, { id: "b", x: 103, y: 34, kind: "term" }],
+        svg: boxSvg(103, 68, '<path d="M16 58l34-30 34 12" stroke="#33241a" stroke-width="2.6" fill="none"/><circle cx="84" cy="40" r="5" fill="#33241a"/>', "реостат") },
+      ammeter: { id: "ammeter", label: "Амперметр", glyph: "A", w: 78, h: 68, max: 1,
+        anchors: [{ id: "in", x: 0, y: 34, kind: "term" }, { id: "out", x: 78, y: 34, kind: "term" }],
+        svg: boxSvg(78, 68, '<circle cx="39" cy="34" r="23" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="39" y="42" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="22">A</text>', "амперметр") },
+      resistor: { id: "resistor", label: "Резистор R1 (5 Ом)", glyph: "R", w: 88, h: 56, max: 1,
+        anchors: [{ id: "a", x: 0, y: 28, kind: "term" }, { id: "b", x: 88, y: 28, kind: "term" }],
+        svg: boxSvg(88, 56, '<rect x="28" y="16" width="32" height="24" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="44" y="34" text-anchor="middle" fill="#33241a" font-family="monospace" font-size="13">R1</text>', "резистор R1") },
+      voltmeter: { id: "voltmeter", label: "Вольтметр", glyph: "V", w: 88, h: 68, max: 1,
+        anchors: [{ id: "v1", x: 0, y: 34, kind: "term" }, { id: "v2", x: 88, y: 34, kind: "term" }],
+        svg: boxSvg(88, 68, '<circle cx="44" cy="34" r="23" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="44" y="42" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="22">V</text>', "вольтметр") }
     };
 
-    var assembly = createAssembly($("panel-assembly"), eCfg, {
-      onChange: function (mode, validMap) { toggleElectricFlow(validMap && validMap[mode]); resetElectricMeasurements("Сборка изменилась — измерения сброшены."); },
+    var sandbox = createSandbox($("panel-assembly"), {
+      parts: eParts,
+      decor: eDecor,
+      wire: true,
+      goal: "Соберите цепь проводами: источник(+) → ключ → реостат → амперметр → резистор R1 → источник(−). Вольтметр подключите параллельно резистору R1.",
+      tip: "Расставьте приборы, затем кликайте по разъёмам (кружки на краях): сначала один, потом другой — проложится провод. Клик по проводу разрывает его."
+    }, {
+      onChange: function () { toggleElectricFlow(); resetElectricMeasurements("Сборка изменилась — измерения сброшены."); },
       goMeasure: function () { api.go("measure"); }
     });
+
+    function eInst(pid) {
+      var arr = sandbox.insts().filter(function (i) { return i.pid === pid; });
+      return arr.length ? arr[0] : null;
+    }
+    function eWire(pidA, anchA, pidB, anchB) {
+      var a = eInst(pidA), b = eInst(pidB);
+      if (!a || !b) return false;
+      var Ls = sandbox.links();
+      for (var i = 0; i < Ls.length; i += 1) {
+        var L = Ls[i];
+        if ((L.from.uid === a.uid && L.from.anchor === anchA && L.to.uid === b.uid && L.to.anchor === anchB) ||
+            (L.from.uid === b.uid && L.from.anchor === anchB && L.to.uid === a.uid && L.to.anchor === anchA)) return true;
+      }
+      return false;
+    }
+    function circuitState() {
+      var short = eWire("source", "p", "source", "n");
+      var loop = eWire("source", "p", "switch", "a") && eWire("switch", "b", "rheostat", "a") && eWire("rheostat", "b", "ammeter", "in") && eWire("ammeter", "out", "resistor", "a") && eWire("resistor", "b", "source", "n");
+      var volt = (eWire("voltmeter", "v1", "resistor", "a") && eWire("voltmeter", "v2", "resistor", "b")) || (eWire("voltmeter", "v1", "resistor", "b") && eWire("voltmeter", "v2", "resistor", "a"));
+      return { short: short, loop: loop, volt: volt };
+    }
+    function missingSeries() {
+      var pairs = [["source", "p", "switch", "a"], ["switch", "b", "rheostat", "a"], ["rheostat", "b", "ammeter", "in"], ["ammeter", "out", "resistor", "a"], ["resistor", "b", "source", "n"]];
+      var miss = 0;
+      pairs.forEach(function (pr) { if (!eWire(pr[0], pr[1], pr[2], pr[3])) miss += 1; });
+      return miss;
+    }
+    function toggleElectricFlow() {
+      var cs = circuitState();
+      var svgEl = document.querySelector("#panel-assembly .sandbox-svg");
+      if (svgEl) svgEl.classList.toggle("is-live", cs.loop && !cs.short);
+    }
 
     /* electric measurements */
     var E = { EMF: 4.5, R1: 5.0, RHEO_MAX: 10, TARGET_I: 0.5, D_I: 0.02, D_U: 0.1, T: 300 };
@@ -1199,44 +1621,58 @@
 
     function updateLiveMeters() {
       if (!eel("em-rheo")) return;
+      var cs = circuitState();
       var rr = parseFloat(eel("em-rheo").value);
-      var i = currentFor(rr);
-      var u = voltageFor(i);
+      var i = cs.short ? null : (cs.loop ? currentFor(rr) : 0);
+      var u = (cs.volt && cs.loop && !cs.short) ? voltageFor(currentFor(rr)) : null;
       if (eel("em-rheo-val")) eel("em-rheo-val").textContent = fmt(rr, 1) + " Ом";
-      if (eel("em-out-i")) eel("em-out-i").textContent = fmt(i, 2) + " А";
-      if (eel("em-out-u")) eel("em-out-u").textContent = fmt(u, 2) + " В";
+      if (eel("em-out-i")) eel("em-out-i").textContent = cs.short ? "КЗ!" : (cs.loop ? fmt(i, 2) + " А" : "0,00 А (цепь разомкнута)");
+      if (eel("em-out-u")) eel("em-out-u").textContent = u === null ? "—" : fmt(u, 2) + " В";
       var ni = eel("em-needle-i"), nu = eel("em-needle-u");
-      if (ni) ni.setAttribute("transform", "rotate(" + dialAngle(i, 1.0).toFixed(1) + " 240 220)");
-      if (nu) nu.setAttribute("transform", "rotate(" + dialAngle(u, 5.0).toFixed(1) + " 660 220)");
-      var ok = Math.abs(i - E.TARGET_I) <= 0.005;
+      if (ni) ni.setAttribute("transform", "rotate(" + dialAngle(cs.loop && !cs.short ? i : 0, 1.0).toFixed(1) + " 240 220)");
+      if (nu) nu.setAttribute("transform", "rotate(" + dialAngle(u === null ? 0 : u, 5.0).toFixed(1) + " 660 220)");
+      var ok = !cs.short && cs.loop && Math.abs(currentFor(rr) - E.TARGET_I) <= 0.005;
       var hint = eel("em-target-hint");
       if (hint) {
-        hint.textContent = measured.done ? "Измерения зафиксированы" : (ok ? "Ток 0,50 А установлен — можно фиксировать измерения" : "Ток " + fmt(i, 2) + " А · установите 0,50 А");
+        var ht;
+        if (measured.done) ht = "Измерения зафиксированы";
+        else if (cs.short) ht = "Короткое замыкание — разорвите провод между клеммами источника";
+        else if (!cs.loop) ht = "Цепь разомкнута — тока нет (проверьте провода)";
+        else if (!cs.volt) ht = "Вольтметр не подключён параллельно R1 — напряжения нет";
+        else if (ok) ht = "Ток 0,50 А установлен — можно фиксировать измерения";
+        else ht = "Ток " + fmt(currentFor(rr), 2) + " А · установите 0,50 А";
+        hint.textContent = ht;
         hint.className = "rheo-control__hint" + (ok ? " is-ok" : "");
       }
       var fix = eel("em-fix-btn");
       if (fix) {
-        var validAss = assembly.getModeValid("circuit");
-        fix.disabled = !validAss || !ok || measured.done;
+        fix.disabled = !(ok && cs.volt) || measured.done;
         fix.textContent = measured.done ? "✓ Измерения зафиксированы" : "▶ Зафиксировать измерения";
       }
-      if (eel("em-rheo")) eel("em-rheo").disabled = measured.done || !assembly.getModeValid("circuit");
+      if (eel("em-rheo")) eel("em-rheo").disabled = measured.done;
     }
 
     function syncElectricUI() {
       if (!eel("panel-measure")) return;
-      var valid = assembly.getModeValid("circuit");
+      var cs = circuitState();
       var note = eel("em-note");
-      if (note) note.textContent = valid ? (measured.done ? "Измерения готовы. Вычислите A = U·I·t и проверьте себя — или откройте шаг «Ответ»." : "Цепь собрана. Замкните ключ (он уже в цепи) и установите ток 0,50 А ползунком реостата.") : "Сначала соберите правильно электрическую цепь на шаге «Сборка».";
+      if (note) {
+        if (measured.done) note.textContent = "Измерения готовы. Вычислите A = U·I·t и проверьте себя — или откройте шаг «Ответ».";
+        else if (cs.short) note.textContent = "Короткое замыкание: источник соединён сам с собой. Разорвите этот провод на шаге «Сборка».";
+        else if (!cs.loop) note.textContent = "Последовательная цепь не замкнута (не хватает " + missingSeries() + " проводов). Вернитесь к сборке и соедините: источник(+) → ключ → реостат → амперметр → R1 → источник(−).";
+        else if (!cs.volt) note.textContent = "Цепь замкнута, но вольтметр не подключён параллельно резистору R1 — без него не измерить U. Добавьте два провода к вольтметру.";
+        else note.textContent = "Цепь собрана верно. Ползунком реостата установите ток 0,50 А.";
+      }
       var rheo = eel("em-rheo");
-      if (rheo) rheo.disabled = measured.done || !valid;
+      if (rheo) rheo.disabled = measured.done;
       var cap = eel("em-caption");
       if (cap) {
-        cap.textContent = !valid
-          ? "Сначала соберите электрическую цепь на шаге «Сборка»."
-          : (measured.done
-            ? "Измерения зафиксированы: I = 0,50 А, U = 2,50 В, t = 5 мин. Вычислите A = U·I·t."
-            : "Ключ замкнут. Ползунком реостата установите силу тока 0,50 А — следите за амперметром.");
+        cap.textContent = measured.done
+          ? "Измерения зафиксированы: I = 0,50 А, U = 2,50 В, t = 5 мин. Вычислите A = U·I·t."
+          : (cs.short ? "Короткое замыкание — разорвите лишний провод."
+            : (!cs.loop ? "Цепь разомкнута — соберите последовательную цепь на шаге «Сборка»."
+              : (!cs.volt ? "Подключите вольтметр параллельно резистору R1 (два провода)."
+                : "Ключ замкнут. Ползунком реостата установите силу тока 0,50 А — следите за амперметром.")));
       }
       updateLiveMeters();
     }
@@ -1254,9 +1690,13 @@
     }
 
     function fixElectric() {
-      if (measured.done || !assembly.getModeValid("circuit")) return;
+      if (measured.done) return;
+      var cs = circuitState();
       var rr = parseFloat(eel("em-rheo").value);
       var i = currentFor(rr), u = voltageFor(i);
+      if (cs.short) { if (eel("em-status")) { eel("em-status").textContent = "Короткое замыкание — сначала исправьте цепь на шаге «Сборка»."; eel("em-status").className = "lab-status is-warn"; } return; }
+      if (!cs.loop) { if (eel("em-status")) { eel("em-status").textContent = "Цепь разомкнута — тока нет. Соберите последовательную цепь."; eel("em-status").className = "lab-status is-warn"; } return; }
+      if (!cs.volt) { if (eel("em-status")) { eel("em-status").textContent = "Вольтметр не подключён параллельно R1 — нечем измерить напряжение."; eel("em-status").className = "lab-status is-warn"; } return; }
       if (Math.abs(i - E.TARGET_I) > 0.005) {
         if (eel("em-status")) { eel("em-status").textContent = "Сначала установите силу тока 0,50 А с помощью реостата."; eel("em-status").className = "lab-status is-warn"; }
         return;
@@ -1350,7 +1790,7 @@
     mountElectricAnswer();
 
     return {
-      onShow: function (panel) { if (panel === "measure") syncElectricUI(); else if (panel === "assembly") toggleElectricFlow(assembly.getModeValid("circuit")); }
+      onShow: function (panel) { if (panel === "measure") syncElectricUI(); else if (panel === "assembly") toggleElectricFlow(); }
     };
   }
 
@@ -1365,72 +1805,56 @@
       { id: "cylinder", label: "Цилиндр №1", glyph: "Ц" }
     ];
 
-    var massSvg =
-      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка: измерение массы цилиндра">' +
-        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
-        '<g class="as-slot" data-slot="cylinder"><rect x="398" y="204" width="104" height="124" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="262" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Цилиндр</text><text x="450" y="283" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">на чашу весов</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="cylinder" data-part="cylinder">' +
-          '<rect x="422" y="238" width="56" height="96" rx="7" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="450" cy="240" rx="28" ry="7" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><path d="M436 252v68M444 252v68" stroke="#c8c8d2" stroke-width="1.2" opacity=".5"/><text x="450" y="293" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="15">№1</text><path d="M450 238V222" stroke="#c9ad7d" stroke-width="2"/>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="balance"><rect x="250" y="336" width="400" height="96" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="384" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="17">Весы</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="balance" data-part="balance">' +
-          '<rect x="308" y="334" width="284" height="24" rx="5" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="330" y="358" width="240" height="66" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/><rect x="352" y="370" width="196" height="42" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/><text x="562" y="378" fill="#e6d1a8" font-family="Georgia,serif" font-size="15">Весы</text>' +
-        '</g>' +
-        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите установку для измерения массы цилиндра</text>' +
-        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">цилиндр кладут на чашу весов</text>' +
-      '</svg>';
+    /* ── sandbox: весы, мензурка, стакан, цилиндр ── */
+    var dDecor =
+      '<rect width="900" height="480" fill="#17110c"/>' +
+      '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
 
-    var volSvg =
-      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка: измерение объёма цилиндра">' +
-        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
-        '<g class="as-slot" data-slot="menzurka"><rect x="352" y="150" width="180" height="282" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="442" y="294" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="17">Мензурка</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="menzurka" data-part="menzurka">' +
-          '<rect x="390" y="170" width="100" height="248" rx="6" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2.2"/><rect x="396" y="312" width="88" height="100" fill="#4f7f8a" opacity=".55"/><path d="M396 312H484" stroke="#9cc7d0" stroke-width="1.6"/><g stroke="#d8c08e" stroke-width="1" opacity=".8"><path d="M474 200h16M474 225h10M474 250h16M474 275h10M474 300h16M474 325h10M474 350h16M474 375h10"/></g><text x="352" y="200" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">Мензурка</text>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="water"><rect x="558" y="270" width="150" height="158" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="633" y="344" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Стакан</text><text x="633" y="364" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">с водой</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="water" data-part="water">' +
-          '<path d="M584 282H672L664 414H592Z" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/><path d="M588 330H668L662 410H594Z" fill="#4f7f8a" opacity=".6"/><path d="M588 330H668" stroke="#9cc7d0" stroke-width="1.4"/><text x="628" y="440" text-anchor="middle" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">стакан с водой</text>' +
-        '</g>' +
-        '<g class="as-slot" data-slot="cylinder"><rect x="388" y="74" width="108" height="68" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="442" y="112" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Цилиндр</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="cylinder" data-part="cylinder">' +
-          '<path d="M442 70V150" stroke="#d8c08e" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="424" y="150" width="36" height="74" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2"/><text x="442" y="193" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="11">№1</text>' +
-        '</g>' +
-        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите установку для измерения объёма цилиндра</text>' +
-        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">цилиндр опускают в мензурку с водой из стакана</text>' +
-      '</svg>';
-
-    var denCfg = {
-      parts: parts,
-      modes: [
-        {
-          id: "mass", label: "Масса",
-          caption: "Соберите установку для измерения массы: весы и цилиндр на чаше весов.",
-          slots: {
-            cylinder: { expected: "cylinder", accepts: ["cylinder"], name: "Цилиндр на чаше весов", short: "Цилиндр", reject: { balance: "Весы — в свою зону.", menzurka: "Мензурка нужна для объёма, а не для массы.", water: "Стакан с водой нужен для измерения объёма." } },
-            balance: { expected: "balance", accepts: ["balance"], name: "Весы", short: "Весы", reject: { cylinder: "Цилиндр кладут на чашу.", menzurka: "Мензурка здесь не нужна.", water: "Стакан с водой здесь не нужен." } }
-          },
-          svg: massSvg
-        },
-        {
-          id: "volume", label: "Объём",
-          caption: "Соберите установку для измерения объёма: мензурка, стакан с водой и цилиндр №1.",
-          slots: {
-            menzurka: { expected: "menzurka", accepts: ["menzurka"], name: "Мензурка", short: "Мензурка", reject: { balance: "Весы нужны для массы.", water: "Стакан ставят отдельно.", cylinder: "Цилиндр опускают в мензурку." } },
-            water: { expected: "water", accepts: ["water"], name: "Стакан с водой", short: "Стакан", reject: { balance: "Весы здесь не нужны.", menzurka: "Мензурка уже на месте.", cylinder: "Цилиндр опускают в мензурку." } },
-            cylinder: { expected: "cylinder", accepts: ["cylinder"], name: "Цилиндр №1", short: "Цилиндр", reject: { balance: "Весы здесь не нужны.", menzurka: "Мензурка уже на месте.", water: "Стакан уже на месте." } }
-          },
-          svg: volSvg
-        }
-      ],
-      hint: "Перетащите нужные приборы из палитры на места."
+    var dParts = {
+      balance: { id: "balance", label: "Весы", glyph: "В", w: 260, h: 120, max: 1,
+        anchors: [{ id: "pan", x: 130, y: 0, kind: "out", po: "pan" }],
+        svg: '<rect x="20" y="0" width="220" height="20" rx="5" fill="#4a3624" stroke="#7b5a32" stroke-width="2"/>' +
+          '<rect x="40" y="20" width="180" height="88" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/>' +
+          '<rect x="56" y="32" width="148" height="34" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
+          '<text x="130" y="55" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="15">0,0 г</text>' +
+          '<text x="130" y="100" text-anchor="middle" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">Весы</text>' },
+      menzurka: { id: "menzurka", label: "Мензурка", glyph: "М", w: 110, h: 150, max: 1,
+        anchors: [{ id: "rim", x: 55, y: 0, kind: "out", po: "rim" }],
+        svg: '<rect x="32" y="0" width="46" height="140" rx="4" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2.2"/>' +
+          '<rect x="37" y="86" width="36" height="50" fill="#4f7f8a" opacity=".55"/><path d="M37 86H73" stroke="#9cc7d0" stroke-width="1.4"/>' +
+          '<g stroke="#d8c08e" stroke-width="1"><path d="M80 20h14M80 45h10M80 70h14M80 95h10M80 120h14"/></g>' +
+          '<text x="55" y="152" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">мензурка</text>' },
+      water: { id: "water", label: "Стакан с водой", glyph: "С", w: 110, h: 90, max: 1,
+        anchors: [],
+        svg: '<path d="M20 4H90L84 88H26Z" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/>' +
+          '<path d="M24 40H86L81 84H29Z" fill="#4f7f8a" opacity=".6"/><path d="M24 40H86" stroke="#9cc7d0" stroke-width="1.4"/>' +
+          '<text x="55" y="100" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">вода</text>' },
+      cylinder: { id: "cylinder", label: "Цилиндр №1", glyph: "Ц", w: 56, h: 96, max: 1,
+        anchors: [{ id: "top", x: 28, y: 0, kind: "in", pi: "rim" }, { id: "bottom", x: 28, y: 96, kind: "in", pi: "pan" }],
+        svg: '<rect x="4" y="10" width="48" height="86" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="28" cy="12" rx="24" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="28" y="60" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="14">№1</text>' }
     };
 
-    var assembly = createAssembly($("panel-assembly"), denCfg, {
+    var sandbox = createSandbox($("panel-assembly"), {
+      parts: dParts,
+      decor: dDecor,
+      wire: false,
+      snapDist: 72,
+      goal: "Положите цилиндр №1 на чашу весов и измерьте массу. Затем опустите цилиндр в мензурку (воду налейте из стакана) и измерьте объём.",
+      tip: "Перетаскивайте приборы по столу. Цилиндр цепляется к чаше весов или к горлышку мензурки при сближении; клик по нити разрывает сцепку."
+    }, {
       onChange: function () { resetDenMeasure("Сборка изменилась — измерения сброшены."); },
       goMeasure: function () { api.go("measure"); }
     });
+
+    function denEval() {
+      var cyls = sandbox.insts().filter(function (i) { return i.pid === "cylinder"; });
+      if (!cyls.length) return { onPan: false, inMenz: false };
+      var cyl = cyls[0];
+      var pb = sandbox.parent(cyl.uid, "bottom");
+      var pt = sandbox.parent(cyl.uid, "top");
+      return { onPan: !!(pb && pb.pid === "balance"), inMenz: !!(pt && pt.pid === "menzurka") };
+    }
 
     var D = { M: 54.0, V1: 40, V2: 60, V: 20, RHO: 2.7, D_M: 0.1, D_V: 2, D_RHO: 0.3 };
     var measured = { m: null, v: null };
@@ -1528,7 +1952,8 @@
 
     function syncDenUI() {
       if (!dEl("panel-measure")) return;
-      var vm = assembly.getModeValid("mass"), vv = assembly.getModeValid("volume");
+      var ev = denEval();
+      var vm = ev.onPan, vv = ev.inMenz;
       var mb = dEl("den-mass-btn"), vb = dEl("den-vol-btn");
       if (mb) { mb.disabled = !vm || measured.m !== null || busy; mb.textContent = measured.m !== null ? "✓ Масса измерена" : "▶ Измерить массу m"; }
       if (vb) { vb.disabled = !vv || measured.v !== null || busy; vb.textContent = measured.v !== null ? "✓ Объём измерен" : "▶ Измерить объём V"; }
@@ -1538,8 +1963,8 @@
         if (!vm) missing.push("массу");
         if (!vv) missing.push("объём");
         note.textContent = missing.length
-          ? "Сначала соберите правильно установку на шаге «Сборка»: " + missing.join(" и ") + "."
-          : (measured.m !== null && measured.v !== null ? "Измерения готовы. Вычислите ρ = m / V и проверьте себя — или откройте шаг «Ответ»." : "Установки собраны. Проведите оба измерения.");
+          ? (!ev.onPan ? "Цилиндр не на чаше весов — положите его на весы (сцепите их). " : "") + (!ev.inMenz ? "Цилиндр не в мензурке — опустите его в мензурку (сцепите с горлышком)." : "")
+          : (measured.m !== null && measured.v !== null ? "Измерения готовы. Вычислите ρ = m / V и проверьте себя — или откройте шаг «Ответ»." : "Сборка позволяет провести оба измерения.");
       }
       var cap = dEl("den-caption");
       if (cap) {
@@ -1576,7 +2001,7 @@
     }
 
     function doDenMass() {
-      if (busy || measured.m !== null || !assembly.getModeValid("mass")) return;
+      if (busy || measured.m !== null || !denEval().onPan) return;
       busy = true; syncDenUI(); showDenScene("mass");
       setDenStatus("Взвешиваем цилиндр №1 на электронных весах…");
       denAnimate(1400, function (t) {
@@ -1595,7 +2020,7 @@
     }
 
     function doDenVol() {
-      if (busy || measured.v !== null || !assembly.getModeValid("volume")) return;
+      if (busy || measured.v !== null || !denEval().inMenz) return;
       busy = true; syncDenUI(); showDenScene("volume");
       setDenStatus("Опускаем цилиндр в мензурку с водой…");
       denAnimate(2800, function (t) {
@@ -1733,44 +2158,55 @@
       { id: "vessel", label: "Сосуд с водой", glyph: "С" }
     ];
 
-    var assemSvg =
-      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка установки для опыта Архимеда">' +
-        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
-        '<g class="as-slot" data-slot="stand"><rect x="210" y="60" width="88" height="366" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="254" y="240" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Штатив</text></g>' +
-        '<g class="as-slot" data-slot="dyn"><rect x="360" y="96" width="120" height="210" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="420" y="196" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">Динамометр</text><text x="420" y="218" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">№1, ±0,02 Н</text></g>' +
-        '<g class="as-slot" data-slot="cyl"><rect x="352" y="314" width="96" height="72" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="400" y="354" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Цилиндр №3</text></g>' +
-        '<g class="as-slot" data-slot="vessel"><rect x="250" y="394" width="360" height="42" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="430" y="421" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Сосуд с водой</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="stand" data-part="stand"><rect x="206" y="430" width="88" height="16" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="244" y="70" width="16" height="360" rx="4" fill="#4a3624" stroke="#7b5a32" stroke-width="1.8"/><path d="M252 110H372" stroke="#7b5a32" stroke-width="6"/><text x="254" y="452" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="11">штатив</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="dyn" data-part="dyn"><path d="M396 120v-10" stroke="#c9ad7d" stroke-width="3"/><rect x="378" y="120" width="44" height="180" rx="6" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><g stroke="#33241a" stroke-width="1.4"><path d="M386 140h28M386 152h28M386 164h28M386 176h28M386 188h28M386 200h28M386 212h28M386 224h28M386 236h28M386 248h28M386 260h28M386 272h28"/></g><path d="M402 300v-8" stroke="#33241a" stroke-width="3"/><text x="430" y="160" fill="#33241a" font-family="Georgia,serif" font-size="13">№1</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="cyl" data-part="cyl"><path d="M400 322V314" stroke="#c9ad7d" stroke-width="2"/><rect x="378" y="322" width="44" height="64" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="400" cy="324" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="400" y="360" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="13">№3</text></g>' +
-        '<g class="as-placed is-hidden" data-slot="vessel" data-part="vessel"><rect x="250" y="390" width="270" height="44" rx="6" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/><rect x="258" y="396" width="254" height="34" fill="#4f7f8a" opacity=".55"/><text x="385" y="452" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="11">сосуд с водой</text></g>' +
-        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите установку для опыта Архимеда</text>' +
-        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №1 держит цилиндр №3 над сосудом с водой</text>' +
-      '</svg>';
+    /* ── sandbox: штатив, динамометр, цилиндр, сосуд ── */
+    var arDecor =
+      '<rect width="900" height="480" fill="#17110c"/>' +
+      '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
 
-    var arCfg = {
-      parts: parts,
-      modes: [
-        {
-          id: "setup", label: "Сборка",
-          caption: "Соберите установку: штатив, динамометр №1, цилиндр №3 и сосуд с водой.",
-          slots: {
-            stand: { expected: "stand", accepts: ["stand"], name: "Штатив", short: "Штатив", reject: { dyn: "Динамометр подвешивают к штативу, а не сюда.", cyl: "Цилиндр подвешивают к динамометру.", vessel: "Сосуд ставят под цилиндр." } },
-            dyn: { expected: "dyn", accepts: ["dyn"], name: "Динамометр №1", short: "Динамометр", reject: { stand: "Штатив уже на месте.", cyl: "Цилиндр подвешивают к динамометру, а не сюда.", vessel: "Сосуд ставят под цилиндр." } },
-            cyl: { expected: "cyl", accepts: ["cyl"], name: "Цилиндр №3", short: "Цилиндр", reject: { stand: "Штатив уже на месте.", dyn: "Динамометр уже подвешен.", vessel: "Сосуд ставят под цилиндр, отдельно." } },
-            vessel: { expected: "vessel", accepts: ["vessel"], name: "Сосуд с водой", short: "Сосуд", reject: { stand: "Штатив уже на месте.", dyn: "Динамометр уже подвешен.", cyl: "Цилиндр подвешивают к динамометру." } }
-          },
-          svg: assemSvg
-        }
-      ],
-      hint: "Перетащите приборы из палитры на места: штатив держит динамометр, тот — цилиндр, а сосуд с водой стоит под цилиндром."
+    var arParts = {
+      stand: { id: "stand", label: "Штатив", glyph: "Ш", w: 150, h: 400, max: 1,
+        anchors: [{ id: "arm", x: 140, y: 18, kind: "out", po: "arm" }],
+        svg: '<rect x="10" y="384" width="130" height="14" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="68" y="10" width="12" height="378" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="78" y="22" width="64" height="9" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><text x="75" y="360" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">штатив</text>' },
+      dyn: { id: "dyn", label: "Динамометр №1 (±0,02 Н)", glyph: "Д", w: 48, h: 200, max: 1,
+        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 200, kind: "out", po: "hang" }],
+        svg: '<circle cx="24" cy="8" r="9" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
+          '<rect x="2" y="16" width="44" height="176" rx="8" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
+          '<rect x="8" y="26" width="32" height="158" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+          '<g stroke="#3b2a18" stroke-width="1"><path d="M8 174h9M8 162h9M8 150h9M8 138h9M8 126h9M8 114h9M8 102h9M8 90h9M8 78h9M8 66h9M8 54h9M8 42h9M8 30h9"/></g>' +
+          '<rect x="18" y="192" width="12" height="8" fill="#5c4226"/><path d="M24 200v6" stroke="#2a1d12" stroke-width="3"/>' +
+          '<text x="24" y="100" text-anchor="middle" fill="#a34a30" font-family="monospace" font-size="12">№1</text>' },
+      cyl: { id: "cyl", label: "Цилиндр №3", glyph: "Ц", w: 44, h: 90, max: 1,
+        anchors: [{ id: "top", x: 22, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 22, y: 90, kind: "in", pi: "surf" }],
+        svg: '<rect x="4" y="6" width="36" height="84" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="22" cy="8" rx="18" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="22" y="52" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' },
+      vessel: { id: "vessel", label: "Сосуд с водой", glyph: "С", w: 270, h: 140, max: 1,
+        anchors: [{ id: "surf", x: 135, y: 20, kind: "out", po: "surf" }],
+        svg: '<rect x="2" y="10" width="266" height="130" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
+          '<rect x="10" y="58" width="250" height="78" fill="#4f7f8a" opacity=".55"/><path d="M10 58H260" stroke="#9cc7d0" stroke-width="1.8"/>' +
+          '<text x="135" y="152" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">сосуд с водой</text>' }
     };
 
-    var assembly = createAssembly($("panel-assembly"), arCfg, {
+    var sandbox = createSandbox($("panel-assembly"), {
+      parts: arParts,
+      decor: arDecor,
+      wire: false,
+      snapDist: 72,
+      goal: "Подвесьте цилиндр №3 к динамометру №1, измерьте вес в воздухе, затем опускайте цилиндр в сосуд с водой на ¼, ½ и полностью.",
+      tip: "Перетаскивайте приборы. Цилиндр цепляется к крючку динамометра, а его низ — к поверхности воды в сосуде; клик по нити разрывает сцепку."
+    }, {
       onChange: function () { resetArMeasure("Сборка изменилась — измерения сброшены."); },
       goMeasure: function () { api.go("measure"); }
     });
+
+    function arEval() {
+      var cyls = sandbox.insts().filter(function (i) { return i.pid === "cyl"; });
+      var dyns = sandbox.insts().filter(function (i) { return i.pid === "dyn"; });
+      if (!cyls.length) return { attached: false, vessel: false };
+      var cyl = cyls[0];
+      var pt = sandbox.parent(cyl.uid, "top");
+      var pb = sandbox.parent(cyl.uid, "bottom");
+      return { attached: !!(dyns.length && pt && pt.pid === "dyn"), vessel: !!(pb && pb.pid === "vessel") };
+    }
 
     var AR = { PAIR: 2.00, DP: 0.02, DFA: 0.04,
       PW: { q1: 1.80, q2: 1.60, full: 1.20 },
@@ -1865,26 +2301,28 @@
 
     function syncArUI() {
       if (!arEl("panel-measure")) return;
-      var valid = assembly.getModeValid("setup");
+      var ev = arEval();
       var all = arM.done.q1 && arM.done.q2 && arM.done.full;
       function cfg(id, disabled, label) { var b = arEl(id); if (b) { b.disabled = disabled; b.textContent = label; } }
-      cfg("ar-air-btn", !valid || arM.air || busy, arM.air ? "✓ Вес измерен" : "▶ Измерить вес в воздухе P₀");
+      cfg("ar-air-btn", !ev.attached || arM.air || busy, arM.air ? "✓ Вес измерен" : "▶ Измерить вес в воздухе P₀");
       FRAC.forEach(function (f) {
         cfg(f.btn, !arM.air || busy || arM.done[f.key], arM.done[f.key] ? "✓ " + f.label : "▶ Погрузить на " + f.label);
       });
       var note = arEl("ar-note");
       if (note) {
-        note.textContent = !valid ? "Сначала соберите установку на шаге «Сборка»."
+        note.textContent = !ev.attached ? "Подвесьте цилиндр №3 к крючку динамометра №1 (сцепите их на шаге «Сборка»)."
           : !arM.air ? "Нажмите «Измерить вес в воздухе P₀»."
-          : !all ? "Теперь по очереди погружайте цилиндр на ¼, ½ и полностью, записывая вес в воде."
-          : "Все три погружения выполнены. Вычислите F_A = P₀ − P_вод и проверьте себя (или откройте «Ответ»).";
+          : (!ev.vessel ? "Сосуда с водой под цилиндром нет — погружение не изменит вес (F_A = 0). Поставьте сосуд, если хотите настоящий опыт."
+            : (!all ? "Теперь по очереди погружайте цилиндр на ¼, ½ и полностью, записывая вес в воде."
+              : "Все три погружения выполнены. Вычислите F_A = P₀ − P_вод и проверьте себя (или откройте «Ответ»)."));
       }
       var cap = arEl("ar-caption");
       if (cap) {
-        cap.textContent = !valid ? "Соберите установку на шаге «Сборка»."
+        cap.textContent = !ev.attached ? "Подвесьте цилиндр №3 к динамометру №1."
           : !arM.air ? "Динамометр №1 держит цилиндр в воздухе. Измерьте вес P₀."
-          : !all ? "По очереди погрузите цилиндр: ¼, ½ и полностью. Следите за показанием динамометра."
-          : "Опыт завершён: P₀ = 2,00 Н; P_вод: 1,80 / 1,60 / 1,20 Н. Вычислите F_A и проверьте себя.";
+          : (!ev.vessel ? "Сосуда нет — вода не выталкивает цилиндр, показания не изменятся."
+            : (!all ? "По очереди погрузите цилиндр: ¼, ½ и полностью. Следите за показанием динамометра."
+              : "Опыт завершён: P₀ = 2,00 Н; P_вод: 1,80 / 1,60 / 1,20 Н. Вычислите F_A и проверьте себя."));
       }
     }
 
@@ -1916,7 +2354,7 @@
     }
 
     function doArAir() {
-      if (busy || arM.air || !assembly.getModeValid("setup")) return;
+      if (busy || arM.air || !arEval().attached) return;
       busy = true; syncArUI();
       setArStatus("Взвешиваем цилиндр №3 в воздухе…");
       arAnimate(1200, function (t) {
@@ -1937,10 +2375,11 @@
       var label = key === "full" ? "полностью" : (key === "q1" ? "¼ объёма" : "½ объёма");
       busy = true; syncArUI();
       setArStatus("Погружаем цилиндр на " + label + "…");
-      var fromD = arM.depth, toD = AR.DEPTH[key];
-      var fromR = arM.reading, toR = AR.PW[key];
+      var vesselOk = arEval().vessel;
+      var fromD = arM.depth, toD = vesselOk ? AR.DEPTH[key] : 0;
+      var fromR = arM.reading, toR = vesselOk ? AR.PW[key] : AR.PAIR;
       var fromW = fromD * AR.RISE, toW = toD * AR.RISE;
-      arAnimate(1800, function (t) {
+      arAnimate(vesselOk ? 1800 : 900, function (t) {
         var depthE = backOut(t);
         var we = t * t * (3 - 2 * t);
         setArCyl(fromD + (toD - fromD) * depthE);
@@ -1949,6 +2388,7 @@
       }, function () {
         arM.depth = toD; arM.reading = toR; arM.done[key] = true; busy = false;
         setArCyl(toD); setArWater(toW); setArReading(toR);
+        if (!vesselOk) { setArCyl(0); setArWater(0); }
         if (!reduceMotion()) {
           var rip = arEl("ar-ripple");
           if (rip) { rip.classList.remove("is-splash"); void rip.getBoundingClientRect(); rip.classList.add("is-splash"); }
@@ -1958,7 +2398,8 @@
         var pw = arEl("ar-j-pw-" + idx); if (pw) pw.textContent = "(" + fmt(toR, 2) + " ± " + fmt(AR.DP, 2) + ")";
         var all = arM.done.q1 && arM.done.q2 && arM.done.full;
         setArStatus(all ? "Все три погружения измерены. Вычислите F_A = P₀ − P_вод для каждого и проверьте себя."
-          : "P_вод = " + fmt(toR, 2) + " Н. Вычислите F_A = P₀ − P_вод для этого погружения.");
+          : (vesselOk ? "P_вод = " + fmt(toR, 2) + " Н. Вычислите F_A = P₀ − P_вод для этого погружения."
+            : "Сосуда с водой нет — выталкивающая сила равна нулю, показание не изменилось (P_вод = " + fmt(toR, 2) + " Н)."));
         syncArUI();
       });
     }
@@ -2080,7 +2521,13 @@
     }
     var title = $("lab-title"); if (title) title.textContent = lab.title;
     var summary = $("lab-summary"); if (summary) summary.textContent = lab.summary || "";
-    var fipi = $("lab-fipi"); if (fipi) fipi.textContent = lab.fipi_task || "—";
+    var fipi = $("lab-fipi");
+    if (fipi) {
+      var num = String(lab.fipi_task || "").replace(/\D/g, "");
+      var host2 = lab.exam === "ЕГЭ" ? "phys-ege" : "phys-oge";
+      var url = "https://" + host2 + ".sdamgia.ru/problem?id=" + num;
+      fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(lab.fipi_task || "—") + ' ↗</a>';
+    }
   }
 
   function showError(message) {
