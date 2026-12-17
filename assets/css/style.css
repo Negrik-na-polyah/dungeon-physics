@@ -4000,3 +4000,74 @@ body.as-dragging .as-slot rect { stroke: #d88a32; }
     repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 2px, transparent 2px 60px),
     #141009;
 }
+
+/* ── dungeon polish: header, cards, inputs, tabs ───── */
+.site-header {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(230,209,168,.06), rgba(0,0,0,.25)),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #2a1c12, #1a110b 78%);
+  border-bottom: 1px solid var(--line-2);
+  box-shadow: 0 2px 0 rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.45), inset 0 -1px 0 rgba(216,138,50,.18);
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brass-bright), var(--brass-hi), var(--brass-bright), transparent);
+  opacity: .5;
+  animation: ember-line 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ember-line { 0%, 100% { opacity: .3; } 50% { opacity: .8; } }
+.site-nav a { transition: color .16s ease, text-shadow .16s ease; }
+.site-nav a:hover { text-shadow: 0 0 10px rgba(240,177,95,.55); }
+
+.card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(216,138,50,.10), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 11px),
+    linear-gradient(160deg, #241a12, #17110c 72%);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(216,138,50,.06);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brass);
+  box-shadow: 0 18px 40px rgba(0,0,0,.6), 0 0 24px rgba(216,138,50,.16);
+}
+.badge { background-image: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.12)); }
+
+.lab-step { transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.lab-step:hover { border-color: var(--brass); }
+.lab-step.is-active { box-shadow: 0 0 16px rgba(216,138,50,.22), inset 0 1px 0 rgba(230,209,168,.15); }
+
+input[type="text"], input[type="search"] {
+  background: linear-gradient(180deg, #16100b, #1d140d);
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.55);
+  color: var(--parchment);
+}
+input:focus-visible, .btn:focus-visible, .part-chip:focus-visible, a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+::selection { background: rgba(216,138,50,.4); color: #fff3dc; }
+* { scrollbar-color: var(--brass-dim) #120d09; scrollbar-width: thin; }
+
+.assembly-side {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(216,138,50,.08), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 26px, rgba(255,255,255,.012) 26px 27px, transparent 27px 54px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 52px, rgba(0,0,0,.22) 52px 54px, transparent 54px 108px),
+    linear-gradient(160deg, #2b1e13, #1b140e 62%, #17110c);
+}
+.readout { box-shadow: inset 0 0 0 1px rgba(216,138,50,.08), inset 0 2px 8px rgba(0,0,0,.35); }
+.solution-sheet {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 2px, transparent 2px 5px),
+    linear-gradient(165deg, #f1e3c2, #e6d1a8 70%, #dcc394);
+}

@@ -3,153 +3,6 @@
   "use strict";
 
   var DP = window.DP;
-  var SVG_FRICTION_MEASURE = `<svg id="exp-scene" class="exp-scene" viewBox="0 0 900 480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Виртуальная установка: брусок с тремя грузами, рейка А и два динамометра">
-              <defs>
-                <linearGradient id="lab-brass" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#e2b56c"/><stop offset=".5" stop-color="#b07a3b"/><stop offset="1" stop-color="#7b5226"/>
-                </linearGradient>
-                <linearGradient id="lab-wood" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#b98a52"/><stop offset="1" stop-color="#6f4a26"/>
-                </linearGradient>
-                <linearGradient id="lab-rail" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#c9ad7d"/><stop offset="1" stop-color="#8a6a3a"/>
-                </linearGradient>
-                <linearGradient id="lab-steel" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#7b7b86"/><stop offset="1" stop-color="#3b3b43"/>
-                </linearGradient>
-                <linearGradient id="lab-paper" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f7ecd2"/><stop offset="1" stop-color="#e0ca9f"/>
-                </linearGradient>
-                <radialGradient id="lab-light" cx="50%" cy="30%" r="70%">
-                  <stop offset="0" stop-color="#ffb45c" stop-opacity=".22"/><stop offset="1" stop-color="#d88a32" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-
-              <rect x="0" y="0" width="900" height="480" fill="#17110c"/>
-              <rect x="0" y="0" width="900" height="480" fill="url(#lab-light)"/>
-              <g stroke="#5c4226" opacity=".16" stroke-width="1">
-                <path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/>
-                <path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/>
-              </g>
-
-              <!-- стол -->
-              <rect x="0" y="436" width="900" height="44" fill="#0f0b08"/>
-              <path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>
-              <path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>
-              <path d="M0 454H900" stroke="#070504" stroke-width="2"/>
-
-              <!-- ── РЕЖИМ 1: ВЗВЕШИВАНИЕ ── -->
-              <g id="scene-weigh" class="scene-mode">
-                <!-- штатив -->
-                <rect x="316" y="420" width="268" height="16" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/>
-                <rect x="330" y="70" width="12" height="352" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/>
-                <rect x="340" y="82" width="116" height="11" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/>
-                <circle cx="340" cy="88" r="8" fill="#2a1d12" stroke="#8a622f" stroke-width="1.4"/>
-                <!-- динамометр №2 (вертикальный) -->
-                <circle cx="450" cy="96" r="11" stroke="#3b2a18" stroke-width="3"/>
-                <rect x="414" y="104" width="72" height="224" rx="10" fill="url(#lab-brass)" stroke="#4a321c" stroke-width="2.2"/>
-                <rect x="424" y="116" width="52" height="188" rx="3" fill="url(#lab-paper)" stroke="#7b5a32" stroke-width="1"/>
-                <!-- шкала 0..5 Н -->
-                <g stroke="#3b2a18" stroke-width="1.2"><path d="M424 292.0h20"/><path d="M424 284.8h10"/><path d="M424 277.6h10"/><path d="M424 270.4h10"/><path d="M424 263.2h10"/><path d="M424 256.0h20"/><path d="M424 248.8h10"/><path d="M424 241.6h10"/><path d="M424 234.4h10"/><path d="M424 227.2h10"/><path d="M424 220.0h20"/><path d="M424 212.8h10"/><path d="M424 205.6h10"/><path d="M424 198.4h10"/><path d="M424 191.2h10"/><path d="M424 184.0h20"/><path d="M424 176.8h10"/><path d="M424 169.6h10"/><path d="M424 162.4h10"/><path d="M424 155.2h10"/><path d="M424 148.0h20"/><path d="M424 140.8h10"/><path d="M424 133.6h10"/><path d="M424 126.4h10"/><path d="M424 119.2h10"/><path d="M424 112.0h20"/></g>
-                <g font-family="monospace" font-size="10" fill="#3b2a18" text-anchor="end"><text x="470" y="295">0</text><text x="470" y="259">1</text><text x="470" y="223">2</text><text x="470" y="187">3</text><text x="470" y="151">4</text><text x="470" y="115">5</text></g>
-                <text x="456" y="104" font-family="monospace" font-size="10" fill="#5f4a31">Н</text>
-                <!-- стрелка динамометра №2 -->
-                <g id="dyn2-pointer" transform="translate(0,0)">
-                  <path d="M420 292h32" stroke="#9a4b18" stroke-width="2.4"/>
-                  <path d="M424 286l8 6-8 6z" fill="#9a4b18"/>
-                </g>
-                <!-- пружина и крюк -->
-                <rect x="444" y="328" width="12" height="16" fill="#5c4226"/>
-                <path d="M450 344v10" stroke="#2a1d12" stroke-width="3"/>
-                <path d="M450 354c-10 6-44 6-58 18M450 354c10 6 44 6 58 18" stroke="#d8c08e" stroke-width="2" opacity=".85"/>
-                <!-- подвешенный брусок с грузами -->
-                <rect x="384" y="376" width="132" height="46" rx="4" fill="url(#lab-wood)" stroke="#2b1c10" stroke-width="2.2"/>
-                <path d="M392 384h116M392 392h116M392 400h116" stroke="#6d4b2b" stroke-width=".7" opacity=".5"/>
-                <rect x="408" y="362" width="84" height="14" rx="2" fill="#4c4c55" stroke="#1b1a20" stroke-width="1.4"/>
-                <rect x="408" y="348" width="84" height="14" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.4"/>
-                <rect x="408" y="334" width="84" height="14" rx="2" fill="#666672" stroke="#1b1a20" stroke-width="1.4"/>
-                <text x="450" y="387" text-anchor="middle" fill="#f0e2c6" font-size="10" font-family="monospace">брусок</text>
-                <text x="450" y="373" text-anchor="middle" fill="#f0e2c6" font-size="9" font-family="monospace">1</text>
-                <text x="450" y="359" text-anchor="middle" fill="#f0e2c6" font-size="9" font-family="monospace">2</text>
-                <text x="450" y="345" text-anchor="middle" fill="#f0e2c6" font-size="9" font-family="monospace">3</text>
-                <!-- подписи -->
-                <text x="500" y="140" fill="#e6d1a8" font-size="16" font-family="Georgia, serif">Динамометр №2</text>
-                <text x="500" y="162" fill="#b7a28a" font-size="13" font-family="monospace">вес P · ±0,1 Н</text>
-                <path d="M498 152h-16" stroke="#8a622f" stroke-width="1.2"/>
-                <text x="560" y="400" fill="#e6d1a8" font-size="15" font-family="Georgia, serif">Брусок + грузы №1–3</text>
-                <text x="560" y="420" fill="#b7a28a" font-size="12" font-family="monospace">измеряем вес P</text>
-              </g>
-
-              <!-- ── РЕЖИМ 2: СКОЛЬЖЕНИЕ ── -->
-              <g id="scene-slide" class="scene-mode is-hidden">
-                <!-- рейка -->
-                <rect x="60" y="352" width="790" height="20" rx="2" fill="url(#lab-rail)" stroke="#3b2a18" stroke-width="2"/>
-                <path d="M66 358H844" stroke="#e6d1a8" stroke-width="1" opacity=".35"/>
-                <g stroke="#3b2a18" stroke-width="1" opacity=".45">
-                  <path d="M84 362v10M116 362v10M148 362v10M180 362v10M212 362v10M244 362v10M276 362v10M308 362v10M340 362v10M372 362v10M404 362v10M436 362v10M468 362v10M500 362v10M532 362v10M564 362v10M596 362v10M628 362v10M660 362v10M692 362v10M724 362v10M756 362v10M788 362v10M820 362v10"/>
-                </g>
-                <rect x="64" y="372" width="782" height="10" fill="#2b1c10" opacity=".85"/>
-                <g stroke="#5c4226" stroke-width="1.2" opacity=".5">
-                  <path d="M74 382l-8 12M106 382l-8 12M138 382l-8 12M170 382l-8 12M202 382l-8 12M234 382l-8 12M266 382l-8 12M298 382l-8 12M330 382l-8 12M362 382l-8 12M394 382l-8 12M426 382l-8 12M458 382l-8 12M490 382l-8 12M522 382l-8 12M554 382l-8 12M586 382l-8 12M618 382l-8 12M650 382l-8 12M682 382l-8 12M714 382l-8 12M746 382l-8 12M778 382l-8 12M810 382l-8 12M842 382l-8 12"/>
-                </g>
-                <rect x="704" y="398" width="128" height="28" rx="2" fill="#2e2117" stroke="#8a622f" stroke-width="1.4"/>
-                <text x="768" y="417" text-anchor="middle" fill="#f0b15f" font-size="13" font-family="monospace">Поверхность А</text>
-
-                <g id="slide-rig" transform="translate(0,0)">
-                  <ellipse cx="212" cy="354" rx="70" ry="6" fill="#000" opacity=".45"/>
-                  <!-- брусок -->
-                  <rect x="150" y="288" width="124" height="64" rx="4" fill="url(#lab-wood)" stroke="#2b1c10" stroke-width="2.2"/>
-                  <path d="M158 298h108M158 308h108M158 318h108M158 328h108M158 338h108" stroke="#6d4b2b" stroke-width=".7" opacity=".45"/>
-                  <!-- грузы -->
-                  <rect x="170" y="268" width="84" height="20" rx="2" fill="#4c4c55" stroke="#1b1a20" stroke-width="1.5"/>
-                  <rect x="170" y="248" width="84" height="20" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.5"/>
-                  <rect x="170" y="228" width="84" height="20" rx="2" fill="#666672" stroke="#1b1a20" stroke-width="1.5"/>
-                  <text x="212" y="282" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">1</text>
-                  <text x="212" y="262" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">2</text>
-                  <text x="212" y="242" text-anchor="middle" fill="#f0e2c6" font-size="11" font-family="monospace">3</text>
-                  <!-- силы и скорость -->
-                  <g font-family="monospace" font-size="12">
-                    <path d="M162 208H116" stroke="#e08a6a" stroke-width="2.2"/>
-                    <path d="M122 202l-8 6 8 6" stroke="#e08a6a" stroke-width="2.2"/>
-                    <text x="74" y="199" fill="#f0c0a0">Fтр</text>
-                    <path d="M262 208H308" stroke="#ffb15f" stroke-width="2.2"/>
-                    <path d="M302 202l8 6-8 6" stroke="#ffb15f" stroke-width="2.2"/>
-                    <text x="314" y="199" fill="#ffd28a">Fтяги</text>
-                    <text x="188" y="199" fill="#b7a28a">v →</text>
-                  </g>
-                  <!-- крюк бруска и сцепка -->
-                  <path d="M274 320h14" stroke="#2b1c10" stroke-width="3"/>
-                  <path d="M288 320h12" stroke="#3b2a18" stroke-width="2.4"/>
-                  <!-- динамометр №1 -->
-                  <rect x="310" y="294" width="190" height="52" rx="10" fill="url(#lab-brass)" stroke="#4a321c" stroke-width="2.2"/>
-                  <rect x="322" y="302" width="166" height="36" rx="4" fill="url(#lab-paper)" stroke="#7b5a32" stroke-width="1"/>
-                  <g stroke="#3b2a18" stroke-width="1">
-                    <path d="M334 304v10M341 304v7M349 304v7M356 304v7M364 304v7M371 304v10M379 304v7M386 304v7M394 304v7M401 304v7M409 304v10M416 304v7M424 304v7M431 304v7M439 304v7M446 304v10M454 304v7M461 304v7M469 304v7M476 304v7M484 304v10"/>
-                  </g>
-                  <g font-family="monospace" font-size="9" fill="#3b2a18" text-anchor="middle">
-                    <text x="334" y="334">0</text><text x="371" y="334">0,5</text><text x="409" y="334">1,0</text><text x="446" y="334">1,5</text><text x="484" y="334">2,0</text>
-                  </g>
-                  <g id="dyn1-pointer" transform="translate(0,0)">
-                    <path d="M334 304v10" stroke="#9a4b18" stroke-width="1"/>
-                    <path d="M329 312l5-10 5 10z" fill="#9a4b18"/>
-                  </g>
-                  <path d="M500 320h14" stroke="#2b1c10" stroke-width="2.6"/>
-                  <circle cx="522" cy="320" r="10" stroke="#3b2a18" stroke-width="2.6"/>
-                  <path d="M532 320h12" stroke="#3b2a18" stroke-width="2.6"/>
-                  <rect x="544" y="308" width="26" height="24" rx="5" fill="#4a3624" stroke="#2a1d12" stroke-width="1.6"/>
-                  <text x="405" y="286" text-anchor="middle" fill="#e6d1a8" font-size="13" font-family="Georgia, serif">Динамометр №1 · ±0,02 Н</text>
-                </g>
-
-                <!-- подсказки -->
-                <g id="slide-hint">
-                  <text x="80" y="418" fill="#b7a28a" font-size="13" font-family="monospace">равномерное движение →</text>
-                  <path d="M260 412h72" stroke="#d88a32" stroke-width="1.4"/>
-                  <path d="M324 406l9 6-9 6" stroke="#d88a32" stroke-width="1.4"/>
-                </g>
-                <text x="80" y="120" fill="#e6d1a8" font-size="16" font-family="Georgia, serif">Опыт 2 · сила трения при равномерном скольжении</text>
-                <text x="80" y="144" fill="#b7a28a" font-size="13" font-family="monospace">тянем динамометром №1 вдоль поверхности А</text>
-              </g>
-            </svg>`;
   var SVG_FRICTION_SOLUTION = `<svg viewBox="0 0 520 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема установки: брусок с тремя грузами на рейке А, динамометр №1 тянет брусок горизонтально; динамометр №2 измеряет вес">
                   <rect x="1" y="1" width="518" height="168" stroke="#8b6a3e" stroke-width="1"/>
                   <rect x="28" y="112" width="330" height="12" fill="#c9ad7d" stroke="#4b3620" stroke-width="1.4"/>
@@ -260,397 +113,6 @@
       if (i < state.panelOrder.length - 1) showPanel(state.panelOrder[i + 1]);
     });
   }
-
-  /* ── Generic drag & drop assembly ─────────────────────── */
-
-  function createAssembly(host, cfg, hooks) {
-    var partsById = {};
-    cfg.parts.forEach(function (p) { partsById[p.id] = p; });
-    var modesById = {};
-    cfg.modes.forEach(function (m) { modesById[m.id] = m; });
-    var currentMode = cfg.modes[0].id;
-    var assignments = {};
-    cfg.modes.forEach(function (m) { assignments[m.id] = {}; });
-    var selectedPart = null;
-    var drag = null;
-    var SVG_NS = "http://www.w3.org/2000/svg";
-
-    var partsList = Array.isArray(cfg.parts) ? cfg.parts : Object.keys(cfg.parts).map(function (k) { return cfg.parts[k]; });
-    var html =
-      '<div class="assembly-layout">' +
-        '<div class="assembly-main">' +
-          '<div class="assembly-top">' +
-            (cfg.modes.length > 1 ? '<div class="assembly-modes" role="tablist" aria-label="Этапы сборки">' +
-              cfg.modes.map(function (m) {
-                return '<button class="assembly-mode' + (m.id === currentMode ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (m.id === currentMode ? 'true' : 'false') + '" data-mode="' + m.id + '">' + esc(m.label) + '</button>';
-              }).join('') + '</div>' : '<div class="assembly-modes"></div>') +
-            '<div class="assembly-tools">' +
-              '<button class="btn btn--small" type="button" data-act="hint">Подсказка</button>' +
-              '<button class="btn btn--small" type="button" data-act="reset">Сбросить</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="assembly-scene" data-scene>' +
-            cfg.modes.map(function (m) {
-              return '<div class="assembly-mode-layer" data-layer="' + m.id + '">' + m.svg + '</div>';
-            }).join('') +
-          '</div>' +
-          '<p class="lab-stage__caption" data-caption></p>' +
-        '</div>' +
-        '<aside class="assembly-side">' +
-          '<h3>Палитра оборудования</h3>' +
-          '<p class="assembly-tip">Перетащите деталь на схему или выберите её и нажмите на нужное место. Чтобы убрать деталь, нажмите на неё на схеме.</p>' +
-          '<div class="parts-tray" data-tray></div>' +
-          '<div class="assembly-status" data-status aria-live="polite"></div>' +
-          '<div class="assembly-progress" data-progress></div>' +
-          '<button class="btn btn--small" type="button" data-act="go-measure">К измерениям →</button>' +
-        '</aside>' +
-      '</div>';
-    host.innerHTML = html;
-
-    var scene = host.querySelector("[data-scene]");
-    var tray = host.querySelector("[data-tray]");
-    var statusEl = host.querySelector("[data-status]");
-    var progressEl = host.querySelector("[data-progress]");
-    var captionEl = host.querySelector("[data-caption]");
-    var modesEl = host.querySelector(".assembly-modes");
-
-    function setStatus(text, type) {
-      statusEl.textContent = text;
-      statusEl.className = "assembly-status" + (type ? " is-" + type : "");
-    }
-
-    function modeValid(modeId) {
-      var mode = modesById[modeId];
-      var a = assignments[modeId];
-      return Object.keys(mode.slots).every(function (sid) { return a[sid] === mode.slots[sid].expected; });
-    }
-
-    function activeLayer() {
-      return host.querySelector('.assembly-mode-layer[data-layer="' + currentMode + '"]');
-    }
-
-    function clearDrag() {
-      if (drag && drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
-      document.body.classList.remove("as-dragging");
-      host.querySelectorAll(".is-drop-hover").forEach(function (n) { n.classList.remove("is-drop-hover"); });
-      document.removeEventListener("pointermove", moveChipDrag);
-      document.removeEventListener("pointerup", endPlacedDrag);
-      document.removeEventListener("pointercancel", clearDrag);
-      drag = null;
-    }
-
-    function startPlacedDrag(group, ev) {
-      if (group.classList.contains("is-hidden")) return;
-      drag = { kind: "placed", partId: group.getAttribute("data-part"), fromSlot: group.getAttribute("data-slot"), el: group, x0: ev.clientX, y0: ev.clientY, moved: false, ghost: null };
-      document.addEventListener("pointermove", moveChipDrag);
-      document.addEventListener("pointerup", endPlacedDrag);
-      document.addEventListener("pointercancel", clearDrag);
-    }
-
-    function endPlacedDrag(ev) {
-      if (!drag || drag.kind !== "placed") return;
-      var d = drag;
-      if (!d.moved) { drag = null; return; }
-      var slotEl = slotUnderPoint(ev.clientX, ev.clientY);
-      var trayRect = tray.getBoundingClientRect();
-      var overTray = ev.clientX >= trayRect.left && ev.clientX <= trayRect.right && ev.clientY >= trayRect.top && ev.clientY <= trayRect.bottom;
-      clearDrag();
-      if (slotEl) {
-        var targetSlot = slotEl.getAttribute("data-slot");
-        if (targetSlot !== d.fromSlot) placePart(targetSlot, d.partId);
-      } else if (overTray) {
-        removePart(d.fromSlot);
-      } else {
-        setStatus("Отпустите деталь на зоне схемы или верните её в палитру, чтобы снять.", "");
-      }
-    }
-
-    host.querySelectorAll(".as-placed").forEach(function (g) {
-      g.addEventListener("pointerdown", function (e) { startPlacedDrag(g, e); });
-    });
-
-    function syncWrongTokens(layer) {
-      layer.querySelectorAll(".as-wrong-token").forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
-      var mode = modesById[currentMode];
-      var a = assignments[currentMode];
-      Object.keys(mode.slots).forEach(function (sid) {
-        var filled = a[sid];
-        if (!filled || filled === mode.slots[sid].expected) return;
-        var slotEl = layer.querySelector('.as-slot[data-slot="' + sid + '"]');
-        if (!slotEl) return;
-        var rect = slotEl.querySelector("rect");
-        if (!rect) return;
-        var x = parseFloat(rect.getAttribute("x")), y = parseFloat(rect.getAttribute("y"));
-        var w = parseFloat(rect.getAttribute("width")), h = parseFloat(rect.getAttribute("height"));
-        var prt = partsById[filled];
-        var g = document.createElementNS(SVG_NS, "g");
-        g.setAttribute("class", "as-wrong-token");
-        g.setAttribute("data-slot", sid);
-        g.setAttribute("data-part", filled);
-        g.innerHTML =
-          '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="rgba(226,92,74,.13)" stroke="#e25c4a" stroke-width="2" stroke-dasharray="6 4"/>' +
-          '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="13">' + esc(prt.glyph) + " · " + esc(prt.label) + '</text>';
-        g.addEventListener("pointerdown", function (e) { startPlacedDrag(g, e); });
-        g.addEventListener("click", function () { removePart(sid); });
-        var svgEl = layer.querySelector("svg");
-        if (svgEl) svgEl.appendChild(g); else layer.appendChild(g);
-      });
-    }
-
-    function render() {
-      var mode = modesById[currentMode];
-      var a = assignments[currentMode];
-    if (modesEl) {
-        modesEl.querySelectorAll(".assembly-mode").forEach(function (b) {
-          var mid = b.getAttribute("data-mode");
-          var active = mid === currentMode;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-          b.classList.toggle("is-done", modeValid(mid));
-        });
-      }
-      host.querySelectorAll(".assembly-mode-layer").forEach(function (layer) {
-        layer.classList.toggle("is-hidden", layer.getAttribute("data-layer") !== currentMode);
-      });
-      var layer = activeLayer();
-      if (!layer) return;
-      Object.keys(mode.slots).forEach(function (sid) {
-        var slotDef = mode.slots[sid];
-        var slotEl = layer.querySelector('.as-slot[data-slot="' + sid + '"]');
-        var placed = a[sid];
-        if (slotEl) slotEl.classList.toggle("is-hidden", !!placed);
-        layer.querySelectorAll('.as-placed[data-slot="' + sid + '"]').forEach(function (g) {
-          var show = g.getAttribute("data-part") === placed;
-          g.classList.toggle("is-hidden", !show);
-          g.classList.toggle("is-wrong", show && placed !== slotDef.expected);
-        });
-      });
-
-      syncWrongTokens(layer);
-
-      // palette
-      var used = Object.keys(a).map(function (sid) { return a[sid]; });
-      tray.querySelectorAll(".part-chip").forEach(function (chip) {
-        var pid = chip.getAttribute("data-part");
-        var isUsed = used.indexOf(pid) !== -1;
-        chip.classList.toggle("is-used", isUsed);
-        chip.classList.toggle("is-selected", selectedPart === pid && !isUsed);
-        chip.disabled = isUsed;
-        chip.setAttribute("aria-disabled", isUsed ? "true" : "false");
-      });
-
-      // caption and progress
-      captionEl.textContent = mode.caption || "";
-      var slots = Object.keys(mode.slots);
-      var okCount = slots.filter(function (sid) { return a[sid] === mode.slots[sid].expected; }).length;
-      progressEl.innerHTML =
-        '<span class="assembly-progress__count">Собрано: ' + okCount + ' из ' + slots.length + '</span>' +
-        '<span class="assembly-progress__slots">' +
-          slots.map(function (sid) {
-            var def = mode.slots[sid];
-            var filled = a[sid];
-            var ok = filled === def.expected;
-            var label = def.short || def.name;
-            return '<span class="slot-mark' + (ok ? " is-ok" : (filled ? " is-wrong" : "")) + '">' + esc(label) + '</span>';
-          }).join('') +
-        '</span>';
-    }
-
-    function notifyChange() {
-      var validMap = {};
-      cfg.modes.forEach(function (m) { validMap[m.id] = modeValid(m.id); });
-      hooks.onChange(currentMode, validMap, assignments);
-    }
-
-    function placePart(slotId, partId) {
-      var mode = modesById[currentMode];
-      var slotDef = mode.slots[slotId];
-      if (!slotDef) return;
-      var a = assignments[currentMode];
-      // remove this part from any other slot in the current mode
-      Object.keys(a).forEach(function (sid) { if (a[sid] === partId) delete a[sid]; });
-      // if the target slot is occupied by another part, send it back to the palette
-      var displaced = (a[slotId] && a[slotId] !== partId) ? a[slotId] : null;
-      if (displaced) delete a[slotId];
-      a[slotId] = partId;
-      selectedPart = null;
-      render();
-      notifyChange();
-      var expected = slotDef.expected;
-      if (partId !== expected) {
-        var hint = slotDef.reject && slotDef.reject[partId] ? slotDef.reject[partId] : "сюда нужна «" + partsById[expected].label + "».";
-        setStatus("«" + partsById[partId].label + "» поставлен(а) в зону «" + slotDef.name + "», но " + hint + " Деталь можно переставить или снять.", "warn");
-      } else if (modeValid(currentMode)) {
-        setStatus("Установка «" + mode.label.toLowerCase() + "» собрана верно — можно переходить к измерениям.", "ok");
-      } else {
-        setStatus("«" + partsById[partId].label + "» установлен(а). Продолжайте сборку.", "ok");
-      }
-    }
-
-    function removePart(slotId) {
-      var a = assignments[currentMode];
-      if (!a[slotId]) return;
-      var pid = a[slotId];
-      delete a[slotId];
-      render();
-      notifyChange();
-      setStatus("«" + partsById[pid].label + "» снят(а) со схемы.", "");
-    }
-
-    function selectPart(partId) {
-      if (selectedPart === partId) {
-        selectedPart = null;
-        render();
-        setStatus("Выбор снят.", "");
-        return;
-      }
-      selectedPart = partId;
-      render();
-      setStatus("Выбрана деталь «" + partsById[partId].label + "». Нажмите на нужное место на схеме.", "");
-    }
-
-    function slotUnderPoint(x, y) {
-      var el = document.elementFromPoint(x, y);
-      if (!el || !el.closest) return null;
-      var layer = activeLayer();
-      if (!layer) return null;
-      if (!layer.contains(el)) return null;
-      var slot = el.closest(".as-slot");
-      if (slot) return slot;
-      var placed = el.closest(".as-placed");
-      if (placed) return layer.querySelector('.as-slot[data-slot="' + placed.getAttribute("data-slot") + '"]');
-      var wrong = el.closest(".as-wrong-token");
-      if (wrong) return layer.querySelector('.as-slot[data-slot="' + wrong.getAttribute("data-slot") + '"]');
-      return null;
-    }
-
-    function makeGhost(partId) {
-      var g = document.createElement("div");
-      g.className = "part-ghost";
-      g.textContent = partsById[partId].label;
-      document.body.appendChild(g);
-      return g;
-    }
-
-    function startChipDrag(chip, partId, ev) {
-      if (chip.disabled) return;
-      ev.preventDefault();
-      drag = { partId: partId, chip: chip, x0: ev.clientX, y0: ev.clientY, moved: false, ghost: null };
-      try { chip.setPointerCapture(ev.pointerId); } catch (e) {}
-    }
-
-    function moveChipDrag(ev) {
-      if (!drag) return;
-      var dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
-      if (!drag.moved && Math.sqrt(dx * dx + dy * dy) > 5) {
-        drag.moved = true;
-        drag.ghost = makeGhost(drag.partId);
-        document.body.classList.add("as-dragging");
-      }
-      if (!drag.moved) return;
-      drag.ghost.style.left = ev.clientX + "px";
-      drag.ghost.style.top = ev.clientY + "px";
-      host.querySelectorAll(".is-drop-hover").forEach(function (n) { n.classList.remove("is-drop-hover"); });
-      var slotEl = slotUnderPoint(ev.clientX, ev.clientY);
-      if (slotEl) slotEl.classList.add("is-drop-hover");
-    }
-
-    function endChipDrag(ev) {
-      if (!drag) return;
-      var d = drag;
-      if (!d.moved) {
-        drag = null;
-        selectPart(d.partId);
-        return;
-      }
-      var slotEl = slotUnderPoint(ev.clientX, ev.clientY);
-      clearDrag();
-      if (slotEl) placePart(slotEl.getAttribute("data-slot"), d.partId);
-      else setStatus("Отпустите деталь на подсвеченной зоне схемы.", "warn");
-    }
-
-    // palette chips
-    cfg.parts.forEach(function (p) {
-      var chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "part-chip";
-      chip.setAttribute("data-part", p.id);
-      chip.innerHTML = '<span class="part-chip__icon" aria-hidden="true">' + esc(p.glyph || "•") + '</span><span class="part-chip__name">' + esc(p.label) + '</span>';
-      chip.addEventListener("pointerdown", function (e) { startChipDrag(chip, p.id, e); });
-      chip.addEventListener("pointermove", moveChipDrag);
-      chip.addEventListener("pointerup", endChipDrag);
-      chip.addEventListener("pointercancel", clearDrag);
-      chip.addEventListener("click", function (e) {
-        if (e.detail === 0 && !chip.disabled) selectPart(p.id); // keyboard activation
-      });
-      tray.appendChild(chip);
-    });
-
-    // scene clicks: select + place or remove
-    scene.addEventListener("click", function (e) {
-      var layer = activeLayer();
-      if (!layer || !e.target.closest) return;
-      var placed = e.target.closest(".as-placed");
-      if (placed && layer.contains(placed)) {
-        if (!placed.classList.contains("is-hidden")) removePart(placed.getAttribute("data-slot"));
-        return;
-      }
-      var slot = e.target.closest(".as-slot");
-      if (slot && layer.contains(slot)) {
-        var sid = slot.getAttribute("data-slot");
-        if (selectedPart) placePart(sid, selectedPart);
-        else setStatus("Выберите деталь в палитре или перетащите её на схему.", "");
-      }
-    });
-
-    if (modesEl) {
-      modesEl.querySelectorAll(".assembly-mode").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var mid = b.getAttribute("data-mode");
-          if (mid === currentMode) return;
-          currentMode = mid;
-          selectedPart = null;
-          setStatus("Сборка: «" + modesById[mid].label + "». Перетащите нужные приборы на схему.", "");
-          render();
-        });
-      });
-    }
-
-    host.querySelectorAll("[data-act]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var act = b.getAttribute("data-act");
-        if (act === "reset") {
-          assignments[currentMode] = {};
-          selectedPart = null;
-          render(); notifyChange();
-          setStatus("Сборка «" + modesById[currentMode].label.toLowerCase() + "» сброшена.", "");
-        } else if (act === "hint") {
-          var mode = modesById[currentMode];
-          var a = assignments[currentMode];
-          var issue = null;
-          Object.keys(mode.slots).some(function (sid) {
-            var def = mode.slots[sid];
-            if (!a[sid]) { issue = "Зона «" + def.name + "» пуста — перетащите сюда «" + partsById[def.expected].label + "»."; return true; }
-            if (a[sid] !== def.expected) { issue = "В зоне «" + def.name + "» неверная деталь — нужен(на) «" + partsById[def.expected].label + "»."; return true; }
-            return false;
-          });
-          setStatus(issue || "Всё собрано верно — можно переходить к измерениям.", issue ? "warn" : "ok");
-        } else if (act === "go-measure") {
-          if (hooks.goMeasure) hooks.goMeasure();
-        }
-      });
-    });
-
-    render();
-    setStatus(cfg.hint || "Перетащите приборы из палитры на схему.", "");
-    return {
-      getModeValid: modeValid,
-      getAllValid: function () { return cfg.modes.every(function (m) { return modeValid(m.id); }); },
-      getCurrentMode: function () { return currentMode; },
-      setStatus: setStatus
-    };
-  }
-
 
   /* ── Sandbox: free-form assembly ───────────────────────── */
 
@@ -1493,31 +955,73 @@
       '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
 
     function boxSvg(w, h, inner, label) {
-      return '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="6" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/>' +
-        inner +
-        '<text x="' + (w / 2) + '" y="' + (h + 14) + '" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="11">' + label + '</text>' +
-        '<rect x="0" y="' + (h / 2 - 5) + '" width="6" height="10" fill="#8b6a3e"/><rect x="' + (w - 6) + '" y="' + (h / 2 - 5) + '" width="6" height="10" fill="#8b6a3e"/>';
+      return inner +
+        '<text x="' + (w / 2) + '" y="' + (h + 13) + '" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">' + label + '</text>' +
+        '<rect x="0" y="' + (h / 2 - 5) + '" width="6" height="10" rx="1.5" fill="#c9ad7d" stroke="#3b2a18" stroke-width="1"/>' +
+        '<rect x="' + (w - 6) + '" y="' + (h / 2 - 5) + '" width="6" height="10" rx="1.5" fill="#c9ad7d" stroke="#3b2a18" stroke-width="1"/>';
+    }
+
+    function meterSvg(w, h, letter, label) {
+      var cx = w / 2, cy = 34;
+      return boxSvg(w, h,
+        '<rect x="8" y="4" width="' + (w - 16) + '" height="60" rx="8" fill="#3b2b1c" stroke="#7b5a32" stroke-width="2"/>' +
+        '<rect x="12" y="8" width="' + (w - 24) + '" height="52" rx="6" fill="#e7d5ab" stroke="#4b3620" stroke-width="1.6"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="22" fill="#f6ecd2" stroke="#6b5335" stroke-width="1.6"/>' +
+        '<path d="M' + (cx - 15) + ' 41 A17 17 0 0 1 ' + (cx + 15) + ' 41" fill="none" stroke="#3b2a18" stroke-width="1.3"/>' +
+        '<path d="M' + (cx - 11) + ' 30 l3 2M' + (cx - 5) + ' 25 l1.5 3M' + (cx + 5) + ' 25 l-1.5 3M' + (cx + 11) + ' 30 l-3 2" fill="none" stroke="#3b2a18" stroke-width="1"/>' +
+        '<line x1="' + cx + '" y1="38" x2="' + (cx + 12) + '" y2="22" stroke="#a3371f" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="' + cx + '" cy="38" r="2.6" fill="#3b2a18"/>' +
+        '<text x="' + cx + '" y="51" text-anchor="middle" fill="#3b2a18" font-family="Georgia,serif" font-size="11">' + letter + '</text>',
+        label);
     }
 
     var eParts = {
       source: { id: "source", label: "Источник тока (4,5 В)", glyph: "И", w: 96, h: 78, max: 1,
         anchors: [{ id: "p", x: 0, y: 39, kind: "term" }, { id: "n", x: 96, y: 39, kind: "term" }],
-        svg: boxSvg(96, 78, '<g stroke="#33241a" stroke-width="2.4"><path d="M18 26v26M30 20v38M42 26v26M54 20v38M66 26v26M78 26v26"/></g><text x="22" y="70" fill="#9a4b18" font-family="monospace" font-size="12">+</text><text x="80" y="70" fill="#33241a" font-family="monospace" font-size="12">−</text>', "источник") },
+        svg: boxSvg(96, 78,
+          '<rect x="10" y="8" width="76" height="60" rx="7" fill="#e6d3aa" stroke="#4b3620" stroke-width="2.2"/>' +
+          '<rect x="19" y="24" width="27" height="34" rx="3" fill="#caa25c" stroke="#7b5a32" stroke-width="1.4"/>' +
+          '<rect x="50" y="24" width="27" height="34" rx="3" fill="#caa25c" stroke="#7b5a32" stroke-width="1.4"/>' +
+          '<rect x="19" y="24" width="27" height="6" fill="#8b6a3e"/><rect x="50" y="24" width="27" height="6" fill="#8b6a3e"/>' +
+          '<text x="32" y="48" text-anchor="middle" fill="#3b2a18" font-family="monospace" font-size="13">+</text>' +
+          '<text x="64" y="48" text-anchor="middle" fill="#3b2a18" font-family="monospace" font-size="15">−</text>' +
+          '<text x="48" y="20" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="9">4,5 В</text>',
+          "источник") },
       switch: { id: "switch", label: "Ключ", glyph: "К", w: 78, h: 68, max: 1,
         anchors: [{ id: "a", x: 0, y: 34, kind: "term" }, { id: "b", x: 78, y: 34, kind: "term" }],
-        svg: boxSvg(78, 68, '<path d="M30 48l26-22" stroke="#33241a" stroke-width="3"/><circle cx="30" cy="48" r="5" fill="#33241a"/><circle cx="56" cy="26" r="5" fill="#33241a"/>', "ключ") },
+        svg: boxSvg(78, 68,
+          '<rect x="8" y="44" width="62" height="14" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.6"/>' +
+          '<rect x="20" y="32" width="10" height="14" rx="2" fill="#8b6a3e" stroke="#3b2a18" stroke-width="1.2"/>' +
+          '<rect x="50" y="32" width="10" height="14" rx="2" fill="#8b6a3e" stroke="#3b2a18" stroke-width="1.2"/>' +
+          '<path d="M25 34L58 16" stroke="#c9ad7d" stroke-width="4" stroke-linecap="round"/>' +
+          '<circle cx="58" cy="16" r="5" fill="#a3371f" stroke="#3b2a18" stroke-width="1.2"/>' +
+          '<circle cx="25" cy="34" r="3.4" fill="#3b2a18"/>',
+          "ключ") },
       rheostat: { id: "rheostat", label: "Реостат (0–10 Ом)", glyph: "Р", w: 103, h: 68, max: 1,
         anchors: [{ id: "a", x: 0, y: 34, kind: "term" }, { id: "b", x: 103, y: 34, kind: "term" }],
-        svg: boxSvg(103, 68, '<path d="M16 58l34-30 34 12" stroke="#33241a" stroke-width="2.6" fill="none"/><circle cx="84" cy="40" r="5" fill="#33241a"/>', "реостат") },
+        svg: boxSvg(103, 68,
+          '<rect x="6" y="46" width="91" height="14" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.6"/>' +
+          '<rect x="14" y="32" width="9" height="16" rx="2" fill="#8b6a3e" stroke="#3b2a18" stroke-width="1.2"/>' +
+          '<rect x="80" y="32" width="9" height="16" rx="2" fill="#8b6a3e" stroke="#3b2a18" stroke-width="1.2"/>' +
+          '<path d="M18 46q5-16 10 0t10 0t10 0t10 0t10 0t10 0t10 0" fill="none" stroke="#d8b277" stroke-width="2.4"/>' +
+          '<line x1="16" y1="18" x2="87" y2="18" stroke="#7b5a32" stroke-width="3"/>' +
+          '<rect x="42" y="8" width="16" height="22" rx="3" fill="#c9ad7d" stroke="#3b2a18" stroke-width="1.4"/>' +
+          '<rect x="46" y="4" width="8" height="6" rx="1" fill="#3b2a18"/>',
+          "реостат") },
       ammeter: { id: "ammeter", label: "Амперметр", glyph: "A", w: 78, h: 68, max: 1,
         anchors: [{ id: "in", x: 0, y: 34, kind: "term" }, { id: "out", x: 78, y: 34, kind: "term" }],
-        svg: boxSvg(78, 68, '<circle cx="39" cy="34" r="23" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="39" y="42" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="22">A</text>', "амперметр") },
+        svg: meterSvg(78, 68, "A", "амперметр") },
       resistor: { id: "resistor", label: "Резистор R1 (5 Ом)", glyph: "R", w: 88, h: 56, max: 1,
         anchors: [{ id: "a", x: 0, y: 28, kind: "term" }, { id: "b", x: 88, y: 28, kind: "term" }],
-        svg: boxSvg(88, 56, '<rect x="28" y="16" width="32" height="24" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="44" y="34" text-anchor="middle" fill="#33241a" font-family="monospace" font-size="13">R1</text>', "резистор R1") },
+        svg: boxSvg(88, 56,
+          '<line x1="6" y1="28" x2="25" y2="28" stroke="#8b6a3e" stroke-width="2.6"/><line x1="63" y1="28" x2="82" y2="28" stroke="#8b6a3e" stroke-width="2.6"/>' +
+          '<rect x="24" y="14" width="40" height="28" rx="9" fill="#d9c08c" stroke="#4b3620" stroke-width="2"/>' +
+          '<rect x="32" y="14" width="5" height="28" fill="#7a4a1e"/><rect x="41" y="14" width="5" height="28" fill="#1b1a20"/><rect x="50" y="14" width="5" height="28" fill="#a3371f"/>' +
+          '<text x="44" y="52" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="9">R1 = 5 Ом</text>',
+          "резистор R1") },
       voltmeter: { id: "voltmeter", label: "Вольтметр", glyph: "V", w: 88, h: 68, max: 1,
         anchors: [{ id: "v1", x: 0, y: 34, kind: "term" }, { id: "v2", x: 88, y: 34, kind: "term" }],
-        svg: boxSvg(88, 68, '<circle cx="44" cy="34" r="23" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="44" y="42" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="22">V</text>', "вольтметр") }
+        svg: meterSvg(88, 68, "V", "вольтметр") }
     };
 
     var sandbox = createSandbox($("panel-assembly"), {
