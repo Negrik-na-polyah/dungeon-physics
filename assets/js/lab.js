@@ -520,7 +520,7 @@
     var fDecor =
       '<rect width="900" height="480" fill="#17110c"/>' +
       '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
+      '<rect x="0" y="474" width="900" height="6" fill="#0f0b08"/><path d="M0 474H900" stroke="#6d4b2b" stroke-width="4"/>';
 
     function dynSvgF(num, stroke) {
       return '<circle cx="24" cy="8" r="9" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
@@ -700,7 +700,7 @@
         measured.p = null;
         if (el("fm-out-p")) el("fm-out-p").textContent = "—";
         if (el("fm-j-p")) el("fm-j-p").textContent = "—";
-        setFmPointer("fm-w-pointer", 0);
+        setFmPointer("fm-w-pointer", 0); setFmHang(0);
         if (el("fm-w-value")) el("fm-w-value").textContent = "—";
       }
       if (doF) {
@@ -708,7 +708,7 @@
         if (el("fm-out-f")) el("fm-out-f").textContent = "—";
         if (el("fm-j-f")) el("fm-j-f").textContent = "—";
         if (el("fm-f-value")) el("fm-f-value").textContent = "—";
-        setFmPointerX("fm-f-pointer", 0); setFmRig(0); setFmString(0);
+        setFmPointerX("fm-f-pointer", 0); setFmRig(0);
       }
       if (el("fm-check-result")) { el("fm-check-result").textContent = ""; el("fm-check-result").className = "self-check__result"; }
       if (el("fm-status") && message) { el("fm-status").textContent = message; el("fm-status").className = "lab-status"; }
@@ -718,45 +718,50 @@
     function setFmPointer(id, dy) { var p = el(id); if (p) p.setAttribute("transform", "translate(0," + dy.toFixed(2) + ")"); }
     function setFmPointerX(id, dx) { var p = el(id); if (p) p.setAttribute("transform", "translate(" + dx.toFixed(2) + ",0)"); }
     function setFmRig(px) { var r = el("fm-slide-rig"); if (r) r.setAttribute("transform", "translate(" + px.toFixed(1) + ",0)"); }
-    function setFmString(px) { var ln = el("fm-slide-string"); if (ln) ln.setAttribute("d", "M" + (274 + px).toFixed(1) + " 318H604"); }
+    function setFmHang(dy) {
+      var h = el("fm-w-hang");
+      if (h) h.setAttribute("transform", "translate(0," + dy.toFixed(2) + ")");
+      var th = el("fm-w-thread");
+      if (th) th.setAttribute("d", "M450 270V" + (270 + dy).toFixed(1));
+    }
 
     function weighSceneSvg(wEval) {
-      var hanging = "";
-      var y = 322;
+      var items = "";
+      var y = 270;
       wEval.chain.forEach(function (c) {
         if (c.pid === "block") {
-          hanging += '<rect x="394" y="' + y + '" width="112" height="38" rx="3" fill="#b98a52" stroke="#2b1c10" stroke-width="2"/>' +
-            '<text x="450" y="' + (y + 24) + '" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>';
-          y += 44;
+          items += '<rect x="394" y="' + y + '" width="112" height="34" rx="3" fill="#b98a52" stroke="#2b1c10" stroke-width="2"/>' +
+            '<text x="450" y="' + (y + 22) + '" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>';
+          y += 34;
         } else {
-          hanging += '<rect x="408" y="' + y + '" width="84" height="16" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.5"/>' +
+          items += '<rect x="414" y="' + y + '" width="72" height="16" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.5"/>' +
             '<text x="450" y="' + (y + 12) + '" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="9">гр.</text>';
-          y += 20;
+          y += 16;
         }
       });
-      /* spring scale: zero at the top (y=140), 5 N at the bottom (30 px per N) — pointer moves down with load */
+      /* spring scale: zero at the top (y=114), 5 N at the bottom, 20 px per N; pointer and the load move together */
       var ticks = "";
       for (var i = 0; i <= 25; i += 1) {
-        var ty = 140 + i * 6;
+        var ty = 114 + i * 4;
         var major = i % 5 === 0;
         ticks += '<path d="M' + (major ? 452 : 462) + ' ' + ty + 'h' + (major ? 12 : 6) + '" stroke="#3b2a18" stroke-width="' + (major ? 1.2 : 0.9) + '"/>';
         if (major) ticks += '<text x="458" y="' + (ty + 3) + '" text-anchor="end" fill="#3b2a18" font-family="monospace" font-size="8">' + (i / 5) + '</text>';
       }
-      var thread = '<path d="M450 304V' + (y - 4) + '" stroke="#c9ad7d" stroke-width="2"/>';
       return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Взвешивание бруска с грузами">' +
         '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
         '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
         '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Опыт 1 · Измерение веса P</text>' +
-        '<text x="336" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №2 (±0,1 Н) · деталей на крючке: ' + wEval.chain.length + '</text>' +
-        '<rect x="250" y="430" width="120" height="14" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="302" y="70" width="12" height="360" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><path d="M308 84H430" stroke="#7b5a32" stroke-width="6"/>' +
-        '<circle cx="450" cy="96" r="11" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
-        '<rect x="412" y="104" width="76" height="200" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/>' +
-        '<rect x="420" y="112" width="60" height="184" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №2 (±0,1 Н) · деталей: ' + wEval.chain.length + '</text>' +
+        '<rect x="250" y="430" width="120" height="14" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="302" y="64" width="12" height="368" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><path d="M308 78H430" stroke="#7b5a32" stroke-width="6"/>' +
+        '<circle cx="450" cy="84" r="10" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
+        '<rect x="414" y="90" width="72" height="172" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/>' +
+        '<rect x="421" y="98" width="58" height="156" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
         ticks +
-        '<g id="fm-w-pointer"><rect x="422" y="139" width="24" height="3" rx="1.5" fill="#a34a30"/></g>' +
-        '<text x="450" y="134" text-anchor="middle" fill="#4a321c" font-family="monospace" font-size="9">Н</text>' +
-        '<path d="M450 304v10" stroke="#2a1d12" stroke-width="3"/>' +
-        thread + hanging +
+        '<g id="fm-w-pointer"><rect x="423" y="113" width="24" height="3" rx="1.5" fill="#a34a30"/></g>' +
+        '<text x="450" y="110" text-anchor="middle" fill="#4a321c" font-family="monospace" font-size="9">Н</text>' +
+        '<path d="M450 262v8" stroke="#2a1d12" stroke-width="3"/>' +
+        '<path id="fm-w-thread" d="M450 270V270" stroke="#c9ad7d" stroke-width="2"/>' +
+        '<g id="fm-w-hang">' + items + '</g>' +
         '<rect x="640" y="132" width="190" height="64" rx="6" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.6"/>' +
         '<rect x="652" y="142" width="166" height="30" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
         '<text id="fm-w-value" x="735" y="164" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="20">—</text>' +
@@ -767,13 +772,13 @@
       var wStack = "";
       for (var k = 0; k < sEval.nWeights; k += 1) {
         var wy = 290 - 16 * (k + 1);
-        wStack += '<rect x="179" y="' + wy + '" width="66" height="16" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.4"/>' +
-          '<text x="212" y="' + (wy + 12) + '" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="8">гр.</text>';
+        wStack += '<rect x="115" y="' + wy + '" width="66" height="16" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.4"/>' +
+          '<text x="148" y="' + (wy + 12) + '" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="8">гр.</text>';
       }
-      /* scale 0..2 N: 75 px per N, zero at x=618 */
+      /* dynamometer is flipped: hook on the left, scale zero on the right (ring side), 2 N on the left; pointer moves left with load */
       var ticks = "";
       for (var i = 0; i <= 20; i += 1) {
-        var tx = 618 + i * 7.5;
+        var tx = 494 - i * 7.5;
         var major = i % 5 === 0;
         ticks += '<path d="M' + tx + ' 300v' + (major ? 10 : 5) + '" stroke="#3b2a18" stroke-width="' + (major ? 1.2 : 0.85) + '"/>';
         if (i % 10 === 0) ticks += '<text x="' + tx + '" y="328" text-anchor="middle" fill="#3b2a18" font-family="monospace" font-size="8">' + (i / 10) + '</text>';
@@ -785,21 +790,22 @@
         '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №1 (±0,02 Н) тянет брусок · грузов сверху: ' + sEval.nWeights + '</text>' +
         '<rect x="60" y="352" width="790" height="20" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><rect x="64" y="372" width="782" height="10" fill="#2b1c10" opacity=".85"/>' +
         '<text x="300" y="404" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="13">Поверхность А</text>' +
-        '<g id="fm-slide-rig">' + wStack +
-          '<rect x="150" y="290" width="124" height="58" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/>' +
-          '<path d="M158 300h108M158 310h108M158 320h108M158 330h108" stroke="#6d4b2b" stroke-width=".7" opacity=".45"/>' +
-          '<text x="212" y="326" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>' +
+        '<g id="fm-slide-rig">' +
+          '<path d="M210 318H320" stroke="#c9ad7d" stroke-width="2.6"/>' +
+          '<circle cx="320" cy="318" r="5" stroke="#3b2a18" stroke-width="2.4" fill="none"/>' +
+          wStack +
+          '<rect x="86" y="290" width="124" height="58" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/>' +
+          '<path d="M94 300h108M94 310h108M94 320h108M94 330h108" stroke="#6d4b2b" stroke-width=".7" opacity=".45"/>' +
+          '<text x="148" y="326" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>' +
+          '<text x="415" y="284" text-anchor="middle" fill="#b7a28a" font-family="monospace" font-size="11">динамометр №1 (±0,02 Н)</text>' +
+          '<rect x="320" y="292" width="190" height="52" rx="10" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
+          '<rect x="328" y="298" width="174" height="40" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+          ticks +
+          '<g id="fm-f-pointer"><rect x="492.5" y="300" width="3" height="36" rx="1" fill="#a34a30"/></g>' +
+          '<rect x="352" y="232" width="140" height="40" rx="5" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.4"/>' +
+          '<rect x="360" y="239" width="124" height="26" rx="3" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
+          '<text id="fm-f-value" x="422" y="258" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="17">—</text>' +
         '</g>' +
-        '<path id="fm-slide-string" d="M274 318H604" stroke="#c9ad7d" stroke-width="2.6"/>' +
-        '<circle cx="604" cy="318" r="5" stroke="#3b2a18" stroke-width="2.4" fill="none"/>' +
-        '<text x="699" y="286" text-anchor="middle" fill="#b7a28a" font-family="monospace" font-size="11">динамометр №1 (±0,02 Н)</text>' +
-        '<rect x="604" y="292" width="190" height="52" rx="10" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
-        '<rect x="612" y="298" width="174" height="40" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
-        ticks +
-        '<g id="fm-f-pointer"><rect x="616.5" y="300" width="3" height="36" rx="1" fill="#a34a30"/></g>' +
-        '<rect x="650" y="232" width="140" height="40" rx="5" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.4"/>' +
-        '<rect x="658" y="239" width="124" height="26" rx="3" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
-        '<text id="fm-f-value" x="720" y="258" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="17">—</text>' +
       '</svg>';
     }
     function renderFmScene(which) {
@@ -862,16 +868,19 @@
     function doWeigh() {
       var w = weighEval();
       if (busy || measured.p !== null || !w.ok) return;
+      var pxPerN = 20;
       busy = true; syncMeasureUI(); renderFmScene("weigh");
       setStatusFm("Измеряем вес: на крючке динамометра №2 деталей: " + w.chain.length + "…");
       animate(1500, function (t) {
         var eased = 1 - Math.pow(1 - t, 3);
         var v = Math.max(0, Math.min(5, w.P * eased + Math.sin(t * 24) * 0.06 * (1 - t)));
-        setFmPointer("fm-w-pointer", v * 30);
+        setFmPointer("fm-w-pointer", v * pxPerN);
+        setFmHang(v * pxPerN);
         if (el("fm-w-value")) el("fm-w-value").textContent = fmt(v, 1) + " Н";
         if (el("fm-out-p")) el("fm-out-p").textContent = fmt(v, 1) + " Н";
       }, function () {
-        setFmPointer("fm-w-pointer", w.P * 30);
+        setFmPointer("fm-w-pointer", w.P * pxPerN);
+        setFmHang(w.P * pxPerN);
         if (el("fm-w-value")) el("fm-w-value").textContent = fmt(w.P, 1) + " Н";
         measured.p = w.P;
         busy = false;
@@ -888,15 +897,14 @@
       busy = true; syncMeasureUI(); renderFmScene("slide");
       setStatusFm("Брусок с " + sl.nWeights + " грузом(ами) движется равномерно по поверхности А…");
       animate(4200, function (t) {
-        setFmRig(230 * t);
-        setFmString(230 * t);
+        setFmRig(300 * t);
         var jitter = Math.sin(t * 42) * 0.005;
         var v = Math.max(0, sl.F * Math.min(1, t * 6) + jitter * (t > 0.08 ? 1 : 0));
-        setFmPointerX("fm-f-pointer", v * 75);
+        setFmPointerX("fm-f-pointer", -v * 75);
         if (el("fm-f-value")) el("fm-f-value").textContent = fmt(v, 2) + " Н";
         if (el("fm-out-f")) el("fm-out-f").textContent = fmt(v, 2) + " Н";
       }, function () {
-        setFmRig(230); setFmString(230); setFmPointerX("fm-f-pointer", sl.F * 75);
+        setFmRig(300); setFmPointerX("fm-f-pointer", -sl.F * 75);
         if (el("fm-f-value")) el("fm-f-value").textContent = fmt(sl.F, 2) + " Н";
         measured.f = sl.F;
         busy = false;
@@ -1074,7 +1082,7 @@
     var eDecor =
       '<rect width="900" height="480" fill="#17110c"/>' +
       '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
+      '<rect x="0" y="474" width="900" height="6" fill="#0f0b08"/><path d="M0 474H900" stroke="#6d4b2b" stroke-width="4"/>';
 
     function boxSvg(w, h, inner, label) {
       return inner +
@@ -1474,7 +1482,7 @@
     var dDecor =
       '<rect width="900" height="480" fill="#17110c"/>' +
       '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
+      '<rect x="0" y="474" width="900" height="6" fill="#0f0b08"/><path d="M0 474H900" stroke="#6d4b2b" stroke-width="4"/>';
 
     var balancePart = { id: "balance", label: "Весы", glyph: "В", w: 260, h: 120, max: 1,
       anchors: [{ id: "pan", x: 130, y: 0, kind: "out", po: "pan" }],
@@ -1890,28 +1898,28 @@
     var arDecor =
       '<rect width="900" height="480" fill="#17110c"/>' +
       '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
-      '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
+      '<rect x="0" y="474" width="900" height="6" fill="#0f0b08"/><path d="M0 474H900" stroke="#6d4b2b" stroke-width="4"/>';
 
     var arParts = {
-      stand: { id: "stand", label: "Штатив", glyph: "Ш", w: 150, h: 400, max: 1,
-        anchors: [{ id: "arm", x: 140, y: 18, kind: "out", po: "arm" }],
-        svg: '<rect x="10" y="384" width="130" height="14" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="68" y="10" width="12" height="378" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="78" y="22" width="64" height="9" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><text x="75" y="360" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">штатив</text>' },
-      dyn: { id: "dyn", label: "Динамометр №1 (±0,02 Н)", glyph: "Д", w: 48, h: 200, max: 1,
-        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 200, kind: "out", po: "hang" }],
-        svg: '<circle cx="24" cy="8" r="9" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
-          '<rect x="2" y="16" width="44" height="176" rx="8" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
-          '<rect x="8" y="26" width="32" height="158" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
-          '<g stroke="#3b2a18" stroke-width="1"><path d="M8 174h9M8 162h9M8 150h9M8 138h9M8 126h9M8 114h9M8 102h9M8 90h9M8 78h9M8 66h9M8 54h9M8 42h9M8 30h9"/></g>' +
-          '<rect x="18" y="192" width="12" height="8" fill="#5c4226"/><path d="M24 200v6" stroke="#2a1d12" stroke-width="3"/>' +
-          '<text x="24" y="100" text-anchor="middle" fill="#a34a30" font-family="monospace" font-size="12">№1</text>' },
-      cyl: { id: "cyl", label: "Цилиндр №3", glyph: "Ц", w: 44, h: 90, max: 1,
-        anchors: [{ id: "top", x: 22, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 22, y: 90, kind: "in", pi: "surf" }],
-        svg: '<rect x="4" y="6" width="36" height="84" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="22" cy="8" rx="18" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="22" y="52" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' },
-      vessel: { id: "vessel", label: "Сосуд с водой", glyph: "С", w: 270, h: 140, max: 1,
-        anchors: [{ id: "surf", x: 135, y: 20, kind: "out", po: "surf" }],
-        svg: '<rect x="2" y="10" width="266" height="130" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
-          '<rect x="10" y="58" width="250" height="78" fill="#4f7f8a" opacity=".55"/><path d="M10 58H260" stroke="#9cc7d0" stroke-width="1.8"/>' +
-          '<text x="135" y="152" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">сосуд с водой</text>' }
+      stand: { id: "stand", label: "Штатив", glyph: "Ш", w: 140, h: 290, max: 1,
+        anchors: [{ id: "arm", x: 130, y: 16, kind: "out", po: "arm" }],
+        svg: '<rect x="8" y="274" width="124" height="14" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="62" y="8" width="12" height="270" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="72" y="16" width="62" height="9" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><text x="70" y="252" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">штатив</text>' },
+      dyn: { id: "dyn", label: "Динамометр №1 (±0,02 Н)", glyph: "Д", w: 52, h: 120, max: 1,
+        anchors: [{ id: "top", x: 26, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 26, y: 120, kind: "out", po: "hang" }],
+        svg: '<circle cx="26" cy="7" r="8" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
+          '<rect x="4" y="14" width="44" height="98" rx="8" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
+          '<rect x="10" y="22" width="32" height="82" rx="3" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+          '<g stroke="#3b2a18" stroke-width="1"><path d="M10 96h9M10 88h9M10 80h9M10 72h9M10 64h9M10 56h9M10 48h9M10 40h9M10 32h9"/></g>' +
+          '<rect x="20" y="112" width="12" height="6" fill="#5c4226"/><path d="M26 118v2" stroke="#2a1d12" stroke-width="3"/>' +
+          '<text x="26" y="66" text-anchor="middle" fill="#a34a30" font-family="monospace" font-size="11">№1</text>' },
+      cyl: { id: "cyl", label: "Цилиндр №3", glyph: "Ц", w: 44, h: 60, max: 1,
+        anchors: [{ id: "top", x: 22, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 22, y: 60, kind: "in", pi: "surf" }],
+        svg: '<rect x="4" y="6" width="36" height="54" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="22" cy="8" rx="18" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="22" y="40" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' },
+      vessel: { id: "vessel", label: "Сосуд с водой", glyph: "С", w: 240, h: 120, max: 1,
+        anchors: [{ id: "surf", x: 120, y: 26, kind: "out", po: "surf" }],
+        svg: '<rect x="2" y="8" width="236" height="108" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
+          '<rect x="10" y="42" width="220" height="68" fill="#4f7f8a" opacity=".55"/><path d="M10 42H230" stroke="#9cc7d0" stroke-width="1.8"/>' +
+          '<text x="120" y="100" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">сосуд с водой</text>' }
     };
 
     var sandbox = createSandbox($("panel-assembly"), {
