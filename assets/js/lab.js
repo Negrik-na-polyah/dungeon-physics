@@ -988,7 +988,7 @@
               '<p>Относительная погрешность:</p>' +
               '<p class="formula formula--block">ε = ΔF / F + ΔP / P = 0,02 / 1,00 + 0,1 / 4,0 = 0,045 ≈ 4,5 %</p>' +
               '<p>Абсолютная погрешность коэффициента:</p>' +
-              '<p class="formula formula--block">Δμ = ε · μ ≈ 0,045 · 0,25 ≈ 0,01</p>' +
+              '<p class="formula formula--block">Δμ = ε · μ = 0,045 · 0,25 ≈ 0,011 ≈ 0,01</p>' +
             '</section>' +
             '<section class="solution-step solution-step--answer"><h4><span>5</span> Ответ</h4>' +
               '<p class="solution-answer">μ = 0,25 <span>(с учётом погрешности: μ = 0,25 ± 0,01)</span></p>' +
@@ -1576,6 +1576,17 @@
     var busy = false, animToken = 0;
 
     function denSVG() {
+      /* menzurka scale: 2 ml per minor division (0..100 ml over 280 px = 2.8 px per ml) */
+      var ticks = "";
+      for (var i = 0; i <= 50; i += 1) {
+        var ty = 419 - i * 5.6;
+        var major = i % 10 === 0, mid = i % 5 === 0;
+        ticks += '<path d="M' + (major ? 484 : (mid ? 488 : 492)) + ' ' + ty.toFixed(1) + 'h' + (major ? 12 : (mid ? 8 : 4)) + '"/>';
+      }
+      var labels = "";
+      for (var k = 0; k <= 100; k += 20) {
+        labels += '<text x="504" y="' + (423 - k * 2.8).toFixed(1) + '">' + k + '</text>';
+      }
       return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Измерения: весы и мензурка">' +
         '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
         '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
@@ -1592,7 +1603,7 @@
         '</g>' +
         '<g id="den-scene-volume" class="scene-mode is-hidden">' +
           '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Опыт 2 · Измерение объёма цилиндра мензуркой</text>' +
-          '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">вода: V₁ = 40 мл, после погружения V₂ = 60 мл · цена деления 10 мл</text>' +
+          '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">вода: V₁ = 40 мл, после погружения V₂ = 60 мл · цена деления 2 мл</text>' +
           '<path d="M442 110V262" stroke="#d8c08e" stroke-width="1.8" stroke-dasharray="4 4"/>' +
           '<g id="den-cyl" transform="translate(0,-120)"><rect x="424" y="262" width="36" height="82" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="442" cy="264" rx="18" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="442" y="310" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№1</text></g>' +
           '<rect id="den-water" x="392" y="307" width="96" height="112" fill="#4f7f8a" opacity=".58"/>' +
@@ -1600,8 +1611,8 @@
           '<path id="den-surface" d="M392 307H488" stroke="#9cc7d0" stroke-width="1.8"/>' +
           '<rect x="384" y="130" width="112" height="292" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.6"/>' +
           '<path d="M496 130V422" stroke="#d8c08e" stroke-width="1.4"/>' +
-          '<g stroke="#d8c08e" stroke-width="1.2"><path d="M484 419h12M484 391h8M484 363h12M484 335h8M484 307h12M484 279h8M484 251h12M484 223h8M484 195h12M484 167h8M484 139h12"/></g>' +
-          '<g font-family="monospace" font-size="11" fill="#d8c08e"><text x="504" y="423">0</text><text x="504" y="367">20</text><text x="504" y="311">40</text><text x="504" y="255">60</text><text x="504" y="199">80</text><text x="504" y="143">100</text></g>' +
+          '<g stroke="#d8c08e" stroke-width="1.2">' + ticks + '</g>' +
+          '<g font-family="monospace" font-size="11" fill="#d8c08e">' + labels + '</g>' +
           '<text x="620" y="300" fill="#e6d1a8" font-family="Georgia,serif" font-size="15">Мензурка</text>' +
           '<text x="620" y="324" fill="#b7a28a" font-family="monospace" font-size="12">1 мл = 1 см³</text>' +
         '</g>' +
