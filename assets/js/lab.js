@@ -1661,6 +1661,340 @@
     };
   }
 
+
+  /* ── Archimedes lab ───────────────────────────────────── */
+
+  function mountArchimedes(lab, api) {
+    var parts = [
+      { id: "stand", label: "Штатив", glyph: "Ш" },
+      { id: "dyn", label: "Динамометр №1", glyph: "Д" },
+      { id: "cyl", label: "Цилиндр №3", glyph: "Ц" },
+      { id: "vessel", label: "Сосуд с водой", glyph: "С" }
+    ];
+
+    var assemSvg =
+      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка установки для опыта Архимеда">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
+        '<g class="as-slot" data-slot="stand"><rect x="210" y="60" width="88" height="366" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="254" y="240" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Штатив</text></g>' +
+        '<g class="as-slot" data-slot="dyn"><rect x="360" y="96" width="120" height="210" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="420" y="196" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">Динамометр</text><text x="420" y="218" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">№1, ±0,02 Н</text></g>' +
+        '<g class="as-slot" data-slot="cyl"><rect x="352" y="314" width="96" height="72" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="400" y="354" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Цилиндр №3</text></g>' +
+        '<g class="as-slot" data-slot="vessel"><rect x="250" y="394" width="360" height="42" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="430" y="421" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Сосуд с водой</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="stand" data-part="stand"><rect x="206" y="430" width="88" height="16" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="244" y="70" width="16" height="360" rx="4" fill="#4a3624" stroke="#7b5a32" stroke-width="1.8"/><path d="M252 110H372" stroke="#7b5a32" stroke-width="6"/><text x="254" y="452" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="11">штатив</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="dyn" data-part="dyn"><path d="M396 120v-10" stroke="#c9ad7d" stroke-width="3"/><rect x="378" y="120" width="44" height="180" rx="6" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><g stroke="#33241a" stroke-width="1.4"><path d="M386 140h28M386 152h28M386 164h28M386 176h28M386 188h28M386 200h28M386 212h28M386 224h28M386 236h28M386 248h28M386 260h28M386 272h28"/></g><path d="M402 300v-8" stroke="#33241a" stroke-width="3"/><text x="430" y="160" fill="#33241a" font-family="Georgia,serif" font-size="13">№1</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="cyl" data-part="cyl"><path d="M400 322V314" stroke="#c9ad7d" stroke-width="2"/><rect x="378" y="322" width="44" height="64" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="400" cy="324" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="400" y="360" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="13">№3</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="vessel" data-part="vessel"><rect x="250" y="390" width="270" height="44" rx="6" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/><rect x="258" y="396" width="254" height="34" fill="#4f7f8a" opacity=".55"/><text x="385" y="452" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="11">сосуд с водой</text></g>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите установку для опыта Архимеда</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №1 держит цилиндр №3 над сосудом с водой</text>' +
+      '</svg>';
+
+    var arCfg = {
+      parts: parts,
+      modes: [
+        {
+          id: "setup", label: "Сборка",
+          caption: "Соберите установку: штатив, динамометр №1, цилиндр №3 и сосуд с водой.",
+          slots: {
+            stand: { expected: "stand", accepts: ["stand"], name: "Штатив", short: "Штатив", reject: { dyn: "Динамометр подвешивают к штативу, а не сюда.", cyl: "Цилиндр подвешивают к динамометру.", vessel: "Сосуд ставят под цилиндр." } },
+            dyn: { expected: "dyn", accepts: ["dyn"], name: "Динамометр №1", short: "Динамометр", reject: { stand: "Штатив уже на месте.", cyl: "Цилиндр подвешивают к динамометру, а не сюда.", vessel: "Сосуд ставят под цилиндр." } },
+            cyl: { expected: "cyl", accepts: ["cyl"], name: "Цилиндр №3", short: "Цилиндр", reject: { stand: "Штатив уже на месте.", dyn: "Динамометр уже подвешен.", vessel: "Сосуд ставят под цилиндр, отдельно." } },
+            vessel: { expected: "vessel", accepts: ["vessel"], name: "Сосуд с водой", short: "Сосуд", reject: { stand: "Штатив уже на месте.", dyn: "Динамометр уже подвешен.", cyl: "Цилиндр подвешивают к динамометру." } }
+          },
+          svg: assemSvg
+        }
+      ],
+      hint: "Перетащите приборы из палитры на места: штатив держит динамометр, тот — цилиндр, а сосуд с водой стоит под цилиндром."
+    };
+
+    var assembly = createAssembly($("panel-assembly"), arCfg, {
+      onChange: function () { resetArMeasure("Сборка изменилась — измерения сброшены."); },
+      goMeasure: function () { api.go("measure"); }
+    });
+
+    var AR = { PAIR: 2.00, DP: 0.02, DFA: 0.04,
+      PW: { q1: 1.80, q2: 1.60, full: 1.20 },
+      FA: { q1: 0.20, q2: 0.40, full: 0.80 },
+      DEPTH: { q1: 22.5, q2: 45, full: 90 },
+      RISE: 0.34 };
+    var arM = { air: false, depth: 0, reading: 0, done: { q1: false, q2: false, full: false } };
+    var busy = false, animToken = 0;
+    var FRAC = [{ key: "q1", label: "¼ объёма", btn: "ar-q1-btn", jpw: "ar-j-pw-1" },
+                { key: "q2", label: "½ объёма", btn: "ar-q2-btn", jpw: "ar-j-pw-2" },
+                { key: "full", label: "полностью", btn: "ar-full-btn", jpw: "ar-j-pw-3" }];
+
+    function arSVG() {
+      return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Измерения: динамометр, цилиндр и сосуд с водой">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Сила Архимеда: динамометр, цилиндр и вода</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">P₀ — вес в воздухе · P_вод — вес в воде · F_A = P₀ − P_вод</text>' +
+        '<rect x="206" y="430" width="88" height="16" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="244" y="70" width="16" height="360" rx="4" fill="#4a3624" stroke="#7b5a32" stroke-width="1.8"/><path d="M252 110H372" stroke="#7b5a32" stroke-width="6"/>' +
+        '<path d="M396 120v-10" stroke="#c9ad7d" stroke-width="3"/><rect x="378" y="120" width="44" height="180" rx="6" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/>' +
+        '<g stroke="#33241a" stroke-width="1.4"><path d="M386 140h28M386 152h28M386 164h28M386 176h28M386 188h28M386 200h28M386 212h28M386 224h28M386 236h28M386 248h28M386 260h28M386 272h28"/></g>' +
+        '<path d="M402 300v-8" stroke="#33241a" stroke-width="3"/>' +
+        '<rect x="470" y="150" width="180" height="60" rx="6" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.6"/><rect x="484" y="162" width="152" height="36" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
+        '<text id="ar-dyn-text" x="560" y="190" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="30">—</text>' +
+        '<text x="560" y="222" text-anchor="middle" fill="#b7a28a" font-family="monospace" font-size="11">динамометр №1</text>' +
+        '<path id="ar-thread" d="M402 300V340" stroke="#c9ad7d" stroke-width="1.8"/>' +
+        '<g id="ar-cyl"><rect x="378" y="260" width="44" height="90" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="400" cy="262" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="400" y="310" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="13">№3</text></g>' +
+        '<rect id="ar-water" x="258" y="350" width="254" height="90" fill="#4f7f8a" opacity=".55"/>' +
+        '<path id="ar-surface" d="M258 350H512" stroke="#9cc7d0" stroke-width="1.8"/>' +
+        '<rect x="250" y="300" width="270" height="140" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
+        '<text x="540" y="420" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">сосуд с водой</text>' +
+        '<text x="600" y="300" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">цилиндр №3</text>' +
+      '</svg>';
+    }
+
+    function arEl(id) { return document.getElementById(id); }
+
+    function arSkeleton() {
+      return (
+        '<div class="measure-layout">' +
+          '<div class="lab-stage">' +
+            '<div class="lab-stage__top"><span class="lab-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
+            arSVG() +
+            '<div class="lab-stage__caption" id="ar-caption">Соберите установку на шаге 2, затем измерьте вес в воздухе и при трёх погружениях.</div>' +
+          '</div>' +
+          '<aside class="lab-panel">' +
+            '<div class="measure-actions">' +
+              '<button class="btn btn--primary" type="button" id="ar-air-btn">▶ Измерить вес в воздухе P₀</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-q1-btn">▶ Погрузить на ¼</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-q2-btn">▶ Погрузить на ½</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-full-btn">▶ Погрузить полностью</button>' +
+            '</div>' +
+            '<div class="readout-grid">' +
+              '<div class="readout"><span class="readout__label">Вес в воздухе P₀</span><span class="readout__value" id="ar-out-p0">—</span><span class="readout__err">ΔP = ±0,02 Н</span></div>' +
+              '<div class="readout"><span class="readout__label">Вес в воде P_вод</span><span class="readout__value" id="ar-out-pw">—</span><span class="readout__err">ΔP = ±0,02 Н</span></div>' +
+              '<div class="readout readout--accent"><span class="readout__label">Формула выталкивающей силы</span><span class="readout__value">F_A = P₀ − P_вод</span><span class="readout__err">ΔF_A = ±0,04 Н</span></div>' +
+            '</div>' +
+            '<div class="lab-journal"><h3>Журнал измерений</h3><table><thead><tr><th>Погружение</th><th>P в воздухе, Н</th><th>P в воде, Н</th><th>F_A, Н</th></tr></thead><tbody>' +
+              '<tr><td>¼ объёма</td><td id="ar-j-p0-1">—</td><td id="ar-j-pw-1">—</td><td id="ar-j-fa-1">—</td></tr>' +
+              '<tr><td>½ объёма</td><td id="ar-j-p0-2">—</td><td id="ar-j-pw-2">—</td><td id="ar-j-fa-2">—</td></tr>' +
+              '<tr><td>полностью</td><td id="ar-j-p0-3">—</td><td id="ar-j-pw-3">—</td><td id="ar-j-fa-3">—</td></tr>' +
+            '</tbody></table></div>' +
+            '<div class="self-check">' +
+              '<label class="self-check__label" for="ar-fa-input">F_A при полном погружении, Н</label>' +
+              '<div class="self-check__row"><input id="ar-fa-input" type="text" inputmode="decimal" placeholder="например, 0,80" autocomplete="off"><button class="btn btn--small" type="button" id="ar-check-btn">Проверить</button></div>' +
+              '<p class="self-check__result" id="ar-check-result" aria-live="polite"></p>' +
+            '</div>' +
+            '<p class="lab-status" id="ar-status" aria-live="polite"></p>' +
+            '<p class="measure-note" id="ar-note"></p>' +
+          '</aside>' +
+        '</div>'
+      );
+    }
+
+    function setArStatus(t) { var el = arEl("ar-status"); if (el) el.textContent = t; }
+    function setArWater(rise) {
+      var y = 350 - rise;
+      var w = arEl("ar-water"), sf = arEl("ar-surface");
+      if (w) { w.setAttribute("y", y.toFixed(1)); w.setAttribute("height", (440 - y).toFixed(1)); }
+      if (sf) sf.setAttribute("d", "M258 " + y.toFixed(1) + "H512");
+    }
+    function setArCyl(d) {
+      var c = arEl("ar-cyl"), th = arEl("ar-thread");
+      if (c) c.setAttribute("transform", "translate(0," + d.toFixed(1) + ")");
+      if (th) th.setAttribute("d", "M402 300V" + (340 + d).toFixed(1));
+    }
+    function setArReading(v) {
+      var t = arEl("ar-dyn-text");
+      if (t) t.textContent = (v === null ? "—" : fmt(v, 2) + " Н");
+    }
+
+    function syncArUI() {
+      if (!arEl("panel-measure")) return;
+      var valid = assembly.getModeValid("setup");
+      var all = arM.done.q1 && arM.done.q2 && arM.done.full;
+      function cfg(id, disabled, label) { var b = arEl(id); if (b) { b.disabled = disabled; b.textContent = label; } }
+      cfg("ar-air-btn", !valid || arM.air || busy, arM.air ? "✓ Вес измерен" : "▶ Измерить вес в воздухе P₀");
+      FRAC.forEach(function (f) {
+        cfg(f.btn, !arM.air || busy || arM.done[f.key], arM.done[f.key] ? "✓ " + f.label : "▶ Погрузить на " + f.label);
+      });
+      var note = arEl("ar-note");
+      if (note) {
+        note.textContent = !valid ? "Сначала соберите установку на шаге «Сборка»."
+          : !arM.air ? "Нажмите «Измерить вес в воздухе P₀»."
+          : !all ? "Теперь по очереди погружайте цилиндр на ¼, ½ и полностью, записывая вес в воде."
+          : "Все три погружения выполнены. Вычислите F_A = P₀ − P_вод и проверьте себя (или откройте «Ответ»).";
+      }
+      var cap = arEl("ar-caption");
+      if (cap) {
+        cap.textContent = !valid ? "Соберите установку на шаге «Сборка»."
+          : !arM.air ? "Динамометр №1 держит цилиндр в воздухе. Измерьте вес P₀."
+          : !all ? "По очереди погрузите цилиндр: ¼, ½ и полностью. Следите за показанием динамометра."
+          : "Опыт завершён: P₀ = 2,00 Н; P_вод: 1,80 / 1,60 / 1,20 Н. Вычислите F_A и проверьте себя.";
+      }
+    }
+
+    function resetArMeasure(msg) {
+      animToken++; busy = false;
+      arM.air = false; arM.depth = 0; arM.reading = 0;
+      arM.done = { q1: false, q2: false, full: false };
+      if (arEl("ar-out-p0")) arEl("ar-out-p0").textContent = "—";
+      if (arEl("ar-out-pw")) arEl("ar-out-pw").textContent = "—";
+      FRAC.forEach(function (f) { if (arEl(f.jpw)) arEl(f.jpw).textContent = "—"; });
+      for (var i = 1; i <= 3; i++) { var c = arEl("ar-j-p0-" + i); if (c) c.textContent = "—"; var fa = arEl("ar-j-fa-" + i); if (fa) fa.textContent = "—"; }
+      setArReading(null); setArCyl(0); setArWater(0);
+      if (arEl("ar-check-result")) { arEl("ar-check-result").textContent = ""; arEl("ar-check-result").className = "self-check__result"; }
+      if (msg) setArStatus(msg);
+      syncArUI();
+    }
+
+    function arAnimate(duration, onFrame, onDone) {
+      var token = ++animToken;
+      if (reduceMotion()) { onFrame(1); onDone(); return; }
+      var start = performance.now();
+      function frame(now) {
+        if (token !== animToken) return;
+        var t = Math.min(1, (now - start) / duration);
+        onFrame(t);
+        if (t < 1) requestAnimationFrame(frame); else onDone();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function doArAir() {
+      if (busy || arM.air || !assembly.getModeValid("setup")) return;
+      busy = true; syncArUI();
+      setArStatus("Взвешиваем цилиндр №3 в воздухе…");
+      arAnimate(1200, function (t) {
+        var v = AR.PAIR * (1 - Math.pow(1 - t, 3));
+        setArReading(v);
+      }, function () {
+        arM.air = true; arM.reading = AR.PAIR; busy = false;
+        setArReading(AR.PAIR);
+        if (arEl("ar-out-p0")) arEl("ar-out-p0").textContent = fmt(AR.PAIR, 2) + " Н";
+        for (var i = 1; i <= 3; i++) { var c = arEl("ar-j-p0-" + i); if (c) c.textContent = "(" + fmt(AR.PAIR, 2) + " ± " + fmt(AR.DP, 2) + ")"; }
+        setArStatus("P₀ = 2,00 Н. Теперь погружайте цилиндр в воду.");
+        syncArUI();
+      });
+    }
+
+    function doArImmersion(key) {
+      if (busy || !arM.air || arM.done[key]) return;
+      var label = key === "full" ? "полностью" : (key === "q1" ? "¼ объёма" : "½ объёма");
+      busy = true; syncArUI();
+      setArStatus("Погружаем цилиндр на " + label + "…");
+      var fromD = arM.depth, toD = AR.DEPTH[key];
+      var fromR = arM.reading, toR = AR.PW[key];
+      var fromW = fromD * AR.RISE, toW = toD * AR.RISE;
+      arAnimate(1800, function (t) {
+        var e = t * t * (3 - 2 * t);
+        var d = fromD + (toD - fromD) * e;
+        setArCyl(d); setArWater(fromW + (toW - fromW) * e);
+        setArReading(fromR + (toR - fromR) * e);
+      }, function () {
+        arM.depth = toD; arM.reading = toR; arM.done[key] = true; busy = false;
+        setArCyl(toD); setArWater(toW); setArReading(toR);
+        if (arEl("ar-out-pw")) arEl("ar-out-pw").textContent = fmt(toR, 2) + " Н";
+        var idx = key === "q1" ? 1 : (key === "q2" ? 2 : 3);
+        var pw = arEl("ar-j-pw-" + idx); if (pw) pw.textContent = "(" + fmt(toR, 2) + " ± " + fmt(AR.DP, 2) + ")";
+        var all = arM.done.q1 && arM.done.q2 && arM.done.full;
+        setArStatus(all ? "Все три погружения измерены. Вычислите F_A = P₀ − P_вод для каждого и проверьте себя."
+          : "P_вод = " + fmt(toR, 2) + " Н. Вычислите F_A = P₀ − P_вод для этого погружения.");
+        syncArUI();
+      });
+    }
+
+    function checkArchimedes() {
+      var inp = arEl("ar-fa-input"), res = arEl("ar-check-result");
+      if (!inp || !res) return;
+      if (!(arM.done.q1 && arM.done.q2 && arM.done.full)) { res.textContent = "Сначала выполните все три погружения."; res.className = "self-check__result is-warn"; return; }
+      var val = parseFloat(String(inp.value).replace(",", "."));
+      if (!isFinite(val)) { res.textContent = "Введите число, например 0,80."; res.className = "self-check__result is-warn"; return; }
+      if (Math.abs(val - AR.FA.full) <= AR.DFA) {
+        res.textContent = "Верно! F_A(полн) ≈ 0,80 Н. Вывод: выталкивающая сила растёт пропорционально объёму погружённой части. Полное решение — на шаге «Ответ».";
+        res.className = "self-check__result is-ok";
+      } else {
+        res.textContent = "Не сходится. Проверьте: F_A = P₀ − P_вод; при полном погружении P_вод = 1,20 Н.";
+        res.className = "self-check__result is-warn";
+      }
+    }
+
+    function mountArMeasure() {
+      var host = $("panel-measure");
+      host.innerHTML = arSkeleton();
+      setArWater(0); setArCyl(0); setArReading(null);
+      if (arEl("ar-air-btn")) arEl("ar-air-btn").addEventListener("click", doArAir);
+      if (arEl("ar-q1-btn")) arEl("ar-q1-btn").addEventListener("click", function () { doArImmersion("q1"); });
+      if (arEl("ar-q2-btn")) arEl("ar-q2-btn").addEventListener("click", function () { doArImmersion("q2"); });
+      if (arEl("ar-full-btn")) arEl("ar-full-btn").addEventListener("click", function () { doArImmersion("full"); });
+      if (arEl("ar-check-btn")) arEl("ar-check-btn").addEventListener("click", checkArchimedes);
+      if (arEl("ar-fa-input")) arEl("ar-fa-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); checkArchimedes(); } });
+      syncArUI();
+    }
+
+    function archimedesSolutionSvg() {
+      return '<svg viewBox="0 0 760 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Правильная сборка: динамометр с цилиндром над сосудом с водой">' +
+        '<rect x="1" y="1" width="758" height="298" stroke="#8b6a3e" stroke-width="1"/>' +
+        '<text x="24" y="30" fill="#4b3620" font-family="monospace" font-size="13">1. Вес цилиндра в воздухе</text>' +
+        '<rect x="56" y="250" width="60" height="12" rx="3" fill="#3b2b1c" stroke="#4b3620" stroke-width="1.4"/><rect x="78" y="54" width="12" height="200" rx="4" fill="#4a3624" stroke="#4b3620" stroke-width="1.4"/><path d="M84 84H250" stroke="#7b5a32" stroke-width="5"/>' +
+        '<rect x="130" y="90" width="34" height="120" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="1.8"/><path d="M147 90v-6" stroke="#c9ad7d" stroke-width="2.4"/>' +
+        '<path d="M147 210V240" stroke="#c9ad7d" stroke-width="1.6"/><rect x="126" y="240" width="42" height="40" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><text x="147" y="264" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' +
+        '<text x="180" y="150" fill="#f0b15f" font-family="monospace" font-size="30">2,00 Н</text>' +
+        '<text x="147" y="300" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">P₀ = (2,00 ± 0,02) Н</text>' +
+        '<text x="420" y="30" fill="#4b3620" font-family="monospace" font-size="13">2. Вес цилиндра в воде (полное погружение)</text>' +
+        '<rect x="440" y="120" width="260" height="150" rx="8" fill="rgba(180,210,220,.15)" stroke="#8b6a3e" stroke-width="2"/>' +
+        '<rect x="448" y="160" width="244" height="104" fill="#4f7f8a" opacity=".55"/><path d="M448 160H692" stroke="#52707a" stroke-width="1.6"/>' +
+        '<path d="M452 100v60" stroke="#c9ad7d" stroke-width="1.6"/><rect x="430" y="160" width="44" height="88" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="452" cy="162" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="452" y="210" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' +
+        '<text x="452" y="300" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">P_вод = (1,20 ± 0,02) Н</text>' +
+      '</svg>';
+    }
+
+    function archimedesAnswerHTML() {
+      return (
+        '<article class="solution-sheet">' +
+          '<div class="solution-head"><span class="badge badge--oge">ОГЭ</span><span class="badge badge--num">№ 23926</span><span class="badge badge--topic">Гидростатика</span><span class="badge badge--draft">Виртуальный опыт</span></div>' +
+          '<h3 class="solution-title">Выталкивающая сила и объём погружения</h3>' +
+          '<p class="solution-lead">Правильная сборка установки, измерения и полное решение задания ОГЭ №17 № 23926.</p>' +
+          '<div class="solution-steps">' +
+            '<section class="solution-step"><h4><span>1</span> Правильная сборка установки</h4>' +
+              '<div class="solution-figure">' + archimedesSolutionSvg() + '</div>' +
+              '<p><strong>Сборка:</strong> штатив → динамометр №1 → цилиндр №3, подвешенный на нити к крючку динамометра; под цилиндром — сосуд с водой. Сначала измеряют вес в воздухе, затем цилиндр погружают на ¼, ½ и полностью.</p>' +
+            '</section>' +
+            '<section class="solution-step"><h4><span>2</span> Формула выталкивающей силы</h4>' +
+              '<p>Выталкивающая (архимедова) сила равна разности веса тела в воздухе и в воде:</p>' +
+              '<p class="formula formula--block">F_A = P₀ − P_вод</p>' +
+            '</section>' +
+            '<section class="solution-step"><h4><span>3</span> Результаты измерений</h4>' +
+              '<div class="table-wrap"><table><thead><tr><th>Погружение</th><th>P в воздухе, Н</th><th>P в воде, Н</th><th>F_A = P₀ − P_вод, Н</th></tr></thead><tbody>' +
+                '<tr><td>¼ объёма</td><td>(2,00 ± 0,02)</td><td>(1,80 ± 0,02)</td><td><strong>(0,20 ± 0,04)</strong></td></tr>' +
+                '<tr><td>½ объёма</td><td>(2,00 ± 0,02)</td><td>(1,60 ± 0,02)</td><td><strong>(0,40 ± 0,04)</strong></td></tr>' +
+                '<tr><td>полностью</td><td>(2,00 ± 0,02)</td><td>(1,20 ± 0,02)</td><td><strong>(0,80 ± 0,04)</strong></td></tr>' +
+              '</tbody></table></div>' +
+              '<p class="solution-hint">Погрешности из условия: ΔP = ±0,02 Н, ΔF_A = ±0,04 Н.</p>' +
+            '</section>' +
+            '<section class="solution-step"><h4><span>4</span> Вывод</h4>' +
+              '<p>При погружении на ¼ объёма F_A = 0,20 Н, на ½ — 0,40 Н, полностью — 0,80 Н. Значения относятся как 1 : 2 : 4, то есть как объёмы погружённой части.</p>' +
+              '<p class="formula formula--block">F_A ~ V_погр</p>' +
+              '<p>Выталкивающая сила прямо пропорциональна объёму погружённой части тела (и не зависит от материала и глубины при полном погружении).</p>' +
+            '</section>' +
+            '<section class="solution-step solution-step--answer"><h4><span>5</span> Ответ</h4>' +
+              '<p class="solution-answer">F_A(¼) = 0,20 Н · F_A(½) = 0,40 Н · F_A(полн) = 0,80 Н</p>' +
+              '<p>Выталкивающая сила прямо пропорциональна объёму погружённой части цилиндра.</p>' +
+            '</section>' +
+          '</div>' +
+          '<div class="solution-foot"><p class="solution-note">Сборка и расчёт соответствуют заданию № 23926; погрешности взяты из условия (±0,02 Н и ±0,04 Н).</p><button class="btn btn--primary" type="button" data-goto="assembly">↑ К сборке</button></div>' +
+        '</article>'
+      );
+    }
+
+    function mountArAnswer() {
+      var host = $("panel-answer");
+      host.innerHTML = archimedesAnswerHTML();
+      host.querySelectorAll("[data-goto]").forEach(function (b) {
+        b.addEventListener("click", function () { api.go(b.getAttribute("data-goto")); });
+      });
+    }
+
+    mountArMeasure();
+    mountArAnswer();
+
+    return {
+      onShow: function (panel) { if (panel === "measure") syncArUI(); }
+    };
+  }
+
   /* ── Init ────────────────────────────────────────────── */
 
   function renderHeader(lab) {
@@ -1709,6 +2043,7 @@
         if (lab.lab_type === "friction") state.module = mountFriction(lab, api);
         else if (lab.lab_type === "electric") state.module = mountElectric(lab, api);
         else if (lab.lab_type === "density") state.module = mountDensity(lab, api);
+        else if (lab.lab_type === "archimedes") state.module = mountArchimedes(lab, api);
         else { showError("Для этого опыта пока нет виртуальной лаборатории."); return; }
         if ($("lab-loading")) $("lab-loading").hidden = true;
         if ($("lab-root")) $("lab-root").hidden = false;
