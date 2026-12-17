@@ -3906,3 +3906,26 @@ body.as-dragging .as-slot rect { stroke: #d88a32; }
 @media (max-width: 480px) {
   .lab-step__name { font-size: 0.9rem; }
 }
+
+/* ── current flow + water ripple ───────────────────── */
+.current-flow {
+  opacity: 0;
+  fill: none;
+  stroke: #f0b15f;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 10 14;
+  animation: current-flow 0.85s linear infinite;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.current-flow.is-on { opacity: 0.9; }
+@keyframes current-flow { to { stroke-dashoffset: -24; } }
+
+#ar-ripple { transform-box: fill-box; transform-origin: center; }
+#ar-ripple.is-splash { animation: splash 0.8s ease-out; }
+@keyframes splash {
+  0% { opacity: 0; transform: scale(0.4); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(2.6); }
+}

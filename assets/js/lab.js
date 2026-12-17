@@ -198,6 +198,7 @@
   }
   function fmt(v, d) { return Number(v).toFixed(d).replace(".", ","); }
   function reduceMotion() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function backOut(t) { var s = 1.70158; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); }
 
   /* ── Shell: steps, condition, navigation ─────────────── */
 
@@ -272,6 +273,7 @@
     cfg.modes.forEach(function (m) { assignments[m.id] = {}; });
     var selectedPart = null;
     var drag = null;
+    var SVG_NS = "http://www.w3.org/2000/svg";
 
     var html =
       '<div class="assembly-layout">' +
@@ -330,13 +332,74 @@
       if (drag && drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
       document.body.classList.remove("as-dragging");
       host.querySelectorAll(".is-drop-hover").forEach(function (n) { n.classList.remove("is-drop-hover"); });
+      document.removeEventListener("pointermove", moveChipDrag);
+      document.removeEventListener("pointerup", endPlacedDrag);
+      document.removeEventListener("pointercancel", clearDrag);
       drag = null;
+    }
+
+    function startPlacedDrag(group, ev) {
+      if (group.classList.contains("is-hidden")) return;
+      drag = { kind: "placed", partId: group.getAttribute("data-part"), fromSlot: group.getAttribute("data-slot"), el: group, x0: ev.clientX, y0: ev.clientY, moved: false, ghost: null };
+      document.addEventListener("pointermove", moveChipDrag);
+      document.addEventListener("pointerup", endPlacedDrag);
+      document.addEventListener("pointercancel", clearDrag);
+    }
+
+    function endPlacedDrag(ev) {
+      if (!drag || drag.kind !== "placed") return;
+      var d = drag;
+      if (!d.moved) { drag = null; return; }
+      var slotEl = slotUnderPoint(ev.clientX, ev.clientY);
+      var trayRect = tray.getBoundingClientRect();
+      var overTray = ev.clientX >= trayRect.left && ev.clientX <= trayRect.right && ev.clientY >= trayRect.top && ev.clientY <= trayRect.bottom;
+      clearDrag();
+      if (slotEl) {
+        var targetSlot = slotEl.getAttribute("data-slot");
+        if (targetSlot !== d.fromSlot) placePart(targetSlot, d.partId);
+      } else if (overTray) {
+        removePart(d.fromSlot);
+      } else {
+        setStatus("Отпустите деталь на зоне схемы или верните её в палитру, чтобы снять.", "");
+      }
+    }
+
+    host.querySelectorAll(".as-placed").forEach(function (g) {
+      g.addEventListener("pointerdown", function (e) { startPlacedDrag(g, e); });
+    });
+
+    function syncWrongTokens(layer) {
+      layer.querySelectorAll(".as-wrong-token").forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      var mode = modesById[currentMode];
+      var a = assignments[currentMode];
+      Object.keys(mode.slots).forEach(function (sid) {
+        var filled = a[sid];
+        if (!filled || filled === mode.slots[sid].expected) return;
+        var slotEl = layer.querySelector('.as-slot[data-slot="' + sid + '"]');
+        if (!slotEl) return;
+        var rect = slotEl.querySelector("rect");
+        if (!rect) return;
+        var x = parseFloat(rect.getAttribute("x")), y = parseFloat(rect.getAttribute("y"));
+        var w = parseFloat(rect.getAttribute("width")), h = parseFloat(rect.getAttribute("height"));
+        var prt = partsById[filled];
+        var g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "as-wrong-token");
+        g.setAttribute("data-slot", sid);
+        g.setAttribute("data-part", filled);
+        g.innerHTML =
+          '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="rgba(226,92,74,.13)" stroke="#e25c4a" stroke-width="2" stroke-dasharray="6 4"/>' +
+          '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="13">' + esc(prt.glyph) + " · " + esc(prt.label) + '</text>';
+        g.addEventListener("pointerdown", function (e) { startPlacedDrag(g, e); });
+        g.addEventListener("click", function () { removePart(sid); });
+        var svgEl = layer.querySelector("svg");
+        if (svgEl) svgEl.appendChild(g); else layer.appendChild(g);
+      });
     }
 
     function render() {
       var mode = modesById[currentMode];
       var a = assignments[currentMode];
-      if (modesEl) {
+    if (modesEl) {
         modesEl.querySelectorAll(".assembly-mode").forEach(function (b) {
           var mid = b.getAttribute("data-mode");
           var active = mid === currentMode;
@@ -361,6 +424,8 @@
           g.classList.toggle("is-wrong", show && placed !== slotDef.expected);
         });
       });
+
+      syncWrongTokens(layer);
 
       // palette
       var used = Object.keys(a).map(function (sid) { return a[sid]; });
@@ -396,37 +461,24 @@
       hooks.onChange(currentMode, validMap, assignments);
     }
 
-    function isAccepted(mode, slotId, partId) {
-      var def = mode.slots[slotId];
-      if (def.accepts && def.accepts.indexOf(partId) === -1) return false;
-      if (!def.accepts && def.expected !== partId) return false;
-      return true;
-    }
-
     function placePart(slotId, partId) {
       var mode = modesById[currentMode];
       var slotDef = mode.slots[slotId];
       if (!slotDef) return;
-      if (!isAccepted(mode, slotId, partId)) {
-        var reject = slotDef.reject && slotDef.reject[partId] ? slotDef.reject[partId] : "Эта деталь здесь не подходит.";
-        setStatus("«" + partsById[partId].label + "» — не сюда. " + reject, "err");
-        var slotEl = activeLayer().querySelector('.as-slot[data-slot="' + slotId + '"]');
-        if (slotEl) {
-          slotEl.classList.add("is-flash");
-          setTimeout(function () { slotEl.classList.remove("is-flash"); }, 700);
-        }
-        return;
-      }
-      // remove this part from any other slot in the current mode
       var a = assignments[currentMode];
+      // remove this part from any other slot in the current mode
       Object.keys(a).forEach(function (sid) { if (a[sid] === partId) delete a[sid]; });
+      // if the target slot is occupied by another part, send it back to the palette
+      var displaced = (a[slotId] && a[slotId] !== partId) ? a[slotId] : null;
+      if (displaced) delete a[slotId];
       a[slotId] = partId;
       selectedPart = null;
       render();
       notifyChange();
-      var wrong = slotDef.wrong && slotDef.wrong[partId];
-      if (wrong) {
-        setStatus(wrong, "warn");
+      var expected = slotDef.expected;
+      if (partId !== expected) {
+        var hint = slotDef.reject && slotDef.reject[partId] ? slotDef.reject[partId] : "сюда нужна «" + partsById[expected].label + "».";
+        setStatus("«" + partsById[partId].label + "» поставлен(а) в зону «" + slotDef.name + "», но " + hint + " Деталь можно переставить или снять.", "warn");
       } else if (modeValid(currentMode)) {
         setStatus("Установка «" + mode.label.toLowerCase() + "» собрана верно — можно переходить к измерениям.", "ok");
       } else {
@@ -466,6 +518,8 @@
       if (slot) return slot;
       var placed = el.closest(".as-placed");
       if (placed) return layer.querySelector('.as-slot[data-slot="' + placed.getAttribute("data-slot") + '"]');
+      var wrong = el.closest(".as-wrong-token");
+      if (wrong) return layer.querySelector('.as-slot[data-slot="' + wrong.getAttribute("data-slot") + '"]');
       return null;
     }
 
@@ -1028,6 +1082,11 @@
       { id: "voltmeter", label: "Вольтметр", glyph: "V" }
     ];
 
+    function toggleElectricFlow(on) {
+      var f = document.querySelector("#panel-assembly .current-flow");
+      if (f) f.classList.toggle("is-on", !!on);
+    }
+
     function slotBox(sid, x, y, w, h, label, sub) {
       return '<g class="as-slot" data-slot="' + sid + '"><rect x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="10" fill="rgba(216,138,50,.05)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="7 5"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="15">' + label + '</text>' + (sub ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 24) + '" text-anchor="middle" fill="#8f7c64" font-family="monospace" font-size="10">' + sub + '</text>' : '') + '</g>';
     }
@@ -1055,6 +1114,7 @@
         '<g class="as-placed is-hidden" data-slot="resistor" data-part="resistor"><rect x="656" y="236" width="128" height="98" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><rect x="688" y="252" width="64" height="34" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="720" y="278" text-anchor="middle" fill="#33241a" font-family="monospace" font-size="16">R1</text><text x="720" y="352" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">резистор R1</text></g>' +
         slotBox("voltmeter", 766, 250, 108, 80, "Вольтметр", "параллельно R1") +
         '<g class="as-placed is-hidden" data-slot="voltmeter" data-part="voltmeter"><rect x="772" y="246" width="114" height="92" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="2.2"/><circle cx="829" cy="286" r="26" fill="none" stroke="#33241a" stroke-width="2.4"/><text x="829" y="296" text-anchor="middle" fill="#33241a" font-family="Georgia,serif" font-size="24">V</text><text x="829" y="356" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="12">вольтметр</text></g>' +
+        '<path class="current-flow" d="M140 150H220M290 150H365M460 150H540M610 150H720V210M720 330V360H140V280M140 240V150"/>' +
         '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите электрическую цепь: приборы — на свои места</text>' +
         '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">вольтметр — параллельно резистору R1, амперметр — последовательно</text>' +
       '</svg>';
@@ -1078,7 +1138,7 @@
     };
 
     var assembly = createAssembly($("panel-assembly"), eCfg, {
-      onChange: function () { resetElectricMeasurements("Сборка изменилась — измерения сброшены."); },
+      onChange: function (mode, validMap) { toggleElectricFlow(validMap && validMap[mode]); resetElectricMeasurements("Сборка изменилась — измерения сброшены."); },
       goMeasure: function () { api.go("measure"); }
     });
 
@@ -1290,7 +1350,7 @@
     mountElectricAnswer();
 
     return {
-      onShow: function (panel) { if (panel === "measure") syncElectricUI(); }
+      onShow: function (panel) { if (panel === "measure") syncElectricUI(); else if (panel === "assembly") toggleElectricFlow(assembly.getModeValid("circuit")); }
     };
   }
 
@@ -1539,9 +1599,10 @@
       busy = true; syncDenUI(); showDenScene("volume");
       setDenStatus("Опускаем цилиндр в мензурку с водой…");
       denAnimate(2800, function (t) {
+        var cylEase = backOut(t);
         var eased = t * t * (3 - 2 * t);
         var cyl = dEl("den-cyl");
-        if (cyl) cyl.setAttribute("transform", "translate(0," + (-120 * (1 - Math.min(1, eased * 1.35))).toFixed(1) + ")");
+        if (cyl) cyl.setAttribute("transform", "translate(0," + (-120 * (1 - Math.min(1, cylEase * 1.35))).toFixed(1) + ")");
         var ml = D.V1 + (D.V2 - D.V1) * eased;
         setDenWater(ml);
         if (dEl("den-out-v")) dEl("den-out-v").textContent = "V₁ = 40 мл → " + fmt(ml, 0) + " мл";
@@ -1740,6 +1801,7 @@
         '<rect id="ar-water" x="258" y="350" width="254" height="90" fill="#4f7f8a" opacity=".55"/>' +
         '<path id="ar-surface" d="M258 350H512" stroke="#9cc7d0" stroke-width="1.8"/>' +
         '<rect x="250" y="300" width="270" height="140" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
+        '<ellipse id="ar-ripple" cx="400" cy="350" rx="26" ry="6" fill="none" stroke="#9cc7d0" stroke-width="2" opacity="0"/>' +
         '<text x="540" y="420" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">сосуд с водой</text>' +
         '<text x="600" y="300" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">цилиндр №3</text>' +
       '</svg>';
@@ -1879,13 +1941,18 @@
       var fromR = arM.reading, toR = AR.PW[key];
       var fromW = fromD * AR.RISE, toW = toD * AR.RISE;
       arAnimate(1800, function (t) {
-        var e = t * t * (3 - 2 * t);
-        var d = fromD + (toD - fromD) * e;
-        setArCyl(d); setArWater(fromW + (toW - fromW) * e);
-        setArReading(fromR + (toR - fromR) * e);
+        var depthE = backOut(t);
+        var we = t * t * (3 - 2 * t);
+        setArCyl(fromD + (toD - fromD) * depthE);
+        setArWater(fromW + (toW - fromW) * we);
+        setArReading(fromR + (toR - fromR) * we);
       }, function () {
         arM.depth = toD; arM.reading = toR; arM.done[key] = true; busy = false;
         setArCyl(toD); setArWater(toW); setArReading(toR);
+        if (!reduceMotion()) {
+          var rip = arEl("ar-ripple");
+          if (rip) { rip.classList.remove("is-splash"); void rip.getBoundingClientRect(); rip.classList.add("is-splash"); }
+        }
         if (arEl("ar-out-pw")) arEl("ar-out-pw").textContent = fmt(toR, 2) + " Н";
         var idx = key === "q1" ? 1 : (key === "q2" ? 2 : 3);
         var pw = arEl("ar-j-pw-" + idx); if (pw) pw.textContent = "(" + fmt(toR, 2) + " ± " + fmt(AR.DP, 2) + ")";

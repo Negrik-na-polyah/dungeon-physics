@@ -2,20 +2,6 @@
 (function () {
   "use strict";
 
-  const DATA_URL = "data/experiments.json";
-  const TASKS_URL = "data/tasks.json";
-
-  const STATUS_LABELS = {
-    draft: "Готовится",
-    published: "Готов",
-  };
-
-  const PLATFORM_LABELS = {
-    youtube: "YouTube",
-    rutube: "Rutube",
-    vk: "VK Video",
-  };
-
   function escapeHtml(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -27,46 +13,6 @@
 
   function escapeAttr(value) {
     return escapeHtml(value);
-  }
-
-  async function loadCatalog() {
-    const res = await fetch(DATA_URL, { cache: "no-cache" });
-    if (!res.ok) {
-      throw new Error("Не удалось загрузить каталог (HTTP " + res.status + ")");
-    }
-    const data = await res.json();
-    if (!data || !Array.isArray(data.experiments)) {
-      throw new Error("Каталог повреждён: нет списка experiments");
-    }
-    return data;
-  }
-
-  async function loadTasks() {
-    const res = await fetch(TASKS_URL, { cache: "no-cache" });
-    if (!res.ok) {
-      throw new Error("Не удалось загрузить задания (HTTP " + res.status + ")");
-    }
-    const data = await res.json();
-    if (!data || !Array.isArray(data.tasks)) {
-      throw new Error("Файл заданий повреждён: нет списка tasks");
-    }
-    return data;
-  }
-
-  async function loadExperiments() {
-    return loadCatalog();
-  }
-
-  function examBadge(exam) {
-    const cls = exam === "ЕГЭ" ? "badge--ege" : "badge--oge";
-    return '<span class="badge ' + cls + '">' + escapeHtml(exam) + "</span>";
-  }
-
-  function statusBadge(status) {
-    if (status === "published") {
-      return '<span class="badge badge--ready">' + STATUS_LABELS.published + "</span>";
-    }
-    return '<span class="badge badge--draft">' + STATUS_LABELS.draft + "</span>";
   }
 
   /* ── Theme ────────────────────────────────────────── */
@@ -96,90 +42,6 @@
       localStorage.setItem("dp-theme", next);
       apply(next);
     });
-  }
-
-  /* ── CSV ──────────────────────────────────────────── */
-
-  function parseCsv(text) {
-    const source = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-    const lines = source.split("\n").filter(function (line) {
-      return line.trim() !== "";
-    });
-    if (!lines.length) return { header: [], rows: [] };
-
-    const delimiter = detectDelimiter(lines[0]);
-    const all = lines.map(function (line) {
-      return splitCsvLine(line, delimiter);
-    });
-    return { header: all[0], rows: all.slice(1) };
-  }
-
-  function detectDelimiter(line) {
-    const semicolons = (line.match(/;/g) || []).length;
-    const commas = (line.match(/,/g) || []).length;
-    const tabs = (line.match(/\t/g) || []).length;
-    if (tabs > semicolons && tabs > commas) return "\t";
-    return semicolons >= commas ? ";" : ",";
-  }
-
-  function splitCsvLine(line, delimiter) {
-    const cells = [];
-    let current = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i += 1) {
-      const ch = line[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (line[i + 1] === '"') {
-            current += '"';
-            i += 1;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          current += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === delimiter) {
-        cells.push(current.trim());
-        current = "";
-      } else {
-        current += ch;
-      }
-    }
-    cells.push(current.trim());
-    return cells;
-  }
-
-  function renderCsvTable(csvText) {
-    const parsed = parseCsv(csvText);
-    if (!parsed.header.length) return "";
-    const head =
-      "<thead><tr>" +
-      parsed.header
-        .map(function (cell) {
-          return "<th>" + escapeHtml(cell) + "</th>";
-        })
-        .join("") +
-      "</tr></thead>";
-    const body =
-      "<tbody>" +
-      parsed.rows
-        .map(function (row) {
-          return (
-            "<tr>" +
-            parsed.header
-              .map(function (_, idx) {
-                return "<td>" + escapeHtml(row[idx] == null ? "" : row[idx]) + "</td>";
-              })
-              .join("") +
-            "</tr>"
-          );
-        })
-        .join("") +
-      "</tbody>";
-    return '<div class="table-wrap"><table>' + head + body + "</table></div>";
   }
 
   /* ── Markdown (minimal safe renderer) ─────────────── */
@@ -353,67 +215,10 @@
     return out.join("\n");
   }
 
-  /* ── Video ────────────────────────────────────────── */
-
-  function getEmbedUrl(platform, url) {
-    if (!url) return null;
-    const text = String(url).trim();
-    if (platform === "youtube") {
-      const patterns = [
-        /youtube\.com\/embed\/([\w-]{6,})/,
-        /youtube\.com\/watch\?.*v=([\w-]{6,})/,
-        /youtu\.be\/([\w-]{6,})/,
-        /youtube\.com\/shorts\/([\w-]{6,})/,
-      ];
-      for (let i = 0; i < patterns.length; i += 1) {
-        const match = text.match(patterns[i]);
-        if (match) return "https://www.youtube.com/embed/" + match[1];
-      }
-      return null;
-    }
-    if (platform === "rutube") {
-      const patterns = [
-        /rutube\.ru\/play\/embed\/([a-f0-9]{16,})/i,
-        /rutube\.ru\/video\/(?:private\/)?([a-f0-9]{16,})/i,
-      ];
-      for (let i = 0; i < patterns.length; i += 1) {
-        const match = text.match(patterns[i]);
-        if (match) return "https://rutube.ru/play/embed/" + match[1];
-      }
-      return null;
-    }
-    if (platform === "vk") {
-      const match = text.match(/video(-?\d+)_(\d+)/);
-      if (match) {
-        return (
-          "https://vk.com/video_ext.php?oid=" +
-          match[1] +
-          "&id=" +
-          match[2] +
-          "&hd=1"
-        );
-      }
-      return null;
-    }
-    return null;
-  }
-
   window.DP = {
-    DATA_URL: DATA_URL,
-    TASKS_URL: TASKS_URL,
-    loadTasks: loadTasks,
-    loadExperiments: loadExperiments,
-    STATUS_LABELS: STATUS_LABELS,
-    PLATFORM_LABELS: PLATFORM_LABELS,
     escapeHtml: escapeHtml,
-    loadCatalog: loadCatalog,
-    examBadge: examBadge,
-    statusBadge: statusBadge,
-    initTheme: initTheme,
-    parseCsv: parseCsv,
-    renderCsvTable: renderCsvTable,
     markdownToHtml: markdownToHtml,
-    getEmbedUrl: getEmbedUrl,
+    initTheme: initTheme,
   };
 
   document.addEventListener("DOMContentLoaded", initTheme);
