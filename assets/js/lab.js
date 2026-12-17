@@ -52,6 +52,9 @@
   function fmt(v, d) { return Number(v).toFixed(d).replace(".", ","); }
   function reduceMotion() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function backOut(t) { var s = 1.70158; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); }
+  function sceneStub(text) {
+    return '<div class="scene-stub"><div class="scene-stub__icon" aria-hidden="true">⚒</div><div class="scene-stub__title">Опыт не собран</div><p>' + esc(text) + '</p><p class="scene-stub__hint">Вернитесь на шаг «Сборка».</p></div>';
+  }
 
   /* ── Shell: steps, condition, navigation ─────────────── */
 
@@ -246,11 +249,39 @@
         }
         partsG.appendChild(g);
       });
+      if (!cfg.wire && drag && drag.moved && drag.inst) {
+        var ddef = partDef(drag.inst.pid);
+        (ddef.anchors || []).forEach(function (a) {
+          var dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("cx", drag.inst.x + a.x); dot.setAttribute("cy", drag.inst.y + a.y);
+          dot.setAttribute("r", 6); dot.setAttribute("class", "sp-dot");
+          partsG.appendChild(dot);
+        });
+        insts.forEach(function (other) {
+          if (other.uid === drag.inst.uid) return;
+          var odef = partDef(other.pid);
+          (odef.anchors || []).forEach(function (b) {
+            var ok = false;
+            (ddef.anchors || []).forEach(function (a) {
+              if ((a.kind === "in" && b.kind === "out" && a.pi && a.pi === b.po) ||
+                  (a.kind === "out" && b.kind === "in" && a.po && a.po === b.pi)) ok = true;
+            });
+            if (!ok) return;
+            var dot2 = document.createElementNS(SVG_NS, "circle");
+            dot2.setAttribute("cx", other.x + b.x); dot2.setAttribute("cy", other.y + b.y);
+            dot2.setAttribute("r", 7); dot2.setAttribute("class", "sp-dot sp-dot--target");
+            partsG.appendChild(dot2);
+          });
+        });
+      }
       links.forEach(function (L) {
         var ia = instByUid(L.from.uid), ib = instByUid(L.to.uid);
         if (!ia || !ib) return;
         var pa = anchorWorld(L.from.uid, L.from.anchor), pb = anchorWorld(L.to.uid, L.to.anchor);
         if (!pa || !pb) return;
+        if (cfg.wire && cfg.isLive && cfg.isLive() && cfg.flow && !cfg.flow(L.from.uid, L.from.anchor, L.to.uid, L.to.anchor)) {
+          var sw = pa; pa = pb; pb = sw;
+        }
         var line = document.createElementNS(SVG_NS, "line");
         line.setAttribute("x1", pa.x); line.setAttribute("y1", pa.y);
         line.setAttribute("x2", pb.x); line.setAttribute("y2", pb.y);
@@ -455,6 +486,7 @@
       links: function () { return links.map(function (L) { return { from: { uid: L.from.uid, anchor: L.from.anchor }, to: { uid: L.to.uid, anchor: L.to.anchor } }; }); },
       anchor: anchorOf,
       anchorWorld: anchorWorld,
+      pidOf: function (uid) { var i = instByUid(uid); return i ? i.pid : null; },
       count: countOf,
       linkAt: function (uid, anchorId) {
         for (var i = 0; i < links.length; i += 1) {
@@ -484,8 +516,8 @@
   /* ── Friction lab ────────────────────────────────────── */
 
   function mountFriction(lab, api) {
-    /* ── sandbox assembly ── */
-    var frictionDecor =
+    /* ── two sandbox windows: Опыт 1 «Штатив» (вес) and Опыт 2 «Рейка» (тяга) ── */
+    var fDecor =
       '<rect width="900" height="480" fill="#17110c"/>' +
       '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
       '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
@@ -498,88 +530,130 @@
         '<rect x="18" y="192" width="12" height="8" fill="#5c4226"/><path d="M24 200v6" stroke="#2a1d12" stroke-width="3"/>' +
         '<text x="24" y="100" text-anchor="middle" fill="' + stroke + '" font-family="monospace" font-size="12">№' + num + '</text>';
     }
+    var blockSvg = '<path d="M32 6c-4 4-14 4-18 10M32 6c4 4 14 4 18 10" stroke="#d8c08e" stroke-width="2"/><rect x="4" y="12" width="56" height="44" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/><path d="M10 20h44M10 28h44M10 36h44M10 44h44" stroke="#6d4b2b" stroke-width=".7" opacity=".5"/><text x="32" y="40" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="9">брусок</text>';
+    var weightSvg = '<rect x="2" y="6" width="40" height="22" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.6"/><text x="22" y="21" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">гр.</text><rect x="16" y="28" width="12" height="4" fill="#1b1a20"/>';
+    var standSvg = '<rect x="10" y="384" width="130" height="14" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="68" y="10" width="12" height="378" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="78" y="22" width="64" height="9" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><text x="75" y="360" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">штатив</text>';
+    var railSvg = '<rect x="0" y="4" width="400" height="18" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><rect x="2" y="22" width="396" height="12" fill="#2b1c10" opacity=".9"/><g stroke="#5c4226" stroke-width="1.2" opacity=".5"><path d="M20 34l-8 10M52 34l-8 10M84 34l-8 10M116 34l-8 10M148 34l-8 10M180 34l-8 10M212 34l-8 10M244 34l-8 10M276 34l-8 10M308 34l-8 10M340 34l-8 10M372 34l-8 10"/></g><text x="200" y="40" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="10">поверхность А</text>';
 
-    var frictionParts = {
+    var weighParts = {
       stand: { id: "stand", label: "Штатив", glyph: "Ш", w: 150, h: 400,
-        anchors: [{ id: "arm", x: 140, y: 18, kind: "out", po: "arm" }],
-        svg: '<rect x="10" y="384" width="130" height="14" rx="4" fill="#30231a" stroke="#5c4226" stroke-width="1.6"/><rect x="68" y="10" width="12" height="378" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><rect x="78" y="22" width="64" height="9" rx="4" fill="#3b2b1c" stroke="#5c4226" stroke-width="1.4"/><text x="75" y="360" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">штатив</text>' },
-      rail: { id: "rail", label: "Рейка · поверхность А", glyph: "Р", w: 400, h: 46,
-        anchors: [{ id: "top", x: 200, y: 4, kind: "out", po: "sit" }],
-        svg: '<rect x="0" y="4" width="400" height="18" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><rect x="2" y="22" width="396" height="12" fill="#2b1c10" opacity=".9"/><g stroke="#5c4226" stroke-width="1.2" opacity=".5"><path d="M20 34l-8 10M52 34l-8 10M84 34l-8 10M116 34l-8 10M148 34l-8 10M180 34l-8 10M212 34l-8 10M244 34l-8 10M276 34l-8 10M308 34l-8 10M340 34l-8 10M372 34l-8 10"/></g><text x="200" y="40" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="10">поверхность А</text>' },
+        anchors: [{ id: "arm", x: 140, y: 18, kind: "out", po: "arm" }], svg: standSvg },
+      dyn2: { id: "dyn2", label: "Динамометр №2 — для взвешивания (±0,1 Н)", glyph: "Д2", w: 48, h: 206,
+        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 206, kind: "out", po: "hang" }],
+        svg: dynSvgF("2", "#4a321c") },
       block: { id: "block", label: "Брусок с крючком", glyph: "Б", w: 64, h: 58,
-        anchors: [{ id: "top", x: 32, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 32, y: 58, kind: "out", po: "hang", pi: "sit" }, { id: "side", x: 64, y: 30, kind: "in", pi: "pull" }],
-        svg: '<path d="M32 6c-4 4-14 4-18 10M32 6c4 4 14 4 18 10" stroke="#d8c08e" stroke-width="2"/><rect x="4" y="12" width="56" height="44" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/><path d="M10 20h44M10 28h44M10 36h44M10 44h44" stroke="#6d4b2b" stroke-width=".7" opacity=".5"/><text x="32" y="40" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="9">брусок</text>' },
-      weight: { id: "weight", label: "Груз", glyph: "Г", w: 44, h: 32, max: 3,
+        anchors: [{ id: "top", x: 32, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 32, y: 58, kind: "out", po: "hang" }],
+        svg: blockSvg },
+      weight: { id: "weight", label: "Груз (100 г)", glyph: "Г", w: 44, h: 32, max: 3,
         anchors: [{ id: "top", x: 22, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 22, y: 32, kind: "out", po: "hang" }],
-        svg: '<rect x="2" y="6" width="40" height="22" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.6"/><text x="22" y="21" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">гр.</text><rect x="16" y="28" width="12" height="4" fill="#1b1a20"/>' },
-      dyn1: { id: "dyn1", label: "Динамометр №1 (±0,02 Н)", glyph: "Д1", w: 48, h: 206,
-        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 206, kind: "out", po: "hang" }, { id: "hook", x: 48, y: 110, kind: "out", po: "pull" }],
-        svg: dynSvgF("1", "#a34a30") },
-      dyn2: { id: "dyn2", label: "Динамометр №2 (±0,1 Н)", glyph: "Д2", w: 48, h: 206,
-        anchors: [{ id: "top", x: 24, y: 0, kind: "in", pi: "arm" }, { id: "bottom", x: 24, y: 206, kind: "out", po: "hang" }, { id: "hook", x: 48, y: 110, kind: "out", po: "pull" }],
-        svg: dynSvgF("2", "#4a321c") }
+        svg: weightSvg }
     };
 
-    var sandbox = createSandbox($("panel-assembly"), {
-      parts: frictionParts,
-      decor: frictionDecor,
-      wire: false,
-      snapDist: 72,
-      goal: "Измерьте вес P: подвесьте брусок с грузами к динамометру. Для силы тяги F поставьте брусок с грузами на рейку и прицепите к бруску динамометр сбоку.",
-      tip: "Перетаскивайте приборы по столу. Крючки и подвесы сцепляются при сближении — появится нить; клик по нити разрывает сцепку."
+    var slideParts = {
+      rail: { id: "rail", label: "Рейка · поверхность А", glyph: "Р", w: 400, h: 46,
+        anchors: [{ id: "top", x: 200, y: 4, kind: "out", po: "sit" }], svg: railSvg },
+      block: { id: "block", label: "Брусок с крючком", glyph: "Б", w: 64, h: 58,
+        anchors: [{ id: "top", x: 32, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 32, y: 58, kind: "in", pi: "sit" }, { id: "side", x: 64, y: 30, kind: "in", pi: "pull" }],
+        svg: blockSvg },
+      weight: { id: "weight", label: "Груз (100 г)", glyph: "Г", w: 44, h: 32, max: 3,
+        anchors: [{ id: "top", x: 22, y: 0, kind: "in", pi: "hang" }, { id: "bottom", x: 22, y: 32, kind: "out", po: "hang" }],
+        svg: weightSvg },
+      dyn1: { id: "dyn1", label: "Динамометр №1 — для силы тяги (±0,02 Н)", glyph: "Д1", w: 150, h: 48,
+        anchors: [{ id: "hook", x: 0, y: 24, kind: "out", po: "pull" }],
+        svg: '<path d="M0 24h18" stroke="#3b2a18" stroke-width="4"/><circle cx="6" cy="24" r="5" stroke="#3b2a18" stroke-width="2.4" fill="none"/>' +
+          '<rect x="14" y="6" width="132" height="36" rx="9" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
+          '<rect x="22" y="12" width="116" height="24" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
+          '<g stroke="#3b2a18" stroke-width="1"><path d="M30 14v9M42 14v14M54 14v9M66 14v14M78 14v9M90 14v14M102 14v9M114 14v14M126 14v9"/></g>' +
+          '<text x="118" y="30" text-anchor="middle" fill="#a34a30" font-family="monospace" font-size="12">№1</text>' }
+    };
+
+    var hostAsm = $("panel-assembly");
+    hostAsm.innerHTML =
+      '<div class="asm-windows">' +
+        '<div class="assembly-modes asm-window-tabs" role="tablist" aria-label="Опыты">' +
+          '<button class="assembly-mode is-active" type="button" role="tab" aria-selected="true" data-win="weigh">Опыт 1 · Штатив (вес)</button>' +
+          '<button class="assembly-mode" type="button" role="tab" aria-selected="false" data-win="slide">Опыт 2 · Рейка (тяга)</button>' +
+        '</div>' +
+        '<div class="asm-pane" data-pane="weigh"></div>' +
+        '<div class="asm-pane is-hidden" data-pane="slide"></div>' +
+      '</div>';
+
+    var sbWeigh = createSandbox(hostAsm.querySelector('[data-pane="weigh"]'), {
+      parts: weighParts, decor: fDecor, wire: false, snapDist: 72,
+      goal: "Опыт 1 · Взвешивание: штатив → динамометр №2 (он для веса, ±0,1 Н) → брусок с грузами. Пока опыт не собран, измерения недоступны.",
+      tip: "Точки сцепки подсвечиваются, когда вы тащите деталь. Крючок динамометра цепляется за верхнее кольцо штатива, брусок и грузы — за нижний крючок."
     }, {
-      onChange: function () { resetMeasurements("Сборка изменилась — измерения сброшены."); },
+      onChange: function () { resetMeasurements("Сборка опыта 1 изменилась — измерение веса сброшено.", "p"); },
       goMeasure: function () { api.go("measure"); }
     });
+    var sbSlide = createSandbox(hostAsm.querySelector('[data-pane="slide"]'), {
+      parts: slideParts, decor: fDecor, wire: false, snapDist: 72,
+      goal: "Опыт 2 · Скольжение: рейка → брусок с грузами на ней → динамометр №1 (он для силы тяги, ±0,02 Н) сбоку. Пока опыт не собран, измерения недоступны.",
+      tip: "Сцепите брусок с рейкой, поставьте грузы на брусок и прицепите динамометр №1 крючком к бруску сбоку. Точки сцепки подсвечиваются при перетаскивании."
+    }, {
+      onChange: function () { resetMeasurements("Сборка опыта 2 изменилась — измерение силы сброшено.", "f"); },
+      goMeasure: function () { api.go("measure"); }
+    });
+    hostAsm.querySelectorAll(".asm-window-tabs .assembly-mode").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-win");
+        hostAsm.querySelectorAll(".asm-window-tabs .assembly-mode").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        hostAsm.querySelectorAll(".asm-pane").forEach(function (pn) {
+          pn.classList.toggle("is-hidden", pn.getAttribute("data-pane") !== id);
+        });
+      });
+    });
 
-    function chainFrom(uid, anchorId) {
+    function chainFrom(sb, uid, anchorId) {
       var out = [];
-      var node = sandbox.child(uid, anchorId);
+      var node = sb.child(uid, anchorId);
       var guard = 0;
       while (node && (node.pid === "block" || node.pid === "weight") && guard < 8) {
         out.push(node);
-        node = sandbox.child(node.uid, "bottom");
+        node = sb.child(node.uid, "bottom");
         guard += 1;
       }
       return out;
     }
     function weighEval() {
-      var dyns = sandbox.insts().filter(function (i) { return i.pid === "dyn1" || i.pid === "dyn2"; });
-      for (var d = 0; d < dyns.length; d += 1) {
-        var chain = chainFrom(dyns[d].uid, "bottom");
-        if (chain.length) {
-          var n = 0;
-          chain.forEach(function (c) { n += 1; });
-          return { ok: true, P: Math.round(n * 1.0 * 10) / 10, instrument: dyns[d].pid, chain: chain, dP: dyns[d].pid === "dyn2" ? 0.1 : 0.02 };
-        }
-      }
-      return { ok: false, reason: "Подвесьте брусок (и грузы) к нижнему крючку динамометра." };
+      var dyn = sbWeigh.insts().filter(function (i) { return i.pid === "dyn2"; })[0];
+      if (!dyn) return { ok: false, reason: "Опыт 1 не собран: поставьте штатив и подвесьте динамометр №2." };
+      var top = sbWeigh.parent(dyn.uid, "top");
+      if (!top || top.pid !== "stand") return { ok: false, reason: "Опыт 1 не собран: подвесьте динамометр №2 за верхнее кольцо к штативу." };
+      var chain = chainFrom(sbWeigh, dyn.uid, "bottom");
+      if (!chain.length) return { ok: false, reason: "Опыт 1 не собран: подвесьте брусок с грузами к нижнему крючку динамометра №2." };
+      return { ok: true, P: chain.length * 1.0, chain: chain, dP: 0.1 };
     }
     function slideEval() {
-      var rails = sandbox.insts().filter(function (i) { return i.pid === "rail"; });
-      if (!rails.length) return { ok: false, reason: "Поставьте на стол рейку (поверхность А)." };
+      var rail = sbSlide.insts().filter(function (i) { return i.pid === "rail"; })[0];
+      if (!rail) return { ok: false, reason: "Опыт 2 не собран: поставьте на стол рейку (поверхность А)." };
       var blockInst = null;
-      sandbox.insts().forEach(function (i) {
+      sbSlide.insts().forEach(function (i) {
         if (i.pid !== "block") return;
-        var par = sandbox.parent(i.uid, "bottom");
+        var par = sbSlide.parent(i.uid, "bottom");
         if (par && par.pid === "rail") blockInst = i;
       });
-      if (!blockInst) return { ok: false, reason: "Поставьте брусок на рейку — сцепите его низ с поверхностью." };
+      if (!blockInst) return { ok: false, reason: "Опыт 2 не собран: поставьте брусок на рейку (сцепите его низ с поверхностью А)." };
+      var pull = sbSlide.parent(blockInst.uid, "side");
+      if (!pull || pull.pid !== "dyn1") return { ok: false, reason: "Опыт 2 не собран: прицепите динамометр №1 сбоку к бруску (крючок слева — к бруску)." };
       var weights = [];
-      var w = sandbox.parent(blockInst.uid, "top");
+      var w = sbSlide.parent(blockInst.uid, "top");
       var guard = 0;
-      while (w && w.pid === "weight" && guard < 4) { weights.push(w); w = sandbox.parent(w.uid, "top"); guard += 1; }
-      var pull = sandbox.parent(blockInst.uid, "side");
-      if (!pull || (pull.pid !== "dyn1" && pull.pid !== "dyn2")) return { ok: false, reason: "Прицепите динамометр сбоку к бруску — им будут тянуть." };
+      while (w && w.pid === "weight" && guard < 4) { weights.push(w); w = sbSlide.parent(w.uid, "top"); guard += 1; }
       var P = 1.0 + weights.length * 1.0;
-      return { ok: true, F: Math.round(0.25 * P * 100) / 100, P: P, instrument: pull.pid, dF: pull.pid === "dyn1" ? 0.02 : 0.1, nWeights: weights.length };
+      return { ok: true, F: Math.round(0.25 * P * 100) / 100, nWeights: weights.length, dF: 0.02 };
     }
 
-    /* measurements */
     var measured = { p: null, f: null };
-    var busy = false;
-    var animToken = 0;
-    var M = { P: 4.0, F: 1.0, MU: 0.25, D_P: 0.1, D_F: 0.02, D_MU: 0.01 };
+    var busy = false, animToken = 0;
+    function el(id) { return document.getElementById(id); }
+    function stubHtml(text) {
+      return '<div class="scene-stub"><div class="scene-stub__icon" aria-hidden="true">⚒</div><div class="scene-stub__title">Опыт не собран</div><p>' + esc(text) + '</p><p class="scene-stub__hint">Вернитесь на шаг «Сборка» — окна «Штатив» и «Рейка».</p></div>';
+    }
 
     function measureSkeleton() {
       return (
@@ -587,12 +661,13 @@
           '<div class="lab-stage">' +
             '<div class="lab-stage__top"><span class="lab-badge" id="fm-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
             '<div id="fm-scene-host"></div>' +
-            '<div class="lab-stage__caption" id="fm-caption">Соберите установку на шаге 2, затем измерьте вес P и силу тяги F.</div>' +
+            '<div class="lab-stage__caption" id="fm-caption">Соберите оба опыта на шаге «Сборка», затем измерьте вес P и силу тяги F.</div>' +
           '</div>' +
           '<aside class="lab-panel">' +
+            '<div class="exp-checklist" id="fm-exp-status"></div>' +
             '<div class="measure-actions">' +
-              '<button class="btn btn--primary" type="button" id="fm-weigh-btn">▶ Измерить вес P</button>' +
-              '<button class="btn btn--primary" type="button" id="fm-slide-btn">▶ Измерить силу F</button>' +
+              '<button class="btn btn--primary" type="button" id="fm-weigh-btn">▶ Измерить вес P (опыт 1)</button>' +
+              '<button class="btn btn--primary" type="button" id="fm-slide-btn">▶ Измерить силу F (опыт 2)</button>' +
             '</div>' +
             '<div class="readout-grid">' +
               '<div class="readout"><span class="readout__label">Динамометр №2 · вес P</span><span class="readout__value" id="fm-out-p">—</span><span class="readout__err">ΔP = ±0,1 Н</span></div>' +
@@ -615,28 +690,33 @@
       );
     }
 
-    function el(id) { return document.getElementById(id); }
-
-    function resetMeasurements(message) {
-      if (measured.p === null && measured.f === null) { syncMeasureUI(); return; }
+    function resetMeasurements(message, which) {
+      which = which || "both";
+      var doP = which !== "f", doF = which !== "p";
+      if ((!doP || measured.p === null) && (!doF || measured.f === null)) { syncMeasureUI(); return; }
       animToken++;
       busy = false;
-      measured.p = null;
-      measured.f = null;
-      if (el("fm-out-p")) el("fm-out-p").textContent = "—";
-      if (el("fm-out-f")) el("fm-out-f").textContent = "—";
-      if (el("fm-j-p")) el("fm-j-p").textContent = "—";
-      if (el("fm-j-f")) el("fm-j-f").textContent = "—";
-      if (el("fm-check-result")) el("fm-check-result").textContent = "";
-      if (el("fm-check-result")) el("fm-check-result").className = "self-check__result";
+      if (doP) {
+        measured.p = null;
+        if (el("fm-out-p")) el("fm-out-p").textContent = "—";
+        if (el("fm-j-p")) el("fm-j-p").textContent = "—";
+        setFmPointer("fm-w-pointer", 0);
+      }
+      if (doF) {
+        measured.f = null;
+        if (el("fm-out-f")) el("fm-out-f").textContent = "—";
+        if (el("fm-j-f")) el("fm-j-f").textContent = "—";
+        setFmPointer("fm-f-pointer", 0); setFmRig(0); setFmString(0);
+      }
+      if (el("fm-check-result")) { el("fm-check-result").textContent = ""; el("fm-check-result").className = "self-check__result"; }
       if (el("fm-status") && message) { el("fm-status").textContent = message; el("fm-status").className = "lab-status"; }
-      setFmPointer("fm-w-pointer", 0); setFmPointer("fm-f-pointer", 0); setFmRig(0); setFmString(0);
       syncMeasureUI();
     }
 
     function setFmPointer(id, dy) { var p = el(id); if (p) p.setAttribute("transform", "translate(0," + dy.toFixed(2) + ")"); }
     function setFmRig(px) { var r = el("fm-slide-rig"); if (r) r.setAttribute("transform", "translate(" + px.toFixed(1) + ",0)"); }
     function setFmString(px) { var ln = el("fm-slide-string"); if (ln) ln.setAttribute("x1", (274 + px).toFixed(1)); }
+
     function weighSceneSvg(wEval) {
       var hanging = "";
       var y = 330;
@@ -654,8 +734,8 @@
       return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Взвешивание бруска с грузами">' +
         '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
         '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
-        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение веса P</text>' +
-        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр ' + (wEval.instrument === "dyn1" ? "№1 (±0,02 Н)" : "№2 (±0,1 Н)") + ' · подвешено деталей: ' + wEval.chain.length + '</text>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Опыт 1 · Измерение веса P</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №2 (±0,1 Н) · подвешено деталей: ' + wEval.chain.length + '</text>' +
         '<rect x="250" y="430" width="120" height="14" rx="3" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="302" y="70" width="12" height="360" rx="4" fill="#4a3624" stroke="#2a1d12" stroke-width="1.4"/><path d="M308 84H430" stroke="#7b5a32" stroke-width="6"/>' +
         '<circle cx="450" cy="96" r="11" stroke="#3b2a18" stroke-width="3" fill="none"/>' +
         '<rect x="414" y="104" width="72" height="200" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/>' +
@@ -676,8 +756,8 @@
       return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Скольжение бруска по рейке">' +
         '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
         '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
-        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение силы тяги F</text>' +
-        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр ' + (sEval.instrument === "dyn1" ? "№1 (±0,02 Н)" : "№2 (±0,1 Н)") + ' тянет брусок · грузов сверху: ' + sEval.nWeights + '</text>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Опыт 2 · Измерение силы тяги F</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">динамометр №1 (±0,02 Н) тянет брусок · грузов сверху: ' + sEval.nWeights + '</text>' +
         '<rect x="60" y="352" width="790" height="20" rx="2" fill="#c9ad7d" stroke="#3b2a18" stroke-width="2"/><rect x="64" y="372" width="782" height="10" fill="#2b1c10" opacity=".85"/>' +
         '<g id="fm-slide-rig">' + wStack +
           '<rect x="150" y="290" width="124" height="58" rx="4" fill="#b98a52" stroke="#2b1c10" stroke-width="2.2"/>' +
@@ -685,10 +765,10 @@
           '<text x="212" y="328" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="10">брусок</text>' +
         '</g>' +
         '<line id="fm-slide-string" x1="274" y1="318" x2="600" y2="318" stroke="#2a1d12" stroke-width="3"/>' +
-        '<rect x="604" y="292" width="190" height="52" rx="10" fill="#d7b072" stroke="#4a321c" stroke-width="2.2"/>' +
+        '<rect x="604" y="292" width="190" height="52" rx="10" fill="#d7b072" stroke="#a34a30" stroke-width="2.2"/>' +
         '<rect x="616" y="300" width="166" height="36" rx="4" fill="#f1e3c2" stroke="#7b5a32" stroke-width="1"/>' +
         '<g id="fm-f-pointer"><rect x="616" y="302" width="8" height="32" fill="#a34a30" opacity=".7"/></g>' +
-        '<text x="699" y="326" text-anchor="middle" fill="#4a321c" font-family="monospace" font-size="13">№' + (sEval.instrument === "dyn1" ? "1" : "2") + '</text>' +
+        '<text x="699" y="326" text-anchor="middle" fill="#a34a30" font-family="monospace" font-size="13">№1</text>' +
         '<text x="300" y="404" text-anchor="middle" fill="#f0b15f" font-family="monospace" font-size="13">Поверхность А</text>' +
       '</svg>';
     }
@@ -696,7 +776,13 @@
       var host = el("fm-scene-host");
       if (!host) return;
       var w = weighEval(), sl = slideEval();
-      host.innerHTML = which === "slide" ? slideSceneSvg(sl.ok ? sl : { nWeights: 0, instrument: "dyn1" }) : weighSceneSvg(w.ok ? w : { chain: [], instrument: "dyn2" });
+      if (which === "slide") {
+        host.innerHTML = sl.ok ? slideSceneSvg(sl) : stubHtml(sl.reason);
+      } else {
+        host.innerHTML = w.ok ? weighSceneSvg(w) : stubHtml(w.reason);
+      }
+      var b = el("fm-badge");
+      if (b) b.textContent = which === "slide" ? "Шаг 3 · Опыт 2 · Рейка" : "Шаг 3 · Опыт 1 · Штатив";
     }
 
     function animate(duration, onFrame, onDone) {
@@ -716,8 +802,12 @@
       if (!el("panel-measure")) return;
       var w = weighEval(), sl = slideEval();
       var wb = el("fm-weigh-btn"), sb = el("fm-slide-btn");
-      if (wb) { wb.disabled = !w.ok || measured.p !== null || busy; wb.textContent = measured.p !== null ? "✓ Вес измерен" : "▶ Измерить вес P"; }
-      if (sb) { sb.disabled = !sl.ok || measured.f !== null || busy; sb.textContent = measured.f !== null ? "✓ Сила измерена" : "▶ Измерить силу F"; }
+      if (wb) { wb.disabled = !w.ok || measured.p !== null || busy; wb.textContent = measured.p !== null ? "✓ Вес измерен" : "▶ Измерить вес P (опыт 1)"; }
+      if (sb) { sb.disabled = !sl.ok || measured.f !== null || busy; sb.textContent = measured.f !== null ? "✓ Сила измерена" : "▶ Измерить силу F (опыт 2)"; }
+      var st = el("fm-exp-status");
+      if (st) st.innerHTML =
+        '<span class="exp-check' + (w.ok ? " is-ok" : "") + '">Опыт 1 · Штатив: ' + (w.ok ? "собран" : "не собран") + '</span>' +
+        '<span class="exp-check' + (sl.ok ? " is-ok" : "") + '">Опыт 2 · Рейка: ' + (sl.ok ? "собран" : "не собран") + '</span>';
       var note = el("fm-note");
       if (note) {
         var msgs = [];
@@ -725,14 +815,14 @@
         if (!sl.ok) msgs.push(sl.reason);
         note.textContent = msgs.length
           ? msgs.join(" ")
-          : (measured.p !== null && measured.f !== null ? "Измерения готовы. Вычислите μ = Fтяги / P и проверьте себя — или откройте шаг «Ответ»." : "Сборка позволяет провести оба измерения. Нажимайте кнопки.");
+          : (measured.p !== null && measured.f !== null ? "Измерения готовы. Вычислите μ = Fтяги / P и проверьте себя — или откройте шаг «Ответ»." : "Оба опыта собраны. Проведите измерения.");
       }
-      if (measured.p === null && measured.f === null) renderFmScene("weigh");
+      if (measured.p === null && measured.f === null) renderFmScene(w.ok ? "weigh" : "weigh");
       else if (measured.p !== null && measured.f === null) renderFmScene("slide");
       var cap = el("fm-caption");
       if (cap) {
         if (!w.ok) cap.textContent = w.reason;
-        else if (measured.p === null) cap.textContent = "Нажмите «Измерить вес P» — показание зависит от того, что вы подвесили к динамометру.";
+        else if (measured.p === null) cap.textContent = "Нажмите «Измерить вес P» — показание зависит от того, что висит на крючке динамометра №2.";
         else if (!sl.ok) cap.textContent = sl.reason;
         else if (measured.f === null) cap.textContent = "Нажмите «Измерить силу F» — брусок движется равномерно по поверхности А.";
         else cap.textContent = "Опыт завершён: P = " + fmt(measured.p, 1) + " Н, F = " + fmt(measured.f, 2) + " Н. Вычислите μ = Fтяги / P и сверьтесь с ответом.";
@@ -743,7 +833,7 @@
       var w = weighEval();
       if (busy || measured.p !== null || !w.ok) return;
       busy = true; syncMeasureUI(); renderFmScene("weigh");
-      setStatusFm("Измеряем вес: к динамометру " + (w.instrument === "dyn1" ? "№1" : "№2") + " подвешено деталей: " + w.chain.length + "…");
+      setStatusFm("Измеряем вес: на крючке динамометра №2 деталей: " + w.chain.length + "…");
       animate(1500, function (t) {
         var eased = 1 - Math.pow(1 - t, 3);
         var v = Math.max(0, Math.min(5, w.P * eased + Math.sin(t * 24) * 0.07 * (1 - t)));
@@ -752,11 +842,10 @@
       }, function () {
         setFmPointer("fm-w-pointer", -w.P * 33);
         measured.p = w.P;
-        measured.pErr = w.dP;
         busy = false;
         if (el("fm-out-p")) el("fm-out-p").textContent = fmt(w.P, 1) + " Н";
-        if (el("fm-j-p")) el("fm-j-p").textContent = "(" + fmt(w.P, 1) + " ± " + fmt(w.dP, w.dP >= 0.1 ? 1 : 2) + ") Н · дин. " + (w.instrument === "dyn1" ? "№1" : "№2");
-        setStatusFm("Вес P = " + fmt(w.P, 1) + " Н (динамометр " + (w.instrument === "dyn1" ? "№1" : "№2") + "). Теперь измерьте силу тяги F.");
+        if (el("fm-j-p")) el("fm-j-p").textContent = "(" + fmt(w.P, 1) + " ± 0,1) Н · дин. №2";
+        setStatusFm("Вес P = " + fmt(w.P, 1) + " Н (динамометр №2). Теперь измерьте силу тяги в опыте 2.");
         syncMeasureUI();
       });
     }
@@ -776,11 +865,10 @@
       }, function () {
         setFmRig(230); setFmString(230); setFmPointer("fm-f-pointer", sl.F * 150);
         measured.f = sl.F;
-        measured.fErr = sl.dF;
         busy = false;
         if (el("fm-out-f")) el("fm-out-f").textContent = fmt(sl.F, 2) + " Н";
-        if (el("fm-j-f")) el("fm-j-f").textContent = "(" + fmt(sl.F, 2) + " ± " + fmt(sl.dF, sl.dF >= 0.1 ? 1 : 2) + ") Н · дин. " + (sl.instrument === "dyn1" ? "№1" : "№2");
-        setStatusFm("Сила тяги F = " + fmt(sl.F, 2) + " Н (динамометр " + (sl.instrument === "dyn1" ? "№1" : "№2") + "). Вычислите μ = Fтяги / P и проверьте себя.");
+        if (el("fm-j-f")) el("fm-j-f").textContent = "(" + fmt(sl.F, 2) + " ± 0,02) Н · дин. №1";
+        setStatusFm("Сила тяги F = " + fmt(sl.F, 2) + " Н (динамометр №1). Вычислите μ = Fтяги / P и проверьте себя.");
         syncMeasureUI();
       });
     }
@@ -1028,6 +1116,8 @@
       parts: eParts,
       decor: eDecor,
       wire: true,
+      isLive: function () { var cs = circuitState(); return cs.loop && !cs.short; },
+      flow: function (ua, aa, ub, ab) { return eFlowDir(ua, aa, ub, ab); },
       goal: "Соберите цепь проводами: источник(+) → ключ → реостат → амперметр → резистор R1 → источник(−). Вольтметр подключите параллельно резистору R1.",
       tip: "Расставьте приборы, затем кликайте по разъёмам (кружки на краях): сначала один, потом другой — проложится провод. Клик по проводу разрывает его."
     }, {
@@ -1066,6 +1156,21 @@
       var cs = circuitState();
       var svgEl = document.querySelector("#panel-assembly .sandbox-svg");
       if (svgEl) svgEl.classList.toggle("is-live", cs.loop && !cs.short);
+    }
+    /* potential order along the external circuit: + → switch → rheostat → ammeter → R1 → − */
+    function flowRank(uid, anchor) {
+      var pid = sandbox.pidOf(uid);
+      var base = { "source:p": 0, "switch:a": 1, "switch:b": 2, "rheostat:a": 3, "rheostat:b": 4, "ammeter:in": 5, "ammeter:out": 6, "resistor:a": 7, "resistor:b": 8, "source:n": 9 };
+      var k = pid + ":" + anchor;
+      if (base[k] !== undefined) return base[k];
+      if (pid === "voltmeter") {
+        if (eWire("voltmeter", anchor, "resistor", "a")) return 7.2;
+        if (eWire("voltmeter", anchor, "resistor", "b")) return 7.8;
+      }
+      return 20;
+    }
+    function eFlowDir(uA, aA, uB, aB) {
+      return flowRank(uA, aA) <= flowRank(uB, aB);
     }
 
     /* electric measurements */
@@ -1309,55 +1414,97 @@
       { id: "cylinder", label: "Цилиндр №1", glyph: "Ц" }
     ];
 
-    /* ── sandbox: весы, мензурка, стакан, цилиндр ── */
+    /* ── two sandbox windows: Опыт 1 «Весы» (масса) and Опыт 2 «Мензурка» (объём) ── */
     var dDecor =
       '<rect width="900" height="480" fill="#17110c"/>' +
       '<g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
       '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>';
 
-    var dParts = {
-      balance: { id: "balance", label: "Весы", glyph: "В", w: 260, h: 120, max: 1,
-        anchors: [{ id: "pan", x: 130, y: 0, kind: "out", po: "pan" }],
-        svg: '<rect x="20" y="0" width="220" height="20" rx="5" fill="#4a3624" stroke="#7b5a32" stroke-width="2"/>' +
-          '<rect x="40" y="20" width="180" height="88" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/>' +
-          '<rect x="56" y="32" width="148" height="34" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
-          '<text x="130" y="55" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="15">0,0 г</text>' +
-          '<text x="130" y="100" text-anchor="middle" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">Весы</text>' },
-      menzurka: { id: "menzurka", label: "Мензурка", glyph: "М", w: 110, h: 150, max: 1,
-        anchors: [{ id: "rim", x: 55, y: 0, kind: "out", po: "rim" }],
-        svg: '<rect x="32" y="0" width="46" height="140" rx="4" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2.2"/>' +
-          '<rect x="37" y="86" width="36" height="50" fill="#4f7f8a" opacity=".55"/><path d="M37 86H73" stroke="#9cc7d0" stroke-width="1.4"/>' +
-          '<g stroke="#d8c08e" stroke-width="1"><path d="M80 20h14M80 45h10M80 70h14M80 95h10M80 120h14"/></g>' +
-          '<text x="55" y="152" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">мензурка</text>' },
-      water: { id: "water", label: "Стакан с водой", glyph: "С", w: 110, h: 90, max: 1,
-        anchors: [],
-        svg: '<path d="M20 4H90L84 88H26Z" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/>' +
-          '<path d="M24 40H86L81 84H29Z" fill="#4f7f8a" opacity=".6"/><path d="M24 40H86" stroke="#9cc7d0" stroke-width="1.4"/>' +
-          '<text x="55" y="100" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">вода</text>' },
+    var balancePart = { id: "balance", label: "Весы", glyph: "В", w: 260, h: 120, max: 1,
+      anchors: [{ id: "pan", x: 130, y: 0, kind: "out", po: "pan" }],
+      svg: '<rect x="20" y="0" width="220" height="20" rx="5" fill="#4a3624" stroke="#7b5a32" stroke-width="2"/>' +
+        '<rect x="40" y="20" width="180" height="88" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/>' +
+        '<rect x="56" y="32" width="148" height="34" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
+        '<text x="130" y="55" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="15">0,0 г</text>' +
+        '<text x="130" y="100" text-anchor="middle" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">Весы</text>' };
+    var menzurkaPart = { id: "menzurka", label: "Мензурка", glyph: "М", w: 110, h: 150, max: 1,
+      anchors: [{ id: "rim", x: 55, y: 0, kind: "out", po: "rim" }],
+      svg: '<rect x="32" y="0" width="46" height="140" rx="4" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2.2"/>' +
+        '<rect x="37" y="86" width="36" height="50" fill="#4f7f8a" opacity=".55"/><path d="M37 86H73" stroke="#9cc7d0" stroke-width="1.4"/>' +
+        '<g stroke="#d8c08e" stroke-width="1"><path d="M80 20h14M80 45h10M80 70h14M80 95h10M80 120h14"/></g>' +
+        '<text x="55" y="152" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">мензурка</text>' };
+    var waterPart = { id: "water", label: "Стакан с водой", glyph: "С", w: 110, h: 90, max: 1,
+      anchors: [],
+      svg: '<path d="M20 4H90L84 88H26Z" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/>' +
+        '<path d="M24 40H86L81 84H29Z" fill="#4f7f8a" opacity=".6"/><path d="M24 40H86" stroke="#9cc7d0" stroke-width="1.4"/>' +
+        '<text x="55" y="100" text-anchor="middle" fill="#e6d1a8" font-family="monospace" font-size="10">вода</text>' };
+    var cylSvg = '<rect x="4" y="10" width="48" height="86" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="28" cy="12" rx="24" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="28" y="60" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="14">№1</text>';
+    var massParts = {
+      balance: balancePart,
       cylinder: { id: "cylinder", label: "Цилиндр №1", glyph: "Ц", w: 56, h: 96, max: 1,
-        anchors: [{ id: "top", x: 28, y: 0, kind: "in", pi: "rim" }, { id: "bottom", x: 28, y: 96, kind: "in", pi: "pan" }],
-        svg: '<rect x="4" y="10" width="48" height="86" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="28" cy="12" rx="24" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="28" y="60" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="14">№1</text>' }
+        anchors: [{ id: "bottom", x: 28, y: 96, kind: "in", pi: "pan" }], svg: cylSvg }
+    };
+    var volParts = {
+      menzurka: menzurkaPart,
+      water: waterPart,
+      cylinder: { id: "cylinder", label: "Цилиндр №1", glyph: "Ц", w: 56, h: 96, max: 1,
+        anchors: [{ id: "bottom", x: 28, y: 96, kind: "in", pi: "rim" }], svg: cylSvg }
     };
 
-    var sandbox = createSandbox($("panel-assembly"), {
-      parts: dParts,
-      decor: dDecor,
-      wire: false,
-      snapDist: 72,
-      goal: "Положите цилиндр №1 на чашу весов и измерьте массу. Затем опустите цилиндр в мензурку (воду налейте из стакана) и измерьте объём.",
-      tip: "Перетаскивайте приборы по столу. Цилиндр цепляется к чаше весов или к горлышку мензурки при сближении; клик по нити разрывает сцепку."
+    var hostAsm = $("panel-assembly");
+    hostAsm.innerHTML =
+      '<div class="asm-windows">' +
+        '<div class="assembly-modes asm-window-tabs" role="tablist" aria-label="Опыты">' +
+          '<button class="assembly-mode is-active" type="button" role="tab" aria-selected="true" data-win="mass">Опыт 1 · Весы (масса)</button>' +
+          '<button class="assembly-mode" type="button" role="tab" aria-selected="false" data-win="volume">Опыт 2 · Мензурка (объём)</button>' +
+        '</div>' +
+        '<div class="asm-pane" data-pane="mass"></div>' +
+        '<div class="asm-pane is-hidden" data-pane="volume"></div>' +
+      '</div>';
+
+    var sbMass = createSandbox(hostAsm.querySelector('[data-pane="mass"]'), {
+      parts: massParts, decor: dDecor, wire: false, snapDist: 72,
+      goal: "Опыт 1 · Масса: поставьте весы и положите на чашу цилиндр №1. Пока опыт не собран, измерения недоступны.",
+      tip: "Перетаскивайте приборы по столу. Нижний торец цилиндра цепляется к чаше весов, когда вы подносите его близко — точка сцепки подсвечивается при перетаскивании."
     }, {
-      onChange: function () { resetDenMeasure("Сборка изменилась — измерения сброшены."); },
+      onChange: function () { resetDenMeasure("Сборка опыта 1 изменилась — измерение массы сброшено.", "m"); },
       goMeasure: function () { api.go("measure"); }
     });
+    var sbVol = createSandbox(hostAsm.querySelector('[data-pane="volume"]'), {
+      parts: volParts, decor: dDecor, wire: false, snapDist: 72,
+      goal: "Опыт 2 · Объём: поставьте мензурку и стакан с водой, опустите цилиндр №1 в мензурку. Пока опыт не собран, измерения недоступны.",
+      tip: "Нижний торец цилиндра цепляется к горлышку мензурки. Стакан с водой просто стоит на столе рядом."
+    }, {
+      onChange: function () { resetDenMeasure("Сборка опыта 2 изменилась — измерение объёма сброшено.", "v"); },
+      goMeasure: function () { api.go("measure"); }
+    });
+    hostAsm.querySelectorAll(".asm-window-tabs .assembly-mode").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-win");
+        hostAsm.querySelectorAll(".asm-window-tabs .assembly-mode").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        hostAsm.querySelectorAll(".asm-pane").forEach(function (pn) {
+          pn.classList.toggle("is-hidden", pn.getAttribute("data-pane") !== id);
+        });
+      });
+    });
 
-    function denEval() {
-      var cyls = sandbox.insts().filter(function (i) { return i.pid === "cylinder"; });
-      if (!cyls.length) return { onPan: false, inMenz: false };
-      var cyl = cyls[0];
-      var pb = sandbox.parent(cyl.uid, "bottom");
-      var pt = sandbox.parent(cyl.uid, "top");
-      return { onPan: !!(pb && pb.pid === "balance"), inMenz: !!(pt && pt.pid === "menzurka") };
+    function denMassEval() {
+      var cyl = sbMass.insts().filter(function (i) { return i.pid === "cylinder"; })[0];
+      if (!cyl) return { ok: false, reason: "Опыт 1 не собран: поставьте на стол весы и цилиндр №1." };
+      var p = sbMass.parent(cyl.uid, "bottom");
+      if (!p || p.pid !== "balance") return { ok: false, reason: "Опыт 1 не собран: положите цилиндр №1 на чашу весов." };
+      return { ok: true };
+    }
+    function denVolEval() {
+      var cyl = sbVol.insts().filter(function (i) { return i.pid === "cylinder"; })[0];
+      if (!cyl) return { ok: false, reason: "Опыт 2 не собран: поставьте мензурку, стакан с водой и цилиндр №1." };
+      var p = sbVol.parent(cyl.uid, "bottom");
+      if (!p || p.pid !== "menzurka") return { ok: false, reason: "Опыт 2 не собран: опустите цилиндр №1 в мензурку (сцепите низ цилиндра с горлышком)." };
+      return { ok: true };
     }
 
     var D = { M: 54.0, V1: 40, V2: 60, V: 20, RHO: 2.7, D_M: 0.1, D_V: 2, D_RHO: 0.3 };
@@ -1369,7 +1516,7 @@
         '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
         '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
         '<g id="den-scene-mass" class="scene-mode">' +
-          '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение массы цилиндра №1</text>' +
+          '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Опыт 1 · Измерение массы цилиндра №1</text>' +
           '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">электронные весы · погрешность ±0,1 г</text>' +
           '<rect x="316" y="420" width="268" height="18" rx="4" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.6"/>' +
           '<rect x="340" y="356" width="220" height="66" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/>' +
@@ -1380,7 +1527,7 @@
           '<text x="560" y="286" fill="#b7a28a" font-family="monospace" font-size="13">цилиндр №1</text>' +
         '</g>' +
         '<g id="den-scene-volume" class="scene-mode is-hidden">' +
-          '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение объёма цилиндра мензуркой</text>' +
+          '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Опыт 2 · Измерение объёма цилиндра мензуркой</text>' +
           '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">вода: V₁ = 40 мл, после погружения V₂ = 60 мл · цена деления 10 мл</text>' +
           '<path d="M442 110V262" stroke="#d8c08e" stroke-width="1.8" stroke-dasharray="4 4"/>' +
           '<g id="den-cyl" transform="translate(0,-120)"><rect x="424" y="262" width="36" height="82" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="442" cy="264" rx="18" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="442" y="310" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№1</text></g>' +
@@ -1403,14 +1550,15 @@
       return (
         '<div class="measure-layout">' +
           '<div class="lab-stage">' +
-            '<div class="lab-stage__top"><span class="lab-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
-            denSVG() +
-            '<div class="lab-stage__caption" id="den-caption">Соберите установки на шаге 2, затем измерьте массу и объём цилиндра.</div>' +
+            '<div class="lab-stage__top"><span class="lab-badge" id="den-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
+            '<div id="den-scene-host"></div>' +
+            '<div class="lab-stage__caption" id="den-caption">Соберите оба опыта на шаге «Сборка», затем измерьте массу и объём цилиндра.</div>' +
           '</div>' +
           '<aside class="lab-panel">' +
+            '<div class="exp-checklist" id="den-exp-status"></div>' +
             '<div class="measure-actions">' +
-              '<button class="btn btn--primary" type="button" id="den-mass-btn">▶ Измерить массу m</button>' +
-              '<button class="btn btn--primary" type="button" id="den-vol-btn">▶ Измерить объём V</button>' +
+              '<button class="btn btn--primary" type="button" id="den-mass-btn">▶ Измерить массу m (опыт 1)</button>' +
+              '<button class="btn btn--primary" type="button" id="den-vol-btn">▶ Измерить объём V (опыт 2)</button>' +
             '</div>' +
             '<div class="readout-grid">' +
               '<div class="readout"><span class="readout__label">Масса цилиндра m</span><span class="readout__value" id="den-out-m">—</span><span class="readout__err">Δm = ±0,1 г</span></div>' +
@@ -1439,6 +1587,18 @@
       if (v) v.classList.toggle("is-hidden", which !== "volume");
     }
 
+    function renderDenScene(which) {
+      var host = dEl("den-scene-host");
+      if (!host) return;
+      var b = dEl("den-badge");
+      if (b) b.textContent = which === "volume" ? "Шаг 3 · Опыт 2 · Мензурка" : "Шаг 3 · Опыт 1 · Весы";
+      var me = denMassEval(), ve = denVolEval();
+      if (which === "mass" && !me.ok) { host.innerHTML = sceneStub(me.reason); return; }
+      if (which === "volume" && !ve.ok) { host.innerHTML = sceneStub(ve.reason); return; }
+      host.innerHTML = denSVG();
+      showDenScene(which);
+    }
+
     function denAnimate(duration, onFrame, onDone) {
       var token = ++animToken;
       if (reduceMotion()) { onFrame(1); onDone(); return; }
@@ -1456,42 +1616,50 @@
 
     function syncDenUI() {
       if (!dEl("panel-measure")) return;
-      var ev = denEval();
-      var vm = ev.onPan, vv = ev.inMenz;
+      var me = denMassEval(), ve = denVolEval();
       var mb = dEl("den-mass-btn"), vb = dEl("den-vol-btn");
-      if (mb) { mb.disabled = !vm || measured.m !== null || busy; mb.textContent = measured.m !== null ? "✓ Масса измерена" : "▶ Измерить массу m"; }
-      if (vb) { vb.disabled = !vv || measured.v !== null || busy; vb.textContent = measured.v !== null ? "✓ Объём измерен" : "▶ Измерить объём V"; }
+      if (mb) { mb.disabled = !me.ok || measured.m !== null || busy; mb.textContent = measured.m !== null ? "✓ Масса измерена" : "▶ Измерить массу m (опыт 1)"; }
+      if (vb) { vb.disabled = !ve.ok || measured.v !== null || busy; vb.textContent = measured.v !== null ? "✓ Объём измерен" : "▶ Измерить объём V (опыт 2)"; }
+      var st = dEl("den-exp-status");
+      if (st) st.innerHTML =
+        '<span class="exp-check' + (me.ok ? " is-ok" : "") + '">Опыт 1 · Весы: ' + (me.ok ? "собран" : "не собран") + '</span>' +
+        '<span class="exp-check' + (ve.ok ? " is-ok" : "") + '">Опыт 2 · Мензурка: ' + (ve.ok ? "собран" : "не собран") + '</span>';
       var note = dEl("den-note");
       if (note) {
-        var missing = [];
-        if (!vm) missing.push("массу");
-        if (!vv) missing.push("объём");
-        note.textContent = missing.length
-          ? (!ev.onPan ? "Цилиндр не на чаше весов — положите его на весы (сцепите их). " : "") + (!ev.inMenz ? "Цилиндр не в мензурке — опустите его в мензурку (сцепите с горлышком)." : "")
-          : (measured.m !== null && measured.v !== null ? "Измерения готовы. Вычислите ρ = m / V и проверьте себя — или откройте шаг «Ответ»." : "Сборка позволяет провести оба измерения.");
+        var msgs = [];
+        if (!me.ok) msgs.push(me.reason);
+        if (!ve.ok) msgs.push(ve.reason);
+        note.textContent = msgs.length
+          ? msgs.join(" ")
+          : (measured.m !== null && measured.v !== null ? "Измерения готовы. Вычислите ρ = m / V и проверьте себя — или откройте шаг «Ответ»." : "Оба опыта собраны. Проведите измерения.");
       }
       var cap = dEl("den-caption");
       if (cap) {
-        cap.textContent = !vm ? "Соберите установку для измерения массы на шаге «Сборка»."
-          : !vv ? "Установка для массы собрана. Соберите установку для объёма на шаге «Сборка»."
-          : (measured.m === null ? "Нажмите «Измерить массу m»: весы покажут массу цилиндра №1."
-            : measured.v === null ? "Масса измерена. Нажмите «Измерить объём V»: опустите цилиндр в мензурку."
-            : "Опыт завершён: m = " + fmt(D.M, 1) + " г, V = " + fmt(D.V, 0) + " см³. Вычислите ρ = m / V и сверьтесь с ответом.");
+        if (!me.ok) cap.textContent = me.reason;
+        else if (measured.m === null) cap.textContent = "Нажмите «Измерить массу m»: весы покажут массу цилиндра №1.";
+        else if (!ve.ok) cap.textContent = ve.reason;
+        else if (measured.v === null) cap.textContent = "Масса измерена. Нажмите «Измерить объём V»: опустите цилиндр в мензурку.";
+        else cap.textContent = "Опыт завершён: m = " + fmt(D.M, 1) + " г, V = " + fmt(D.V, 0) + " см³. Вычислите ρ = m / V и сверьтесь с ответом.";
       }
-      if (measured.m === null && vm) showDenScene("mass");
-      else if (measured.m === null && !vm && vv) showDenScene("volume");
+      if (measured.m === null && measured.v === null) renderDenScene("mass");
+      else if (measured.m !== null && measured.v === null) renderDenScene("volume");
     }
 
-    function resetDenMeasure(msg) {
-      if (measured.m === null && measured.v === null) { syncDenUI(); return; }
-      animToken++; busy = false; measured.m = null; measured.v = null;
-      if (dEl("den-out-m")) dEl("den-out-m").textContent = "—";
-      if (dEl("den-out-v")) dEl("den-out-v").textContent = "—";
-      if (dEl("den-j-m")) dEl("den-j-m").textContent = "—";
-      if (dEl("den-j-v")) dEl("den-j-v").textContent = "—";
-      if (dEl("den-mass-text")) dEl("den-mass-text").textContent = "0,0 г";
-      if (dEl("den-cyl")) dEl("den-cyl").setAttribute("transform", "translate(0,-120)");
-      setDenWater(40);
+    function resetDenMeasure(msg, which) {
+      which = which || "both";
+      var doM = which !== "v", doV = which !== "m";
+      if ((!doM || measured.m === null) && (!doV || measured.v === null)) { syncDenUI(); return; }
+      animToken++; busy = false;
+      if (doM) {
+        measured.m = null;
+        if (dEl("den-out-m")) dEl("den-out-m").textContent = "—";
+        if (dEl("den-j-m")) dEl("den-j-m").textContent = "—";
+      }
+      if (doV) {
+        measured.v = null;
+        if (dEl("den-out-v")) dEl("den-out-v").textContent = "—";
+        if (dEl("den-j-v")) dEl("den-j-v").textContent = "—";
+      }
       if (dEl("den-check-result")) { dEl("den-check-result").textContent = ""; dEl("den-check-result").className = "self-check__result"; }
       if (dEl("den-status") && msg) dEl("den-status").textContent = msg;
       syncDenUI();
@@ -1505,8 +1673,8 @@
     }
 
     function doDenMass() {
-      if (busy || measured.m !== null || !denEval().onPan) return;
-      busy = true; syncDenUI(); showDenScene("mass");
+      if (busy || measured.m !== null || !denMassEval().ok) return;
+      busy = true; syncDenUI(); renderDenScene("mass");
       setDenStatus("Взвешиваем цилиндр №1 на электронных весах…");
       denAnimate(1400, function (t) {
         var eased = 1 - Math.pow(1 - t, 3);
@@ -1524,8 +1692,8 @@
     }
 
     function doDenVol() {
-      if (busy || measured.v !== null || !denEval().inMenz) return;
-      busy = true; syncDenUI(); showDenScene("volume");
+      if (busy || measured.v !== null || !denVolEval().ok) return;
+      busy = true; syncDenUI(); renderDenScene("volume");
       setDenStatus("Опускаем цилиндр в мензурку с водой…");
       denAnimate(2800, function (t) {
         var cylEase = backOut(t);
@@ -1566,7 +1734,7 @@
     function mountDenMeasure() {
       var host = $("panel-measure");
       host.innerHTML = denSkeleton();
-      showDenScene("mass");
+      renderDenScene("mass");
       if (dEl("den-mass-btn")) dEl("den-mass-btn").addEventListener("click", doDenMass);
       if (dEl("den-vol-btn")) dEl("den-vol-btn").addEventListener("click", doDenVol);
       if (dEl("den-check-btn")) dEl("den-check-btn").addEventListener("click", checkDensity);
@@ -1705,11 +1873,11 @@
     function arEval() {
       var cyls = sandbox.insts().filter(function (i) { return i.pid === "cyl"; });
       var dyns = sandbox.insts().filter(function (i) { return i.pid === "dyn"; });
-      if (!cyls.length) return { attached: false, vessel: false };
+      var vessel = sandbox.insts().some(function (i) { return i.pid === "vessel"; });
+      if (!cyls.length) return { attached: false, vessel: vessel };
       var cyl = cyls[0];
       var pt = sandbox.parent(cyl.uid, "top");
-      var pb = sandbox.parent(cyl.uid, "bottom");
-      return { attached: !!(dyns.length && pt && pt.pid === "dyn"), vessel: !!(pb && pb.pid === "vessel") };
+      return { attached: !!(dyns.length && pt && pt.pid === "dyn"), vessel: vessel };
     }
 
     var AR = { PAIR: 2.00, DP: 0.02, DFA: 0.04,
@@ -1738,11 +1906,13 @@
         '<text x="560" y="222" text-anchor="middle" fill="#b7a28a" font-family="monospace" font-size="11">динамометр №1</text>' +
         '<path id="ar-thread" d="M402 300V340" stroke="#c9ad7d" stroke-width="1.8"/>' +
         '<g id="ar-cyl"><rect x="378" y="260" width="44" height="90" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="400" cy="262" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="400" y="310" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="13">№3</text></g>' +
-        '<rect id="ar-water" x="258" y="350" width="254" height="90" fill="#4f7f8a" opacity=".55"/>' +
-        '<path id="ar-surface" d="M258 350H512" stroke="#9cc7d0" stroke-width="1.8"/>' +
-        '<rect x="250" y="300" width="270" height="140" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
-        '<ellipse id="ar-ripple" cx="400" cy="350" rx="26" ry="6" fill="none" stroke="#9cc7d0" stroke-width="2" opacity="0"/>' +
-        '<text x="540" y="420" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">сосуд с водой</text>' +
+        '<g id="ar-vessel">' +
+          '<rect id="ar-water" x="258" y="350" width="254" height="90" fill="#4f7f8a" opacity=".55"/>' +
+          '<path id="ar-surface" d="M258 350H512" stroke="#9cc7d0" stroke-width="1.8"/>' +
+          '<rect x="250" y="300" width="270" height="140" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.4"/>' +
+          '<ellipse id="ar-ripple" cx="400" cy="350" rx="26" ry="6" fill="none" stroke="#9cc7d0" stroke-width="2" opacity="0"/>' +
+          '<text x="540" y="420" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">сосуд с водой</text>' +
+        '</g>' +
         '<text x="600" y="300" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">цилиндр №3</text>' +
       '</svg>';
     }
@@ -1754,7 +1924,7 @@
         '<div class="measure-layout">' +
           '<div class="lab-stage">' +
             '<div class="lab-stage__top"><span class="lab-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
-            arSVG() +
+            '<div id="ar-scene-host"></div>' +
             '<div class="lab-stage__caption" id="ar-caption">Соберите установку на шаге 2, затем измерьте вес в воздухе и при трёх погружениях.</div>' +
           '</div>' +
           '<aside class="lab-panel">' +
@@ -1803,9 +1973,25 @@
       if (t) t.textContent = (v === null ? "—" : fmt(v, 2) + " Н");
     }
 
+    function renderArScene() {
+      var host = arEl("ar-scene-host");
+      if (!host) return;
+      var ev = arEval();
+      if (!ev.attached) {
+        if (!host.querySelector(".scene-stub")) host.innerHTML = sceneStub("Опыт не собран: подвесьте динамометр №1 к штативу, а цилиндр №3 — к крючку динамометра.");
+        return;
+      }
+      if (!host.querySelector("svg")) host.innerHTML = arSVG();
+      var ves = host.querySelector("#ar-vessel");
+      if (ves) ves.style.display = ev.vessel ? "" : "none";
+      setArCyl(arM.depth); setArWater(arM.depth * AR.RISE);
+      setArReading(arM.air ? (arM.reading || AR.PAIR) : null);
+    }
+
     function syncArUI() {
       if (!arEl("panel-measure")) return;
       var ev = arEval();
+      renderArScene();
       var all = arM.done.q1 && arM.done.q2 && arM.done.full;
       function cfg(id, disabled, label) { var b = arEl(id); if (b) { b.disabled = disabled; b.textContent = label; } }
       cfg("ar-air-btn", !ev.attached || arM.air || busy, arM.air ? "✓ Вес измерен" : "▶ Измерить вес в воздухе P₀");
@@ -1814,17 +2000,17 @@
       });
       var note = arEl("ar-note");
       if (note) {
-        note.textContent = !ev.attached ? "Подвесьте цилиндр №3 к крючку динамометра №1 (сцепите их на шаге «Сборка»)."
+        note.textContent = !ev.attached ? "Опыт не собран: на шаге «Сборка» поставьте штатив, подвесьте к нему динамометр №1, а к его крючку — цилиндр №3."
           : !arM.air ? "Нажмите «Измерить вес в воздухе P₀»."
-          : (!ev.vessel ? "Сосуда с водой под цилиндром нет — погружение не изменит вес (F_A = 0). Поставьте сосуд, если хотите настоящий опыт."
+          : (!ev.vessel ? "Сосуда с водой на столе нет — погружение не изменит вес (F_A = 0). Поставьте сосуд, если хотите настоящий опыт."
             : (!all ? "Теперь по очереди погружайте цилиндр на ¼, ½ и полностью, записывая вес в воде."
               : "Все три погружения выполнены. Вычислите F_A = P₀ − P_вод и проверьте себя (или откройте «Ответ»)."));
       }
       var cap = arEl("ar-caption");
       if (cap) {
-        cap.textContent = !ev.attached ? "Подвесьте цилиндр №3 к динамометру №1."
+        cap.textContent = !ev.attached ? "Опыт не собран: подвесьте динамометр №1 к штативу и цилиндр №3 — к его крючку."
           : !arM.air ? "Динамометр №1 держит цилиндр в воздухе. Измерьте вес P₀."
-          : (!ev.vessel ? "Сосуда нет — вода не выталкивает цилиндр, показания не изменятся."
+          : (!ev.vessel ? "Сосуда на столе нет — вода не выталкивает цилиндр, показания не изменятся."
             : (!all ? "По очереди погрузите цилиндр: ¼, ½ и полностью. Следите за показанием динамометра."
               : "Опыт завершён: P₀ = 2,00 Н; P_вод: 1,80 / 1,60 / 1,20 Н. Вычислите F_A и проверьте себя."));
       }
@@ -1880,19 +2066,20 @@
       busy = true; syncArUI();
       setArStatus("Погружаем цилиндр на " + label + "…");
       var vesselOk = arEval().vessel;
-      var fromD = arM.depth, toD = vesselOk ? AR.DEPTH[key] : 0;
+      var fromD = arM.depth, toD = AR.DEPTH[key];
       var fromR = arM.reading, toR = vesselOk ? AR.PW[key] : AR.PAIR;
-      var fromW = fromD * AR.RISE, toW = toD * AR.RISE;
-      arAnimate(vesselOk ? 1800 : 900, function (t) {
+      var fromW = fromD * AR.RISE, toW = vesselOk ? toD * AR.RISE : 0;
+      arAnimate(1800, function (t) {
         var depthE = backOut(t);
         var we = t * t * (3 - 2 * t);
         setArCyl(fromD + (toD - fromD) * depthE);
         setArWater(fromW + (toW - fromW) * we);
         setArReading(fromR + (toR - fromR) * we);
       }, function () {
-        arM.depth = toD; arM.reading = toR; arM.done[key] = true; busy = false;
-        setArCyl(toD); setArWater(toW); setArReading(toR);
-        if (!vesselOk) { setArCyl(0); setArWater(0); }
+        arM.reading = toR; arM.done[key] = true; busy = false;
+        if (vesselOk) { arM.depth = toD; setArCyl(toD); setArWater(toW); }
+        else { arM.depth = 0; setArCyl(0); setArWater(0); }
+        setArReading(toR);
         if (!reduceMotion()) {
           var rip = arEl("ar-ripple");
           if (rip) { rip.classList.remove("is-splash"); void rip.getBoundingClientRect(); rip.classList.add("is-splash"); }
@@ -2027,7 +2214,8 @@
     var summary = $("lab-summary"); if (summary) summary.textContent = lab.summary || "";
     var fipi = $("lab-fipi");
     if (fipi) {
-      var num = String(lab.fipi_task || "").replace(/\D/g, "");
+      var m = String(lab.fipi_task || "").match(/№\s*(\d+)/);
+      var num = m ? m[1] : String(lab.task_number || "").replace(/\D/g, "");
       var host2 = lab.exam === "ЕГЭ" ? "phys-ege" : "phys-oge";
       var url = "https://" + host2 + ".sdamgia.ru/problem?id=" + num;
       fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(lab.fipi_task || "—") + ' ↗</a>';
