@@ -111,6 +111,11 @@ def _cell_text(cell, text: str, *, bold=False, size=11, align=WD_ALIGN_PARAGRAPH
     set_run_font(p.add_run(text), size=size, bold=bold)
 
 
+def _no_split(row):
+    tr_pr = row._tr.get_or_add_trPr()
+    tr_pr.append(OxmlElement("w:cantSplit"))
+
+
 def _repeat_header(row):
     tr_pr = row._tr.get_or_add_trPr()
     el = OxmlElement("w:tblHeader")
@@ -132,6 +137,8 @@ def table(doc, data, *, widths, size=11, header=True, center_cols=(), bold_first
                 align = WD_ALIGN_PARAGRAPH.CENTER
             _cell_text(cell, str(value), bold=(r_idx == 0 and header) or (bold_first_col and c_idx == 0 and r_idx > 0),
                        size=size, align=align)
+    for row in t.rows:
+        _no_split(row)
     if header:
         _repeat_header(t.rows[0])
     # spacer paragraph after table
@@ -274,7 +281,7 @@ para(doc, "[ФИО участника]", indent=Cm(0), align=WD_ALIGN_PARAGRAPH.
 para(doc, "", indent=Cm(0), spacing=1.15)
 para(doc, "Руководитель: [должность, ФИО руководителя]", indent=Cm(0),
      align=WD_ALIGN_PARAGRAPH.RIGHT, spacing=1.15, size=14)
-for _ in range(3):
+for _ in range(10):
     para(doc, "", indent=Cm(0), align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.15)
 para(doc, "Москва, 2026", indent=Cm(0), align=WD_ALIGN_PARAGRAPH.CENTER, spacing=1.15, size=14)
 
