@@ -1294,6 +1294,373 @@
     };
   }
 
+
+  /* ── Density lab ─────────────────────────────────────── */
+
+  function mountDensity(lab, api) {
+    var parts = [
+      { id: "balance", label: "Весы", glyph: "В" },
+      { id: "menzurka", label: "Мензурка", glyph: "М" },
+      { id: "water", label: "Стакан с водой", glyph: "С" },
+      { id: "cylinder", label: "Цилиндр №1", glyph: "Ц" }
+    ];
+
+    var massSvg =
+      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка: измерение массы цилиндра">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
+        '<g class="as-slot" data-slot="cylinder"><rect x="398" y="204" width="104" height="124" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="262" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Цилиндр</text><text x="450" y="283" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">на чашу весов</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="cylinder" data-part="cylinder">' +
+          '<rect x="422" y="238" width="56" height="96" rx="7" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="450" cy="240" rx="28" ry="7" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><path d="M436 252v68M444 252v68" stroke="#c8c8d2" stroke-width="1.2" opacity=".5"/><text x="450" y="293" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="15">№1</text><path d="M450 238V222" stroke="#c9ad7d" stroke-width="2"/>' +
+        '</g>' +
+        '<g class="as-slot" data-slot="balance"><rect x="250" y="336" width="400" height="96" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="450" y="384" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="17">Весы</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="balance" data-part="balance">' +
+          '<rect x="308" y="334" width="284" height="24" rx="5" fill="#3b2b1c" stroke="#7b5a32" stroke-width="1.8"/><rect x="330" y="358" width="240" height="66" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/><rect x="352" y="370" width="196" height="42" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/><text x="562" y="378" fill="#e6d1a8" font-family="Georgia,serif" font-size="15">Весы</text>' +
+        '</g>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите установку для измерения массы цилиндра</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">цилиндр кладут на чашу весов</text>' +
+      '</svg>';
+
+    var volSvg =
+      '<svg viewBox="0 0 900 480" class="assembly-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Сборка: измерение объёма цилиндра">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14" stroke-width="1"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/><path d="M0 444H900" stroke="#2b1d12" stroke-width="8" opacity=".9"/>' +
+        '<g class="as-slot" data-slot="menzurka"><rect x="352" y="150" width="180" height="282" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="442" y="294" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="17">Мензурка</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="menzurka" data-part="menzurka">' +
+          '<rect x="390" y="170" width="100" height="248" rx="6" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2.2"/><rect x="396" y="312" width="88" height="100" fill="#4f7f8a" opacity=".55"/><path d="M396 312H484" stroke="#9cc7d0" stroke-width="1.6"/><g stroke="#d8c08e" stroke-width="1" opacity=".8"><path d="M474 200h16M474 225h10M474 250h16M474 275h10M474 300h16M474 325h10M474 350h16M474 375h10"/></g><text x="352" y="200" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">Мензурка</text>' +
+        '</g>' +
+        '<g class="as-slot" data-slot="water"><rect x="558" y="270" width="150" height="158" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="633" y="344" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Стакан</text><text x="633" y="364" text-anchor="middle" fill="#8f7c64" font-family="ui-monospace,monospace" font-size="11">с водой</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="water" data-part="water">' +
+          '<path d="M584 282H672L664 414H592Z" fill="rgba(180,210,220,.12)" stroke="#d8c08e" stroke-width="2"/><path d="M588 330H668L662 410H594Z" fill="#4f7f8a" opacity=".6"/><path d="M588 330H668" stroke="#9cc7d0" stroke-width="1.4"/><text x="628" y="440" text-anchor="middle" fill="#e6d1a8" font-family="Georgia,serif" font-size="14">стакан с водой</text>' +
+        '</g>' +
+        '<g class="as-slot" data-slot="cylinder"><rect x="388" y="74" width="108" height="68" rx="10" fill="rgba(216,138,50,.04)" stroke="#a66b29" stroke-width="1.6" stroke-dasharray="8 6"/><text x="442" y="112" text-anchor="middle" fill="#b7a28a" font-family="Georgia,serif" font-size="16">Цилиндр</text></g>' +
+        '<g class="as-placed is-hidden" data-slot="cylinder" data-part="cylinder">' +
+          '<path d="M442 70V150" stroke="#d8c08e" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="424" y="150" width="36" height="74" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2"/><text x="442" y="193" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="11">№1</text>' +
+        '</g>' +
+        '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Соберите установку для измерения объёма цилиндра</text>' +
+        '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">цилиндр опускают в мензурку с водой из стакана</text>' +
+      '</svg>';
+
+    var denCfg = {
+      parts: parts,
+      modes: [
+        {
+          id: "mass", label: "Масса",
+          caption: "Соберите установку для измерения массы: весы и цилиндр на чаше весов.",
+          slots: {
+            cylinder: { expected: "cylinder", accepts: ["cylinder"], name: "Цилиндр на чаше весов", short: "Цилиндр", reject: { balance: "Весы — в свою зону.", menzurka: "Мензурка нужна для объёма, а не для массы.", water: "Стакан с водой нужен для измерения объёма." } },
+            balance: { expected: "balance", accepts: ["balance"], name: "Весы", short: "Весы", reject: { cylinder: "Цилиндр кладут на чашу.", menzurka: "Мензурка здесь не нужна.", water: "Стакан с водой здесь не нужен." } }
+          },
+          svg: massSvg
+        },
+        {
+          id: "volume", label: "Объём",
+          caption: "Соберите установку для измерения объёма: мензурка, стакан с водой и цилиндр №1.",
+          slots: {
+            menzurka: { expected: "menzurka", accepts: ["menzurka"], name: "Мензурка", short: "Мензурка", reject: { balance: "Весы нужны для массы.", water: "Стакан ставят отдельно.", cylinder: "Цилиндр опускают в мензурку." } },
+            water: { expected: "water", accepts: ["water"], name: "Стакан с водой", short: "Стакан", reject: { balance: "Весы здесь не нужны.", menzurka: "Мензурка уже на месте.", cylinder: "Цилиндр опускают в мензурку." } },
+            cylinder: { expected: "cylinder", accepts: ["cylinder"], name: "Цилиндр №1", short: "Цилиндр", reject: { balance: "Весы здесь не нужны.", menzurka: "Мензурка уже на месте.", water: "Стакан уже на месте." } }
+          },
+          svg: volSvg
+        }
+      ],
+      hint: "Перетащите нужные приборы из палитры на места."
+    };
+
+    var assembly = createAssembly($("panel-assembly"), denCfg, {
+      onChange: function () { resetDenMeasure("Сборка изменилась — измерения сброшены."); },
+      goMeasure: function () { api.go("measure"); }
+    });
+
+    var D = { M: 54.0, V1: 40, V2: 60, V: 20, RHO: 2.7, D_M: 0.1, D_V: 2, D_RHO: 0.3 };
+    var measured = { m: null, v: null };
+    var busy = false, animToken = 0;
+
+    function denSVG() {
+      return '<svg viewBox="0 0 900 480" class="measure-dials" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Измерения: весы и мензурка">' +
+        '<rect width="900" height="480" fill="#17110c"/><g stroke="#5c4226" opacity=".14"><path d="M0 60H900M0 120H900M0 180H900M0 240H900M0 300H900M0 360H900M0 420H900"/><path d="M60 0V480M180 0V480M300 0V480M420 0V480M540 0V480M660 0V480M780 0V480"/></g>' +
+        '<rect x="0" y="436" width="900" height="44" fill="#0f0b08"/><path d="M0 436H900" stroke="#6d4b2b" stroke-width="4"/>' +
+        '<g id="den-scene-mass" class="scene-mode">' +
+          '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение массы цилиндра №1</text>' +
+          '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">электронные весы · погрешность ±0,1 г</text>' +
+          '<rect x="316" y="420" width="268" height="18" rx="4" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.6"/>' +
+          '<rect x="340" y="356" width="220" height="66" rx="8" fill="#2a1d12" stroke="#7b5a32" stroke-width="1.8"/>' +
+          '<rect x="358" y="367" width="184" height="44" rx="4" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1.2"/>' +
+          '<text id="den-mass-text" x="450" y="400" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="34">0,0 г</text>' +
+          '<rect x="316" y="334" width="268" height="24" rx="6" fill="#4a3624" stroke="#7b5a32" stroke-width="1.8"/>' +
+          '<rect x="422" y="240" width="56" height="94" rx="7" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="450" cy="242" rx="28" ry="7" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.6"/><text x="450" y="292" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="15">№1</text>' +
+          '<text x="560" y="286" fill="#b7a28a" font-family="monospace" font-size="13">цилиндр №1</text>' +
+        '</g>' +
+        '<g id="den-scene-volume" class="scene-mode is-hidden">' +
+          '<text x="70" y="70" fill="#e6d1a8" font-family="Georgia,serif" font-size="18">Измерение объёма цилиндра мензуркой</text>' +
+          '<text x="70" y="94" fill="#b7a28a" font-family="monospace" font-size="12">вода: V₁ = 40 мл, после погружения V₂ = 60 мл · цена деления 10 мл</text>' +
+          '<path d="M442 110V262" stroke="#d8c08e" stroke-width="1.8" stroke-dasharray="4 4"/>' +
+          '<g id="den-cyl" transform="translate(0,-120)"><rect x="424" y="262" width="36" height="82" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2.2"/><ellipse cx="442" cy="264" rx="18" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="442" y="310" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№1</text></g>' +
+          '<rect id="den-water" x="392" y="307" width="96" height="112" fill="#4f7f8a" opacity=".58"/>' +
+          '<path d="M392 307H488" stroke="#f0d9a6" stroke-width="1.1" stroke-dasharray="4 4" opacity=".5"/><text x="326" y="311" fill="#d8c08e" font-family="monospace" font-size="12">V₁=40</text>' +
+          '<path id="den-surface" d="M392 307H488" stroke="#9cc7d0" stroke-width="1.8"/>' +
+          '<rect x="384" y="130" width="112" height="292" rx="8" fill="none" stroke="#d8c08e" stroke-width="2.6"/>' +
+          '<path d="M496 130V422" stroke="#d8c08e" stroke-width="1.4"/>' +
+          '<g stroke="#d8c08e" stroke-width="1.2"><path d="M484 419h12M484 391h8M484 363h12M484 335h8M484 307h12M484 279h8M484 251h12M484 223h8M484 195h12M484 167h8M484 139h12"/></g>' +
+          '<g font-family="monospace" font-size="11" fill="#d8c08e"><text x="504" y="423">0</text><text x="504" y="367">20</text><text x="504" y="311">40</text><text x="504" y="255">60</text><text x="504" y="199">80</text><text x="504" y="143">100</text></g>' +
+          '<text x="620" y="300" fill="#e6d1a8" font-family="Georgia,serif" font-size="15">Мензурка</text>' +
+          '<text x="620" y="324" fill="#b7a28a" font-family="monospace" font-size="12">1 мл = 1 см³</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    function dEl(id) { return document.getElementById(id); }
+
+    function denSkeleton() {
+      return (
+        '<div class="measure-layout">' +
+          '<div class="lab-stage">' +
+            '<div class="lab-stage__top"><span class="lab-badge">Шаг 3 · Измерения</span><span class="lab-badge lab-badge--model">Виртуальный опыт</span></div>' +
+            denSVG() +
+            '<div class="lab-stage__caption" id="den-caption">Соберите установки на шаге 2, затем измерьте массу и объём цилиндра.</div>' +
+          '</div>' +
+          '<aside class="lab-panel">' +
+            '<div class="measure-actions">' +
+              '<button class="btn btn--primary" type="button" id="den-mass-btn">▶ Измерить массу m</button>' +
+              '<button class="btn btn--primary" type="button" id="den-vol-btn">▶ Измерить объём V</button>' +
+            '</div>' +
+            '<div class="readout-grid">' +
+              '<div class="readout"><span class="readout__label">Масса цилиндра m</span><span class="readout__value" id="den-out-m">—</span><span class="readout__err">Δm = ±0,1 г</span></div>' +
+              '<div class="readout"><span class="readout__label">Объём цилиндра V</span><span class="readout__value" id="den-out-v">—</span><span class="readout__err">ΔV = ±2 см³</span></div>' +
+              '<div class="readout readout--accent"><span class="readout__label">Формула плотности</span><span class="readout__value">ρ = m / V</span><span class="readout__err">посчитайте сами</span></div>' +
+            '</div>' +
+            '<div class="lab-journal"><h3>Журнал измерений</h3><table><tbody>' +
+              '<tr><th>Масса цилиндра m</th><td id="den-j-m">—</td></tr>' +
+              '<tr><th>Объём цилиндра V</th><td id="den-j-v">—</td></tr>' +
+            '</tbody></table></div>' +
+            '<div class="self-check">' +
+              '<label class="self-check__label" for="den-rho-input">Ваш ответ ρ, г/см³</label>' +
+              '<div class="self-check__row"><input id="den-rho-input" type="text" inputmode="decimal" placeholder="например, 2,5" autocomplete="off"><button class="btn btn--small" type="button" id="den-check-btn">Проверить</button></div>' +
+              '<p class="self-check__result" id="den-check-result" aria-live="polite"></p>' +
+            '</div>' +
+            '<p class="lab-status" id="den-status" aria-live="polite"></p>' +
+            '<p class="measure-note" id="den-note"></p>' +
+          '</aside>' +
+        '</div>'
+      );
+    }
+
+    function showDenScene(which) {
+      var m = dEl("den-scene-mass"), v = dEl("den-scene-volume");
+      if (m) m.classList.toggle("is-hidden", which !== "mass");
+      if (v) v.classList.toggle("is-hidden", which !== "volume");
+    }
+
+    function denAnimate(duration, onFrame, onDone) {
+      var token = ++animToken;
+      if (reduceMotion()) { onFrame(1); onDone(); return; }
+      var start = performance.now();
+      function frame(now) {
+        if (token !== animToken) return;
+        var t = Math.min(1, (now - start) / duration);
+        onFrame(t);
+        if (t < 1) requestAnimationFrame(frame); else onDone();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function setDenStatus(text) { var s = dEl("den-status"); if (s) s.textContent = text; }
+
+    function syncDenUI() {
+      if (!dEl("panel-measure")) return;
+      var vm = assembly.getModeValid("mass"), vv = assembly.getModeValid("volume");
+      var mb = dEl("den-mass-btn"), vb = dEl("den-vol-btn");
+      if (mb) { mb.disabled = !vm || measured.m !== null || busy; mb.textContent = measured.m !== null ? "✓ Масса измерена" : "▶ Измерить массу m"; }
+      if (vb) { vb.disabled = !vv || measured.v !== null || busy; vb.textContent = measured.v !== null ? "✓ Объём измерен" : "▶ Измерить объём V"; }
+      var note = dEl("den-note");
+      if (note) {
+        var missing = [];
+        if (!vm) missing.push("массу");
+        if (!vv) missing.push("объём");
+        note.textContent = missing.length
+          ? "Сначала соберите правильно установку на шаге «Сборка»: " + missing.join(" и ") + "."
+          : (measured.m !== null && measured.v !== null ? "Измерения готовы. Вычислите ρ = m / V и проверьте себя — или откройте шаг «Ответ»." : "Установки собраны. Проведите оба измерения.");
+      }
+      var cap = dEl("den-caption");
+      if (cap) {
+        cap.textContent = !vm ? "Соберите установку для измерения массы на шаге «Сборка»."
+          : !vv ? "Установка для массы собрана. Соберите установку для объёма на шаге «Сборка»."
+          : (measured.m === null ? "Нажмите «Измерить массу m»: весы покажут массу цилиндра №1."
+            : measured.v === null ? "Масса измерена. Нажмите «Измерить объём V»: опустите цилиндр в мензурку."
+            : "Опыт завершён: m = " + fmt(D.M, 1) + " г, V = " + fmt(D.V, 0) + " см³. Вычислите ρ = m / V и сверьтесь с ответом.");
+      }
+      if (measured.m === null && vm) showDenScene("mass");
+      else if (measured.m === null && !vm && vv) showDenScene("volume");
+    }
+
+    function resetDenMeasure(msg) {
+      if (measured.m === null && measured.v === null) { syncDenUI(); return; }
+      animToken++; busy = false; measured.m = null; measured.v = null;
+      if (dEl("den-out-m")) dEl("den-out-m").textContent = "—";
+      if (dEl("den-out-v")) dEl("den-out-v").textContent = "—";
+      if (dEl("den-j-m")) dEl("den-j-m").textContent = "—";
+      if (dEl("den-j-v")) dEl("den-j-v").textContent = "—";
+      if (dEl("den-mass-text")) dEl("den-mass-text").textContent = "0,0 г";
+      if (dEl("den-cyl")) dEl("den-cyl").setAttribute("transform", "translate(0,-120)");
+      setDenWater(40);
+      if (dEl("den-check-result")) { dEl("den-check-result").textContent = ""; dEl("den-check-result").className = "self-check__result"; }
+      if (dEl("den-status") && msg) dEl("den-status").textContent = msg;
+      syncDenUI();
+    }
+
+    function setDenWater(ml) {
+      var y = 419 - ml * 2.8;
+      var rect = dEl("den-water"), surf = dEl("den-surface");
+      if (rect) { rect.setAttribute("y", y.toFixed(1)); rect.setAttribute("height", (419 - y).toFixed(1)); }
+      if (surf) surf.setAttribute("d", "M392 " + y.toFixed(1) + "H488");
+    }
+
+    function doDenMass() {
+      if (busy || measured.m !== null || !assembly.getModeValid("mass")) return;
+      busy = true; syncDenUI(); showDenScene("mass");
+      setDenStatus("Взвешиваем цилиндр №1 на электронных весах…");
+      denAnimate(1400, function (t) {
+        var eased = 1 - Math.pow(1 - t, 3);
+        var v = D.M * eased + Math.sin(t * 22) * 0.05 * (1 - t);
+        if (dEl("den-mass-text")) dEl("den-mass-text").textContent = fmt(Math.max(0, v), 1) + " г";
+      }, function () {
+        if (dEl("den-mass-text")) dEl("den-mass-text").textContent = fmt(D.M, 1) + " г";
+        measured.m = D.M;
+        busy = false;
+        if (dEl("den-out-m")) dEl("den-out-m").textContent = fmt(D.M, 1) + " г";
+        if (dEl("den-j-m")) dEl("den-j-m").textContent = "(" + fmt(D.M, 1) + " ± " + fmt(D.D_M, 1) + ") г";
+        setDenStatus("Масса m = " + fmt(D.M, 1) + " г. Теперь измерьте объём цилиндра мензуркой.");
+        syncDenUI();
+      });
+    }
+
+    function doDenVol() {
+      if (busy || measured.v !== null || !assembly.getModeValid("volume")) return;
+      busy = true; syncDenUI(); showDenScene("volume");
+      setDenStatus("Опускаем цилиндр в мензурку с водой…");
+      denAnimate(2800, function (t) {
+        var eased = t * t * (3 - 2 * t);
+        var cyl = dEl("den-cyl");
+        if (cyl) cyl.setAttribute("transform", "translate(0," + (-120 * (1 - Math.min(1, eased * 1.35))).toFixed(1) + ")");
+        var ml = D.V1 + (D.V2 - D.V1) * eased;
+        setDenWater(ml);
+        if (dEl("den-out-v")) dEl("den-out-v").textContent = "V₁ = 40 мл → " + fmt(ml, 0) + " мл";
+      }, function () {
+        var cyl = dEl("den-cyl");
+        if (cyl) cyl.setAttribute("transform", "translate(0,0)");
+        setDenWater(D.V2);
+        measured.v = D.V;
+        busy = false;
+        if (dEl("den-out-v")) dEl("den-out-v").textContent = fmt(D.V, 0) + " см³";
+        if (dEl("den-j-v")) dEl("den-j-v").textContent = "(V₂ − V₁ = 60 − 40 = " + fmt(D.V, 0) + " ± " + fmt(D.D_V, 0) + ") см³";
+        setDenStatus("Объём V = 20 см³ (V₂ − V₁ = 60 − 40). Вычислите ρ = m / V и проверьте себя.");
+        syncDenUI();
+      });
+    }
+
+    function checkDensity() {
+      var inp = dEl("den-rho-input"), res = dEl("den-check-result");
+      if (!inp || !res) return;
+      if (measured.m === null || measured.v === null) { res.textContent = "Сначала выполните оба измерения."; res.className = "self-check__result is-warn"; return; }
+      var val = parseFloat(String(inp.value).replace(",", "."));
+      if (!isFinite(val)) { res.textContent = "Введите число, например 2,7."; res.className = "self-check__result is-warn"; return; }
+      if (Math.abs(val - D.RHO) <= 0.11) {
+        res.textContent = "Верно! ρ ≈ 2,7 г/см³. Полное решение — на шаге «Ответ».";
+        res.className = "self-check__result is-ok";
+      } else {
+        res.textContent = "Не сходится. Проверьте: ρ = m / V — разделите массу в граммах на объём в см³.";
+        res.className = "self-check__result is-warn";
+      }
+    }
+
+    function mountDenMeasure() {
+      var host = $("panel-measure");
+      host.innerHTML = denSkeleton();
+      showDenScene("mass");
+      if (dEl("den-mass-btn")) dEl("den-mass-btn").addEventListener("click", doDenMass);
+      if (dEl("den-vol-btn")) dEl("den-vol-btn").addEventListener("click", doDenVol);
+      if (dEl("den-check-btn")) dEl("den-check-btn").addEventListener("click", checkDensity);
+      if (dEl("den-rho-input")) dEl("den-rho-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); checkDensity(); } });
+      syncDenUI();
+    }
+
+    function densitySolutionSvg() {
+      return '<svg viewBox="0 0 760 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Правильная сборка: весы с цилиндром и мензурка с водой">' +
+        '<rect x="1" y="1" width="758" height="298" stroke="#8b6a3e" stroke-width="1"/>' +
+        '<text x="24" y="32" fill="#4b3620" font-family="monospace" font-size="13">1. Масса цилиндра на весах</text>' +
+        '<rect x="78" y="228" width="210" height="14" rx="3" fill="#2a1d12" stroke="#4b3620" stroke-width="1.4"/>' +
+        '<rect x="96" y="186" width="174" height="44" rx="6" fill="#2a1d12" stroke="#4b3620" stroke-width="1.5"/>' +
+        '<rect x="110" y="195" width="146" height="28" rx="3" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
+        '<text x="183" y="216" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="20">54,0 г</text>' +
+        '<rect x="78" y="170" width="210" height="16" rx="4" fill="#4a3624" stroke="#4b3620" stroke-width="1.4"/>' +
+        '<rect x="160" y="104" width="46" height="66" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2"/><ellipse cx="183" cy="106" rx="23" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="183" y="146" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№1</text>' +
+        '<text x="184" y="284" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">m = (54,0 ± 0,1) г</text>' +
+        '<text x="500" y="32" fill="#4b3620" font-family="monospace" font-size="13">2. Объём цилиндра мензуркой</text>' +
+        '<rect x="512" y="74" width="108" height="198" rx="8" fill="rgba(180,210,220,.15)" stroke="#8b6a3e" stroke-width="2.2"/>' +
+        '<rect x="520" y="176" width="92" height="92" fill="#4f7f8a" opacity=".55"/><path d="M520 176H612" stroke="#52707a" stroke-width="1.6"/>' +
+        '<g stroke="#8b6a3e" stroke-width="1"><path d="M588 90h22M588 110h14M588 130h22M588 150h14M588 170h22M588 190h14M588 210h22M588 230h14M588 250h22"/></g>' +
+        '<g font-family="monospace" font-size="11" fill="#4b3620"><text x="636" y="96">100</text><text x="636" y="136">80</text><text x="636" y="176">60</text><text x="636" y="216">40</text><text x="636" y="256">20</text></g>' +
+        '<rect x="540" y="184" width="30" height="84" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="555" cy="186" rx="15" ry="4" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.2"/><path d="M555 184V92" stroke="#8b6a3e" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+        '<text x="555" y="292" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">V = V₂ − V₁ = 60 − 40 = 20 см³</text>' +
+      '</svg>';
+    }
+
+    function densityAnswerHTML() {
+      return (
+        '<article class="solution-sheet">' +
+          '<div class="solution-head"><span class="badge badge--oge">ОГЭ</span><span class="badge badge--num">№ 23924</span><span class="badge badge--topic">Молекулярная физика</span><span class="badge badge--draft">Виртуальный опыт</span></div>' +
+          '<h3 class="solution-title">Плотность материала цилиндра</h3>' +
+          '<p class="solution-lead">Правильная сборка установок, измерения и полное решение задания ОГЭ №17 № 23924.</p>' +
+          '<div class="solution-steps">' +
+            '<section class="solution-step"><h4><span>1</span> Правильная сборка установок</h4>' +
+              '<div class="solution-figure">' + densitySolutionSvg() + '</div>' +
+              '<p><strong>Для массы:</strong> электронные весы и цилиндр №1 на чаше весов. <strong>Для объёма:</strong> мензурка, стакан с водой и цилиндр №1: воду из стакана наливают в мензурку, измеряют начальный объём V₁, затем опускают цилиндр и измеряют V₂.</p>' +
+            '</section>' +
+            '<section class="solution-step"><h4><span>2</span> Формула для расчёта</h4>' +
+              '<p>Плотность — отношение массы тела к его объёму:</p>' +
+              '<p class="formula formula--block">ρ = m / V</p>' +
+              '<p>Объём цилиндра находят по разности уровней воды в мензурке: <em>V = V₂ − V₁</em>; 1 мл = 1 см³.</p>' +
+            '</section>' +
+            '<section class="solution-step"><h4><span>3</span> Результаты измерений</h4>' +
+              '<div class="table-wrap"><table><thead><tr><th>Измеряемая величина</th><th>Прибор</th><th>Результат с погрешностью</th></tr></thead><tbody>' +
+                '<tr><td>Масса цилиндра m</td><td>Весы, Δ = ±0,1 г</td><td><strong>(54,0 ± 0,1) г</strong></td></tr>' +
+                '<tr><td>Объём цилиндра V = V₂ − V₁</td><td>Мензурка, Δ = ±2 см³</td><td><strong>(20 ± 2) см³</strong></td></tr>' +
+              '</tbody></table></div>' +
+              '<p class="solution-hint">В опыте: V₁ = 40 мл, V₂ = 60 мл, поэтому V = 60 − 40 = 20 мл = 20 см³.</p>' +
+            '</section>' +
+            '<section class="solution-step"><h4><span>4</span> Вычисление плотности</h4>' +
+              '<p class="formula formula--block">ρ = m / V = 54,0 / 20 = 2,7 г/см³ = 2700 кг/м³</p>' +
+              '<p>Относительная погрешность:</p>' +
+              '<p class="formula formula--block">ε = Δm / m + ΔV / V = 0,1 / 54,0 + 2 / 20 ≈ 0,002 + 0,10 = 0,102 ≈ 10,2 %</p>' +
+              '<p>Абсолютная погрешность плотности:</p>' +
+              '<p class="formula formula--block">Δρ = ε · ρ ≈ 0,102 · 2,7 ≈ 0,28 ≈ 0,3 г/см³</p>' +
+            '</section>' +
+            '<section class="solution-step solution-step--answer"><h4><span>5</span> Ответ</h4>' +
+              '<p class="solution-answer">ρ = 2,7 г/см³ <span>(2700 кг/м³; с учётом погрешности ρ = 2,7 ± 0,3 г/см³)</span></p>' +
+              '<p>Материал цилиндра №1 имеет плотность <strong>2,7 г/см³</strong> — это алюминий.</p>' +
+            '</section>' +
+          '</div>' +
+          '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23924; погрешности взяты из условия (±0,1 г и ±2 см³).</p><button class="btn btn--primary" type="button" data-goto="assembly">↑ К сборке</button></div>' +
+        '</article>'
+      );
+    }
+
+    function mountDenAnswer() {
+      var host = $("panel-answer");
+      host.innerHTML = densityAnswerHTML();
+      host.querySelectorAll("[data-goto]").forEach(function (b) {
+        b.addEventListener("click", function () { api.go(b.getAttribute("data-goto")); });
+      });
+    }
+
+    mountDenMeasure();
+    mountDenAnswer();
+
+    return {
+      onShow: function (panel) { if (panel === "measure") syncDenUI(); }
+    };
+  }
+
   /* ── Init ────────────────────────────────────────────── */
 
   function renderHeader(lab) {
@@ -1341,6 +1708,7 @@
         var host = $("panel-assembly");
         if (lab.lab_type === "friction") state.module = mountFriction(lab, api);
         else if (lab.lab_type === "electric") state.module = mountElectric(lab, api);
+        else if (lab.lab_type === "density") state.module = mountDensity(lab, api);
         else { showError("Для этого опыта пока нет виртуальной лаборатории."); return; }
         if ($("lab-loading")) $("lab-loading").hidden = true;
         if ($("lab-root")) $("lab-root").hidden = false;
