@@ -78,7 +78,7 @@
     var examClass = lab.exam === "ЕГЭ" ? "badge--ege" : "badge--oge";
     var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
     return (
-      '<a class="card" href="lab.html?id=' + encodeURIComponent(lab.id) + '">' +
+      '<a class="card" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
         '<div class="card__top">' +
           '<span class="badge ' + examClass + '">' + esc(lab.exam) + '</span>' +
           '<span class="badge badge--num">' + esc(num) + '</span>' +
