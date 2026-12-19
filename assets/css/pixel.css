@@ -1,4 +1,8 @@
-/* Dungeon Physics pixel UI tokens and components. */
+/* Dungeon Physics pixel UI tokens and components.
+   Pixelify Sans is reserved for navigation, labels, buttons, and headings;
+   body copy stays system-ui at 16–17 px for long-form readability.
+   UI scale: 13–14 px badges, 14–16 px controls, 20–22 px section titles,
+   32–48 px page titles. */
 @font-face {
   font-family: "Pixelify Sans";
   font-style: normal;
