@@ -7,6 +7,8 @@
 **Живой сайт:** https://negrik-na-polyah.github.io/dungeon-physics/
 (репозиторий `Negrik-na-polyah/dungeon-physics`, GitHub Pages, ветка `main`).
 
+Опыт «Коэффициент трения скольжения» — новая свободная песочница в выбранном пиксельном стиле A1 (`lab-friction.html`, ссылка с каталога); остальные три опыта пока на шаговом шаблоне `lab.html`.
+
 ## Что на сайте
 
 - **`index.html`** — каталог: hero с чертежом, карточки направлений ОГЭ/ЕГЭ,
@@ -103,6 +105,9 @@ R1 = 5 Ом, реостат 0–10 Ом, t = 5 мин = 300 с.
 dungeon-physics/
 ├── index.html            каталог виртуальных опытов
 ├── lab.html              страница виртуальной лаборатории (шаблон)
+├── lab-friction.html     «трение» в выбранном пиксельном стиле A1 (свободная песочница, журнал, решение)
+├── prototype/style-lab.html     прототип стилей A/B/C
+├── prototype/style-lab-a.html   вариации A1/A2/A3 (выбран A1)
 ├── about.html            «О проекте»
 ├── data/labs.json        база опытов
 ├── scripts/serve-public.sh
