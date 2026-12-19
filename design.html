@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#15110e">
+    <title>Dungeon Physics — пиксельная UI-система</title>
+    <link rel="stylesheet" href="assets/css/pixel.css">
+  </head>
+  <body class="px-demo">
+    <header class="px-site-header">
+      <div class="px-container px-header-inner">
+        <a class="px-brand" href="index.html" aria-label="Dungeon Physics — на главную">
+          <svg class="px-brand-mark px-crisp-svg" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 2h12v12H2zM5 5h2v2H5zM9 5h2v2H9zM5 9h6v2H5z" fill="none" stroke="currentColor" stroke-width="1" shape-rendering="crispEdges"/>
+            <path d="M5 5h2v2H5zM9 5h2v2H9zM5 9h6v2H5z" fill="currentColor" shape-rendering="crispEdges"/>
+          </svg>
+          <span class="px-brand-name">Dungeon Physics</span>
+        </a>
+        <nav class="px-nav" aria-label="Основная навигация">
+          <a href="#experience" aria-current="page">Лаборатории</a>
+          <a href="#components">Интерфейс</a>
+          <a href="about.html">О проекте</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="px-container px-main">
+      <header class="px-page-intro">
+        <p class="px-kicker">Dungeon Physics · UI kit · draft 01</p>
+        <h1 class="px-title">Экспериментальная лаборатория</h1>
+        <p class="px-lead">
+          Пиксельный интерфейс — только для навигации и контролов. Условия и решения
+          набраны обычным читаемым шрифтом; стол и приборы остаются чистыми 2.5D-сценами.
+        </p>
+      </header>
+
+      <section class="px-section" id="experience" aria-labelledby="experience-title">
+        <h2 class="px-section-title" id="experience-title">
+          Карточка опыта <small>контент не превращаем в квест</small>
+        </h2>
+        <div class="px-grid">
+          <article class="px-card">
+            <div class="px-badges">
+              <span class="px-badge">ОГЭ · № 17</span>
+              <span class="px-badge px-badge--muted">Механика</span>
+              <span class="px-badge">Виртуальный опыт</span>
+            </div>
+            <h3 class="px-card-title">Коэффициент трения скольжения</h3>
+            <p>Измерьте вес бруска с грузами и силу трения на поверхности рейки А.</p>
+            <a class="px-link" href="lab-friction.html">Открыть лабораторию →</a>
+          </article>
+          <div class="px-panel">
+            <p class="px-kicker">Физический результат</p>
+            <h3 class="px-card-title">Журнал измерений</h3>
+            <div class="px-table-wrap">
+              <table class="px-table">
+                <thead>
+                  <tr><th>Величина</th><th>Показание</th><th>Погрешность</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Вес P</td><td>4,0 Н</td><td>±0,1 Н</td></tr>
+                  <tr><td>Сила F</td><td>1,00 Н</td><td>±0,02 Н</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-section" id="components" aria-labelledby="components-title">
+        <h2 class="px-section-title" id="components-title">
+          Компоненты <small>состояния доступны мышью, клавиатурой и касанием</small>
+        </h2>
+        <div class="px-grid">
+          <div class="px-panel">
+            <h3 class="px-card-title">Кнопки и состояния</h3>
+            <div class="px-button-row">
+              <button class="px-button px-button--primary" type="button" data-demo-message="Основное действие выбрано.">
+                Основное действие
+              </button>
+              <button class="px-button" type="button" data-demo-message="Вторичное действие выбрано.">
+                Вторичное
+              </button>
+              <button class="px-button px-button--small" type="button" data-demo-message="Открыты дополнительные детали.">
+                Маленькая
+              </button>
+              <button class="px-button" type="button" disabled>Недоступно</button>
+            </div>
+            <p class="px-status-line" id="demo-status" aria-live="polite">Наведите, нажмите Tab или выберите действие.</p>
+          </div>
+          <div class="px-panel">
+            <h3 class="px-card-title">Метки и обратная связь</h3>
+            <div class="px-badges">
+              <span class="px-badge">ОГЭ · № 17</span>
+              <span class="px-badge px-badge--muted">Механика</span>
+              <span class="px-badge">Собрано</span>
+            </div>
+            <div class="px-callout" role="status" style="margin-top: 14px">
+              <p><strong>Цель сборки</strong></p>
+              <p>Подвесьте брусок к динамометру, чтобы измерить вес P.</p>
+            </div>
+            <div class="px-callout px-callout--success" style="margin-top: 10px">
+              <p><strong>Измерение записано</strong> · 4,0 Н ±0,1 Н</p>
+            </div>
+            <div class="px-callout px-callout--danger" style="margin-top: 10px">
+              <p><strong>Не хватает установки</strong> · прицепите брусок.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-section" aria-labelledby="tabs-title">
+        <h2 class="px-section-title" id="tabs-title">
+          Навигация по режимам <small>переключается, но не блокирует опыт</small>
+        </h2>
+        <div class="px-tabs" role="tablist" aria-label="Панели лаборатории">
+          <button class="px-tab" type="button" role="tab" aria-selected="true" data-demo-tab="assembly">
+            <span class="px-step-number" aria-hidden="true">1</span> Сборка
+          </button>
+          <button class="px-tab" type="button" role="tab" aria-selected="false" data-demo-tab="measure">
+            <span class="px-step-number" aria-hidden="true">2</span> Измерения
+          </button>
+          <button class="px-tab" type="button" role="tab" aria-selected="false" data-demo-tab="answer">
+            <span class="px-step-number" aria-hidden="true">3</span> Решение
+          </button>
+        </div>
+        <div class="px-panel" id="demo-tab-panel" role="tabpanel" aria-live="polite" style="margin-top: 10px">
+          <strong id="demo-tab-title">Свободная сборка</strong>
+          <p class="px-muted" id="demo-tab-copy">Панели можно открыть в любом порядке; опыт не требует «пройти шаг».</p>
+        </div>
+      </section>
+
+      <section class="px-section" aria-labelledby="forms-title">
+        <h2 class="px-section-title" id="forms-title">
+          Поля и подсказки <small>текст остаётся читаемым</small>
+        </h2>
+        <div class="px-grid">
+          <div class="px-panel">
+            <label class="px-label" for="answer-sample">Ваш ответ</label>
+            <div class="px-form-row">
+              <input class="px-input" id="answer-sample" inputmode="decimal" placeholder="Введите число">
+              <span class="px-muted">Н</span>
+            </div>
+            <label class="px-form-row" style="margin-top: 14px">
+              <input class="px-checkbox" type="checkbox" checked>
+              <span>Учитывать погрешность</span>
+            </label>
+          </div>
+          <div class="px-panel">
+            <h3 class="px-card-title">Подсказка к прибору</h3>
+            <p class="px-muted">Короткая подпись объясняет измерение; tooltip — только дополнение.</p>
+            <span class="px-tooltip" tabindex="0" data-tooltip="Динамометр №2 используется для веса P.">
+              Динамометр №2
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="px-demo-footer">
+      <div class="px-container">
+        <p>Демонстрационная страница дизайн-системы · основной сайт не изменён.</p>
+      </div>
+    </footer>
+
+    <script>
+      const status = document.getElementById("demo-status");
+      document.querySelectorAll("[data-demo-message]").forEach((button) => {
+        button.addEventListener("click", () => {
+          status.textContent = button.dataset.demoMessage;
+        });
+      });
+
+      const tabContent = {
+        assembly: ["Свободная сборка", "Панели можно открыть в любом порядке; опыт не требует «пройти шаг»."],
+        measure: ["Текущие показания", "Значения и абсолютные погрешности записываются в журнал."],
+        answer: ["Проверенное решение", "Формула, подстановка и ответ остаются обычным читаемым текстом."],
+      };
+      document.querySelectorAll("[data-demo-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("[data-demo-tab]").forEach((item) => {
+            item.setAttribute("aria-selected", String(item === tab));
+          });
+          const [title, copy] = tabContent[tab.dataset.demoTab];
+          document.getElementById("demo-tab-title").textContent = title;
+          document.getElementById("demo-tab-copy").textContent = copy;
+        });
+      });
+    </script>
+  </body>
+</html>
