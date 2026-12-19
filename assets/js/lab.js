@@ -53,7 +53,7 @@
   function reduceMotion() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function backOut(t) { var s = 1.70158; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); }
   function sceneStub(text) {
-    return '<div class="scene-stub"><div class="scene-stub__icon" aria-hidden="true">⚒</div><div class="scene-stub__title">Опыт не собран</div><p>' + esc(text) + '</p><p class="scene-stub__hint">Вернитесь на шаг «Сборка».</p></div>';
+    return '<div class="scene-stub"><div class="scene-stub__icon" aria-hidden="true"><svg class="scene-stub__icon-svg" viewBox="0 0 16 16"><use href="assets/icons.svg?v=20261220b#icon-workshop"></use></svg></div><div class="scene-stub__title">Опыт не собран</div><p>' + esc(text) + '</p><p class="scene-stub__hint">Вернитесь на шаг «Сборка».</p></div>';
   }
 
   /* ── Shell: steps, condition, navigation ─────────────── */
@@ -652,7 +652,7 @@
     var busy = false, animToken = 0;
     function el(id) { return document.getElementById(id); }
     function stubHtml(text) {
-      return '<div class="scene-stub"><div class="scene-stub__icon" aria-hidden="true">⚒</div><div class="scene-stub__title">Опыт не собран</div><p>' + esc(text) + '</p><p class="scene-stub__hint">Вернитесь на шаг «Сборка» — окна «Штатив» и «Рейка».</p></div>';
+      return '<div class="scene-stub"><div class="scene-stub__icon" aria-hidden="true"><svg class="scene-stub__icon-svg" viewBox="0 0 16 16"><use href="assets/icons.svg?v=20261220b#icon-workshop"></use></svg></div><div class="scene-stub__title">Опыт не собран</div><p>' + esc(text) + '</p><p class="scene-stub__hint">Вернитесь на шаг «Сборка» — окна «Штатив» и «Рейка».</p></div>';
     }
 
     function measureSkeleton() {
@@ -666,8 +666,8 @@
           '<aside class="lab-panel">' +
             '<div class="exp-checklist" id="fm-exp-status"></div>' +
             '<div class="measure-actions">' +
-              '<button class="btn btn--primary" type="button" id="fm-weigh-btn">▶ Измерить вес P (опыт 1)</button>' +
-              '<button class="btn btn--primary" type="button" id="fm-slide-btn">▶ Измерить силу F (опыт 2)</button>' +
+              '<button class="btn btn--primary" type="button" id="fm-weigh-btn">Измерить вес P (опыт 1)</button>' +
+              '<button class="btn btn--primary" type="button" id="fm-slide-btn">Измерить силу F (опыт 2)</button>' +
             '</div>' +
             '<div class="readout-grid">' +
               '<div class="readout"><span class="readout__label">Динамометр №2 · вес P</span><span class="readout__value" id="fm-out-p">—</span><span class="readout__err">ΔP = ±0,1 Н</span></div>' +
@@ -838,8 +838,8 @@
       if (!el("panel-measure")) return;
       var w = weighEval(), sl = slideEval();
       var wb = el("fm-weigh-btn"), sb = el("fm-slide-btn");
-      if (wb) { wb.disabled = !w.ok || measured.p !== null || busy; wb.textContent = measured.p !== null ? "✓ Вес измерен" : "▶ Измерить вес P (опыт 1)"; }
-      if (sb) { sb.disabled = !sl.ok || measured.f !== null || busy; sb.textContent = measured.f !== null ? "✓ Сила измерена" : "▶ Измерить силу F (опыт 2)"; }
+      if (wb) { wb.disabled = !w.ok || measured.p !== null || busy; wb.textContent = measured.p !== null ? "Вес измерен" : "Измерить вес P (опыт 1)"; }
+      if (sb) { sb.disabled = !sl.ok || measured.f !== null || busy; sb.textContent = measured.f !== null ? "Сила измерена" : "Измерить силу F (опыт 2)"; }
       var st = el("fm-exp-status");
       if (st) st.innerHTML =
         '<span class="exp-check' + (w.ok ? " is-ok" : "") + '">Опыт 1 · Штатив: ' + (w.ok ? "собран" : "не собран") + '</span>' +
@@ -1267,7 +1267,7 @@
               '<div class="readout"><span class="readout__label">Вольтметр · напряжение U на R1</span><span class="readout__value" id="em-out-u">—</span><span class="readout__err">ΔU = ±0,1 В</span></div>' +
               '<div class="readout readout--accent"><span class="readout__label">Работа тока</span><span class="readout__value">A = U · I · t</span><span class="readout__err">t = 5 мин = 300 с</span></div>' +
             '</div>' +
-            '<div class="measure-actions"><button class="btn btn--primary" type="button" id="em-fix-btn" disabled>▶ Зафиксировать измерения</button></div>' +
+            '<div class="measure-actions"><button class="btn btn--primary" type="button" id="em-fix-btn" disabled>Зафиксировать измерения</button></div>' +
             '<div class="lab-journal"><h3>Журнал измерений</h3><table><tbody>' +
               '<tr><th>Сила тока I</th><td id="em-j-i">—</td></tr>' +
               '<tr><th>Напряжение U</th><td id="em-j-u">—</td></tr>' +
@@ -1320,7 +1320,7 @@
       var fix = eel("em-fix-btn");
       if (fix) {
         fix.disabled = !(ok && cs.volt) || measured.done;
-        fix.textContent = measured.done ? "✓ Измерения зафиксированы" : "▶ Зафиксировать измерения";
+        fix.textContent = measured.done ? "Измерения зафиксированы" : "Зафиксировать измерения";
       }
       if (eel("em-rheo")) eel("em-rheo").disabled = measured.done;
     }
@@ -1632,8 +1632,8 @@
           '<aside class="lab-panel">' +
             '<div class="exp-checklist" id="den-exp-status"></div>' +
             '<div class="measure-actions">' +
-              '<button class="btn btn--primary" type="button" id="den-mass-btn">▶ Измерить массу m (опыт 1)</button>' +
-              '<button class="btn btn--primary" type="button" id="den-vol-btn">▶ Измерить объём V (опыт 2)</button>' +
+              '<button class="btn btn--primary" type="button" id="den-mass-btn">Измерить массу m (опыт 1)</button>' +
+              '<button class="btn btn--primary" type="button" id="den-vol-btn">Измерить объём V (опыт 2)</button>' +
             '</div>' +
             '<div class="readout-grid">' +
               '<div class="readout"><span class="readout__label">Масса цилиндра m</span><span class="readout__value" id="den-out-m">—</span><span class="readout__err">Δm = ±0,1 г</span></div>' +
@@ -1693,8 +1693,8 @@
       if (!dEl("panel-measure")) return;
       var me = denMassEval(), ve = denVolEval();
       var mb = dEl("den-mass-btn"), vb = dEl("den-vol-btn");
-      if (mb) { mb.disabled = !me.ok || measured.m !== null || busy; mb.textContent = measured.m !== null ? "✓ Масса измерена" : "▶ Измерить массу m (опыт 1)"; }
-      if (vb) { vb.disabled = !ve.ok || measured.v !== null || busy; vb.textContent = measured.v !== null ? "✓ Объём измерен" : "▶ Измерить объём V (опыт 2)"; }
+      if (mb) { mb.disabled = !me.ok || measured.m !== null || busy; mb.textContent = measured.m !== null ? "Масса измерена" : "Измерить массу m (опыт 1)"; }
+      if (vb) { vb.disabled = !ve.ok || measured.v !== null || busy; vb.textContent = measured.v !== null ? "Объём измерен" : "Измерить объём V (опыт 2)"; }
       var st = dEl("den-exp-status");
       if (st) st.innerHTML =
         '<span class="exp-check' + (me.ok ? " is-ok" : "") + '">Опыт 1 · Весы: ' + (me.ok ? "собран" : "не собран") + '</span>' +
@@ -2005,10 +2005,10 @@
           '</div>' +
           '<aside class="lab-panel">' +
             '<div class="measure-actions">' +
-              '<button class="btn btn--primary" type="button" id="ar-air-btn">▶ Измерить вес в воздухе P₀</button>' +
-              '<button class="btn btn--primary" type="button" id="ar-q1-btn">▶ Погрузить на ¼</button>' +
-              '<button class="btn btn--primary" type="button" id="ar-q2-btn">▶ Погрузить на ½</button>' +
-              '<button class="btn btn--primary" type="button" id="ar-full-btn">▶ Погрузить полностью</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-air-btn">Измерить вес в воздухе P₀</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-q1-btn">Погрузить на ¼</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-q2-btn">Погрузить на ½</button>' +
+              '<button class="btn btn--primary" type="button" id="ar-full-btn">Погрузить полностью</button>' +
             '</div>' +
             '<div class="readout-grid">' +
               '<div class="readout"><span class="readout__label">Вес в воздухе P₀</span><span class="readout__value" id="ar-out-p0">—</span><span class="readout__err">ΔP = ±0,02 Н</span></div>' +
@@ -2070,9 +2070,9 @@
       renderArScene();
       var all = arM.done.q1 && arM.done.q2 && arM.done.full;
       function cfg(id, disabled, label) { var b = arEl(id); if (b) { b.disabled = disabled; b.textContent = label; } }
-      cfg("ar-air-btn", !ev.attached || arM.air || busy, arM.air ? "✓ Вес измерен" : "▶ Измерить вес в воздухе P₀");
+      cfg("ar-air-btn", !ev.attached || arM.air || busy, arM.air ? "Вес измерен" : "Измерить вес в воздухе P₀");
       FRAC.forEach(function (f) {
-        cfg(f.btn, !arM.air || busy || arM.done[f.key], arM.done[f.key] ? "✓ " + f.label : "▶ Погрузить на " + f.label);
+        cfg(f.btn, !arM.air || busy || arM.done[f.key], arM.done[f.key] ? f.label : "Погрузить на " + f.label);
       });
       var note = arEl("ar-note");
       if (note) {
@@ -2294,7 +2294,9 @@
       var num = m ? m[1] : String(lab.task_number || "").replace(/\D/g, "");
       var host2 = lab.exam === "ЕГЭ" ? "phys-ege" : "phys-oge";
       var url = "https://" + host2 + ".sdamgia.ru/problem?id=" + num;
-      fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(lab.fipi_task || "—") + ' ↗</a>';
+      fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
+        esc(lab.fipi_task || "—") + ' <svg class="fipi-link__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<use href="assets/icons.svg?v=20261220b#icon-external"></use></svg></a>';
     }
   }
 

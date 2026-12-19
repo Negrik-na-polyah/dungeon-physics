@@ -27,7 +27,7 @@
     var ege = state.labs.filter(function (l) { return l.exam === "ЕГЭ"; }).length;
     grid.innerHTML =
       '<button class="exam-card' + (state.exam === "ОГЭ" ? " is-active" : "") + '" type="button" data-exam="ОГЭ">' +
-        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span>' +
+        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><use href="assets/icons.svg?v=20261220b#icon-oge"></use></svg></span>' +
         '<span class="exam-card__body">' +
           '<span class="exam-card__eyebrow">ОГЭ · задание №17</span>' +
           '<span class="exam-card__title">Экспериментальные задачи</span>' +
@@ -36,7 +36,7 @@
         '<span class="exam-card__meta"><span class="exam-card__count">' + oge + ' ' + plural(oge, "опыт", "опыта", "опытов") + '</span><span class="exam-card__go">Смотреть задания →</span></span>' +
       '</button>' +
       '<button class="exam-card' + (state.exam === "ЕГЭ" ? " is-active" : "") + '" type="button" data-exam="ЕГЭ">' +
-        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></span>' +
+        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><use href="assets/icons.svg?v=20261220b#icon-ege"></use></svg></span>' +
         '<span class="exam-card__body">' +
           '<span class="exam-card__eyebrow">ЕГЭ · задание №21</span>' +
           '<span class="exam-card__title">Экспериментальные задачи</span>' +
@@ -77,6 +77,12 @@
   function cardHTML(lab) {
     var examClass = lab.exam === "ЕГЭ" ? "badge--ege" : "badge--oge";
     var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
+    var iconId = {
+      friction: "mechanics",
+      electric: "electricity",
+      density: "density",
+      archimedes: "archimedes"
+    }[lab.lab_type] || "mechanics";
     return (
       '<a class="card" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
         '<div class="card__top">' +
@@ -85,7 +91,10 @@
           '<span class="badge badge--topic">' + esc(lab.topic) + '</span>' +
           '<span class="badge badge--ready">Виртуальный опыт</span>' +
         '</div>' +
-        '<h3 class="card__title">' + esc(lab.title) + '</h3>' +
+        '<h3 class="card__title">' +
+          '<svg class="card__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+            '<use href="assets/icons.svg?v=20261220b#icon-' + iconId + '"></use>' +
+          '</svg><span>' + esc(lab.title) + '</span></h3>' +
         '<p class="card__summary">' + esc(lab.summary) + '</p>' +
         '<div class="card__foot">' +
           '<span>Собрать установку →</span>' +

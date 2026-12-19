@@ -72,18 +72,13 @@ body.pixel-site .brand__mark {
 }
 
 body.pixel-site .brand::before {
-  display: grid;
+  display: block;
   width: 36px;
   height: 36px;
   flex: 0 0 36px;
-  place-items: center;
-  border: var(--px-border-width) solid var(--px-accent);
-  background: var(--px-panel);
-  color: var(--px-accent);
-  content: "DP";
-  font-family: var(--px-font-ui);
-  font-size: 16px;
-  line-height: 1;
+  border: 0;
+  background: url("../icons.svg?v=20261220b") center / contain no-repeat;
+  content: "";
 }
 
 body.pixel-site .brand__text {
@@ -505,8 +500,32 @@ body.pixel-site .badge--ready {
   color: var(--px-accent);
 }
 
+body.pixel-site .exam-card__icon svg {
+  width: 28px;
+  height: 28px;
+  shape-rendering: crispEdges;
+}
+
+body.pixel-site .step__icon svg {
+  width: 24px;
+  height: 24px;
+  shape-rendering: crispEdges;
+}
+
 body.pixel-site .card__title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   font-size: 20px;
+}
+
+body.pixel-site .card__icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin-top: 1px;
+  color: var(--px-accent);
+  shape-rendering: crispEdges;
 }
 
 body.pixel-site .card__foot {
