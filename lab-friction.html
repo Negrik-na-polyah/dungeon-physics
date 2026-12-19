@@ -506,7 +506,8 @@ function drawDyn(){
   ctx.fillStyle='#6b665a'; ctx.fillRect(-2,51,4,5);
   ctx.strokeStyle='#c9953f'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,59,4.5,Math.PI*1.75,Math.PI*2.75); ctx.stroke();
   ctx.restore();
-  const txt=st.reading.toFixed(1).replace('.',',')+' Н';
+  const digits=Math.abs(d.ang)<0.01?1:2;
+  const txt=st.reading.toFixed(digits).replace('.',',')+' Н';
   ctx.font='700 15px '+FONT; ctx.textAlign='left'; ctx.textBaseline='middle';
   const tw=ctx.measureText(txt).width, bw=tw+18, bh=24;
   let tx,ty;
@@ -536,7 +537,7 @@ function toast(msg){
   toastEl.textContent=msg; toastEl.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1600);
 }
-function fmt(v){ return v.toFixed(1).replace('.',',')+' Н'; }
+function fmt(v,decimals=1){ return v.toFixed(decimals).replace('.',',')+' Н'; }
 function renderJournal(){
   jbody.innerHTML='';
   st.journal.forEach(r=>{
@@ -549,10 +550,16 @@ function renderJournal(){
 function measure(){
   const v=st.reading;
   if(v<0.05){ toast('Динамометр показывает 0 — прицепи брусок или потяни его'); return; }
-  const name = Math.abs(v-4)<0.3 ? 'вес бруска' : (Math.abs(v-1)<0.3 ? 'сила трения' : '—');
-  st.journal.push({n:st.journal.length+1, name:name, val:fmt(v), err:'±0,1 Н'});
-  renderJournal(); toast('Записано: '+fmt(v));
-  if(statusEl) statusEl.textContent = 'Записано: '+name+' '+fmt(v)+'.';
+  const isWeight=st.blk.attached&&Math.abs(st.dyn.ang)<0.01&&st.blk.y<RAIL_BLK_Y-1;
+  const isFriction=st.blk.attached&&Math.abs(st.dyn.ang+Math.PI/2)<0.01;
+  if(!isWeight&&!isFriction){ toast('Показание не относится к режиму измерения P или F'); return; }
+  const name=isWeight?'вес бруска':'сила трения';
+  const digits=isWeight?1:2;
+  const val=fmt(v,digits);
+  const err=isWeight?'±0,1 Н':'±0,02 Н';
+  st.journal.push({n:st.journal.length+1,name:name,val:val,err:err});
+  renderJournal(); toast('Записано: '+val);
+  if(statusEl) statusEl.textContent='Записано: '+name+' '+val+' '+err+'.';
 }
 document.getElementById('measure').addEventListener('click',measure);
 document.getElementById('clear').addEventListener('click',()=>{ st.journal.length=0; renderJournal(); if(statusEl) statusEl.textContent='Журнал очищен.'; });
