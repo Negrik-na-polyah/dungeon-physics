@@ -88,7 +88,7 @@ body[data-skin="c"] .journal h2{color:var(--accent);letter-spacing:1px}
       <div class="toast" id="toast"></div>
     </div>
     <div class="hint">
-      <b>Мышь:</b> тащи брусок к крючку динамометра — он повиснет и покажет вес. Или прицепи брусок и тяни динамометр вправо по рейке — покажет силу трения. <b>F</b> / кнопка «Замер» — записать показание. Клавиши 1·2·3 — смена стиля.
+      <b>Мышь / палец:</b> тащи брусок к крючку динамометра — он повиснет и покажет вес. Или прицепи брусок и тяни динамометр вправо по рейке — покажет силу трения. <b>F</b> / кнопка «Замер» — записать показание. Скины — кнопки A·B·C сверху (на компе ещё клавиши 1·2·3).
     </div>
   </section>
 
@@ -486,9 +486,9 @@ document.querySelectorAll('.skins button').forEach(b=>b.addEventListener('click'
 
 /* ---------------- fit canvas crisp (integer scale) ---------------- */
 function fitCanvas(){
-  const box=cv.parentElement, avail=box.clientWidth-8;
-  const s=Math.max(1,Math.min(2,Math.floor(avail/W)));
-  cv.style.width=(W*s)+'px'; cv.style.height=(H*s)+'px';
+  const box=cv.parentElement, avail=Math.max(200,box.clientWidth-8);
+  const s=avail>=W*2?2:(avail>=W?1:avail/W);
+  cv.style.width=Math.round(W*s)+'px'; cv.style.height=Math.round(H*s)+'px';
 }
 window.addEventListener('resize',fitCanvas);
 
