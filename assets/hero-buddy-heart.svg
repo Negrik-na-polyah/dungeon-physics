@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" role="img" aria-label="Герой">
+  <g stroke="#190f09" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 156c-2-38 0-66 10-92 14-34 30-52 32-52 4 0 22 18 36 54 10 26 12 54 10 90-30 6-58 6-88 0z" fill="#c8902f"/>
+    <path d="M58 62c-12 30-14 62-10 90 10-2 20-2 30-4 4-30 0-62-10-84z" fill="#96601f" stroke="none"/>
+    <path d="M18 156l10 1 6-8 8 8 10-6 8 8 10-8 8 8 10-8 8 6 10-8 8 4-2-8-96 1z" fill="#c8902f"/>
+    <path d="M30 104c-12-38 6-72 38-76 34 2 56 34 50 76-4 28-22 48-48 50-28-2-42-22-40-50z" fill="#c8902f"/>
+    <path d="M48 90c-4-28 12-48 34-52 24 4 42 24 40 54-2 26-16 44-38 44-22 0-38-18-36-46z" fill="#17100c"/>
+    <ellipse cx="70" cy="86" rx="8" ry="13" fill="#f5c518" stroke="none"/>
+    <ellipse cx="96" cy="86" rx="8" ry="13" fill="#f5c518" stroke="none"/>
+    <path d="M52 118c14 10 36 12 52 2" fill="none" stroke-width="3"/>    <path d="M114 48c-6-8-16-6-18 2-4-8-14-10-20-2-6 10 4 20 22 32 18-12 26-22 16-32z" fill="#a32a1e" stroke-width="3.2" transform="translate(-52 -34) scale(.86)"/>
+    <path d="M42 122c-4-10 2-22 12-26 6 8 4 22-4 30z" fill="#a32a1e" stroke-width="3"/>
+    <circle cx="120" cy="42" r="3" fill="#f5c518" stroke="none"/><circle cx="128" cy="32" r="2.4" fill="#f5c518" stroke="none"/>  </g>
+</svg>

@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 460" role="img" aria-labelledby="ttl dsc">
+  <title id="ttl">Подземная физическая лаборатория</title>
+  <desc id="dsc">Герой в рваном охристом плаще с двумя жёлтыми глазами и красными перчатками измеряет силу трения: тянет латунный динамометр, прицепленный к бруску на рейке; рядом мензурка, гири и полка со склянками в тёплом свете фонаря.</desc>
+  <defs>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f5c518" stop-opacity=".28"/>
+      <stop offset=".45" stop-color="#c8902f" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#c8902f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="archDark" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#3a2a1c"/>
+      <stop offset="1" stop-color="#211710"/>
+    </radialGradient>
+  </defs>
+
+  <!-- тёплая каменная стена -->
+  <rect width="1280" height="460" fill="#1d140e"/>
+  <g fill="none" stroke="#120b07" stroke-width="2" opacity=".75">
+    <path d="M0 52h1280M0 108h1280M0 164h1280M0 220h1280M0 276h1280M0 332h1280"/>
+    <path d="M70 0v52M210 0v52M350 0v52M490 0v52M630 0v52M770 0v52M910 0v52M1050 0v52M1190 0v52"/>
+    <path d="M140 52v56M280 52v56M420 52v56M560 52v56M700 52v56M840 52v56M980 52v56M1120 52v56M1260 52v56"/>
+    <path d="M70 108v56M210 108v56M350 108v56M490 108v56M630 108v56M770 108v56M910 108v56M1050 108v56M1190 108v56"/>
+    <path d="M140 164v56M280 164v56M420 164v56M560 164v56M700 164v56M840 164v56M980 164v56M1120 164v56M1260 164v56"/>
+    <path d="M70 220v56M210 220v56M350 220v56M490 220v56M630 220v56M770 220v56M910 220v56M1050 220v56M1190 220v56"/>
+    <path d="M140 276v56M280 276v56M420 276v56M560 276v56M700 276v56M840 276v56M980 276v56M1120 276v56M1260 276v56"/>
+    <path d="M70 332v56M210 332v56M350 332v56M490 332v56M630 332v56M770 332v56M910 332v56M1050 332v56M1190 332v56"/>
+  </g>
+  <g fill="#2b2118" opacity=".55">
+    <rect x="2" y="2" width="66" height="48"/><rect x="142" y="54" width="136" height="52"/><rect x="352" y="110" width="136" height="52"/>
+    <rect x="562" y="166" width="136" height="52"/><rect x="912" y="166" width="136" height="52"/><rect x="982" y="56" width="136" height="50"/>
+    <rect x="212" y="278" width="136" height="52"/><rect x="492" y="278" width="136" height="52"/><rect x="1052" y="278" width="136" height="52"/>
+  </g>
+
+  <!-- ниша с аркой -->
+  <path d="M610 418V218C610 118 736 62 880 62s270 56 270 156v200z" fill="url(#archDark)" stroke="#0f0906" stroke-width="6"/>
+  <path d="M640 418V224c0-88 110-134 240-134s240 46 240 134v194z" fill="none" stroke="#3f2d1d" stroke-width="2"/>
+  <g stroke="#120b07" stroke-width="1.6" opacity=".5" fill="none">
+    <path d="M660 180h440M650 240h460M642 300h476M636 360h488M842 90v90M760 122v52M920 122v52M704 190v50M820 190v50M936 190v50M684 250v50M800 250v50M916 250v50M1024 250v50M670 310v50M786 310v50M902 310v50M1018 310v50"/>
+  </g>
+
+  <!-- фон тёплого света от фонаря -->
+  <ellipse cx="150" cy="118" rx="290" ry="230" fill="url(#lampGlow)"/>
+
+  <!-- полка со склянками слева -->
+  <g stroke="#0f0906" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 170h298v14H28z" fill="#3a2718"/>
+    <path d="M64 184v10M296 184v10" stroke-width="4"/>
+    <!-- колбы и склянки на полке -->
+    <path d="M70 168v-34q0-6-6-6v-8h24v8q-6 0-6 6v34z" fill="#bfa576"/>
+    <path d="M76 138h10v30H76z" fill="#8a5a1e" stroke="none"/>
+    <path d="M128 168v-22q0-4 5-4h8q5 0 5 4v22z" fill="#c8902f"/>
+    <path d="M126 142h22v8h-22z" fill="#4a3520"/>
+    <path d="M178 168v-30q0-5 6-5h12q6 0 6 5v30z" fill="#b8a17b"/>
+    <path d="M184 144h12v24h-12z" fill="#8a2a1c" stroke="none"/>
+    <path d="M234 168v-18q0-4 5-4h14q5 0 5 4v18z" fill="#c8902f"/>
+    <path d="M236 134h8v12h-8z" fill="#bfa576"/>
+    <path d="M282 168v-26q0-4 5-4h10q5 0 5 4v26z" fill="#a37a3d"/>
+  </g>
+
+  <!-- подвесной фонарь -->
+  <g stroke="#0f0906" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M148 0v56" fill="none" stroke="#5b4329" stroke-width="4"/>
+    <circle cx="148" cy="58" r="7" fill="none" stroke="#8d6c3e" stroke-width="4"/>
+    <path d="M118 76l30-14 30 14z" fill="#3a2a1c"/>
+    <path d="M112 76h72l-8 13h-56z" fill="#5c4326"/>
+    <path d="M124 89h48v52h-48z" fill="#f5c518"/>
+    <path d="M124 89h48v52h-48z" fill="none"/>
+    <path d="M140 89v52M156 89v52" stroke="#7c5a25" stroke-width="3"/>
+    <path d="M136 104c8-10 20-6 24 2-5 10-18 12-24-2z" fill="#c8902f" stroke="none"/>
+    <path d="M120 141h56l-7 14h-42z" fill="#4b3621"/>
+    <path d="M138 155h20l5 14h-30z" fill="#2c2118"/>
+  </g>
+
+  <!-- стол-верстак -->
+  <g stroke="#0f0906" stroke-width="6" stroke-linejoin="round">
+    <path d="M190 338h800v34H190z" fill="#4a301d"/>
+    <path d="M190 372h800v88H190z" fill="#2e1e12"/>
+    <path d="M320 338v34M454 338v34M588 338v34M722 338v34M856 338v34"/>
+    <path d="M258 372v88M354 372v88M482 372v88M610 372v88M738 372v88M866 372v88" stroke-width="4" opacity=".8"/>
+    <path d="M190 338h800" fill="none" stroke="#c8902f" stroke-width="3" opacity=".75"/>
+  </g>
+  <!-- тёплый блик на столе -->
+  <path d="M420 340h400v10H420z" fill="#8d5c1d" opacity=".5"/>
+
+  <!-- тёплый блик на приборах -->
+  <path d="M260 308h60M526 276h76M572 244h66" stroke="#f1d08a" stroke-width="2" opacity=".55" fill="none"/>
+  <!-- приборы на столе: мензурка, гири, рейка с бруском -->
+  <g stroke="#0f0906" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- мензурка -->
+    <path d="M256 306h68v32q0 10-10 10h-48q-10 0-10-10z" fill="#c8b18a" fill-opacity=".26"/>
+    <path d="M264 318h52v20q0 6-6 6h-40q-6 0-6-6z" fill="#c8902f" fill-opacity=".35" stroke="none"/>
+    <path d="M256 306h68v32q0 10-10 10h-48q-10 0-10-10z" fill="none"/>
+    <path d="M272 306v-6M288 306v-10M304 306v-6M312 320h-8M312 330h-6" stroke="#d7b47a" stroke-width="3"/>
+    <!-- цилиндр в мензурке -->
+    <path d="M282 310h16v22h-16z" fill="#bfa576"/>
+    <!-- стопка гирь -->
+    <path d="M358 320h44v20h-44z" fill="#7c5a25"/>
+    <path d="M366 306h28v14h-28z" fill="#8d6c3e"/>
+    <path d="M374 296h12v10h-12z" fill="#c8902f"/>
+    <!-- рейка -->
+    <path d="M430 306h270v14H430z" fill="#7b522c"/>
+    <path d="M442 310h248" stroke="#d7b47a" stroke-width="2" stroke-dasharray="10 8"/>
+    <!-- брусок на рейке -->
+    <path d="M520 274h88v32h-88z" fill="#8a5a2c"/>
+    <path d="M528 282h72v14h-72z" fill="#a9763d" stroke="none"/>
+    <path d="M564 258v16" fill="none" stroke-width="4"/>
+    <!-- динамометр тянет брусок -->
+    <circle cx="564" cy="254" r="7" fill="none" stroke-width="4"/>
+    <path d="M568 242h74v26h-74z" fill="#d5b475"/>
+    <path d="M576 248h56" stroke="#3b2a19" stroke-width="2"/>
+    <path d="M584 252h4M596 252h4M608 252h4M620 252h4M632 252h4" stroke="#3b2a19" stroke-width="2"/>
+    <path d="M590 242l-6-10" stroke-width="3.5"/>
+    <path d="M646 254h28" stroke-width="4"/>
+    <circle cx="678" cy="254" r="9" fill="#c8902f"/>
+    <path d="M642 246v18" fill="none" stroke-width="3"/>
+    <!-- гиря на рейке -->
+    <path d="M486 292h26v14h-26z" fill="#5d4326"/>
+  </g>
+
+  <!-- ГЕРОЙ -->
+  <g stroke="#100a06" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- плащ-балахон -->
+    <path d="M790 392c-6-60-8-118 10-168 14-42 42-72 92-76 48-4 84 22 102 64 22 48 28 114 22 180-38 16-70 18-104 18-40 0-84-6-122-18z" fill="#c8902f"/>
+    <!-- теневые складки плаща -->
+    <path d="M864 158c-24 48-28 128-16 230 12-2 24-4 34-8 8-70 4-158-18-222z" fill="#96601f" stroke="none"/>
+    <path d="M940 180c20 46 30 122 24 196 12-2 26-4 38-8 6-58-4-138-34-190z" fill="#a06a22" stroke="none"/>
+    <!-- рваный низ -->
+    <path d="M792 390l22 26 18-22 20 22 22-24 26 22 26-22 22 20 22-20 20 18 18-16" fill="#c8902f"/>
+    <!-- капюшон -->
+    <path d="M824 208c-10-62 28-116 82-120 58 2 94 44 88 112-4 48-38 86-88 88-54-2-84-40-82-80z" fill="#c8902f"/>
+    <path d="M858 178c0-44 42-72 84-52-38 4-62 30-68 66-2 34 18 64 48 78-42 2-66-38-64-92z" fill="#e0a23b" stroke="none"/>
+    <!-- тёмный проём капюшона -->
+    <path d="M836 194c-4-44 26-78 70-80 44 4 72 38 68 84-4 44-32 74-72 74-38 0-64-30-66-78z" fill="#15100c"/>
+    <!-- глаза -->
+    <ellipse cx="884" cy="192" rx="15" ry="22" fill="#f5c518" transform="rotate(-12 884 192)" stroke="none"/>
+    <ellipse cx="946" cy="192" rx="15" ry="22" fill="#f5c518" transform="rotate(12 946 192)" stroke="none"/>
+    <ellipse cx="882" cy="196" rx="6" ry="10" fill="#c8902f" stroke="none" opacity=".55"/>
+    <ellipse cx="948" cy="196" rx="6" ry="10" fill="#c8902f" stroke="none" opacity=".55"/>
+    <!-- край капюшона -->
+    <path d="M846 256c26 26 68 30 102 4 18-14 28-30 32-48" fill="none" stroke-width="6"/>
+    <!-- рукав к динамометру -->
+    <path d="M824 286c-40-18-84-28-130-30l-6 36c44 2 88 12 124 30z" fill="#c8902f"/>
+    <path d="M824 286c-40-18-84-28-130-30l-6 36c44 2 88 12 124 30z" fill="none"/>
+    <path d="M744 268c22 6 42 14 58 24" fill="none" stroke="#7c5a25" stroke-width="3"/>
+    <!-- вторая рука упирается в стол -->
+    <path d="M1002 286c14 16 20 34 22 50l-34 6c-4-18-12-34-24-46z" fill="#c8902f"/>
+    <path d="M1008 330c16-2 28 4 34 14 4 10-4 16-14 14-8-2-14-6-20-8-8-4-12-14 0-20z" fill="#a32a1e" stroke="#100a06" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <!-- красная перчатка тянет динамометр -->
+  <path d="M678 216c18-2 30 4 36 14 6 10-2 18-12 18-6 0-10-4-14-8 2 8 0 16-6 18-10 4-16-2-14-12-8-2-14-8-14-16 0-8 8-12 24-14z" fill="#a32a1e" stroke="#100a06" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M686 228c8-2 14 0 18 4M692 242c8 4 12 8 12 12" fill="none" stroke="#6f1b13" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- пыль/штрихи пергаментного тона -->
+  <g stroke="#c8902f" stroke-width="2" opacity=".35">
+    <path d="M720 270l10-12M738 286l12-8M700 314l10-4"/>
+  </g>
+</svg>
