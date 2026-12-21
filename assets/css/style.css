@@ -3593,8 +3593,13 @@ main {
 }
 
 .assembly-mode.is-done::after {
-  content: " ✓";
-  color: #9bd48a;
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  background: #9bd48a;
+  vertical-align: middle;
 }
 
 .assembly-tools { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3764,9 +3769,16 @@ body.as-dragging .as-slot rect { stroke: #d88a32; }
   gap: 4px;
   white-space: nowrap;
 }
-.slot-mark::before { content: "○"; color: var(--faint); }
-.slot-mark.is-ok::before { content: "✓"; color: #9bd48a; }
-.slot-mark.is-wrong::before { content: "✕"; color: #e25c4a; }
+.slot-mark::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--faint);
+  box-sizing: border-box;
+}
+.slot-mark.is-ok::before { background: #9bd48a; border-color: #9bd48a; }
+.slot-mark.is-wrong::before { background: #e25c4a; border-color: #e25c4a; }
 
 /* ── Measurement panels ──────────────────────────────── */
 

@@ -11,7 +11,12 @@
   </script>
   <link rel="icon" href="assets/favicon.svg?v=20261220a" type="image/svg+xml">
   <link rel="preload" href="assets/icons.svg?v=20261220b" as="image" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261220b">
+  <link rel="preload" href="assets/fonts/pixelify-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/pixelify-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261220c">
+  <link rel="stylesheet" href="assets/css/pixel.css?v=20261220b">
+  <link rel="stylesheet" href="assets/css/pixel-site.css?v=20261220d">
+  <link rel="stylesheet" href="assets/css/pixel-labs.css?v=20261220b">
 
   <style>
     .flab-layout{margin-bottom:10px}
@@ -30,7 +35,7 @@
     @media (max-width: 860px){.measure-layout.flab-layout{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
-<body>
+<body class="pixel-site">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
 
 <header class="site-header">
@@ -108,6 +113,10 @@
               <canvas id="cv" width="640" height="360" role="img" aria-label="Стол: штатив с динамометром, брусок с грузами и рейка с разметкой"></canvas>
               <div class="flab-toast" id="toast" role="status" aria-live="polite"></div>
             </div>
+            <div class="flab-actions">
+              <button class="btn btn--primary" type="button" id="measure">Замер <kbd>F</kbd></button>
+              <button class="btn btn--small" type="button" id="clear">Очистить журнал</button>
+            </div>
             <div class="lab-stage__caption" id="caption">Тащите брусок к крючку динамометра — он повиснет и покажет вес. Прицепите брусок и тяните динамометр вправо по рейке — покажет силу трения. «Замер» (F) записывает показание в журнал.</div>
           </div>
 
@@ -119,10 +128,6 @@
                 <tbody id="jbody"></tbody>
               </table>
               <p class="empty" id="jempty">Нажмите «Замер», когда динамометр покажет нужное значение.</p>
-            </div>
-            <div class="flab-actions">
-              <button class="btn btn--primary" type="button" id="measure">Замер <kbd>F</kbd></button>
-              <button class="btn btn--small" type="button" id="clear">Очистить журнал</button>
             </div>
             <p class="lab-status" id="status" aria-live="polite">Соберите установку и измерьте: брусок к крючку → вес P; динамометр по рейке → сила трения F.</p>
           </aside>
@@ -322,6 +327,7 @@ function update(dt, now){
   const d=st.dyn, b=st.blk, G=1500;
   if(!(st.drag&&st.drag.id==='dyn')){
     if(d.anchored){ d.x=STAND_HOOK.x; d.y=STAND_HOOK.y+54; d.ang=0; d.vy=0; }
+    else if(b.attached&&now<st.slideUntil){ d.ang=-Math.PI/2; d.y=RAIL_DYN_ROT_Y; d.vy=0; }
     else { d.ang=0; d.vy+=G*dt; d.y+=d.vy*dt; if(d.y>RAIL_DYN_Y){ d.y=RAIL_DYN_Y; d.vy=0; } }
   }
   if(!(st.drag&&st.drag.id==='blk')){
@@ -336,7 +342,7 @@ function update(dt, now){
   if(b.attached){
     const onFloor=Math.abs(b.y-RAIL_BLK_Y)<0.6;
     if(!onFloor) target=4.0;
-    else if(st.drag&&st.drag.id==='dyn'&&now<st.slideUntil) target=1.0;
+    else if(now<st.slideUntil) target=1.0;
   }
   st.reading+=(target-st.reading)*Math.min(1, dt*10);
   if(st.reading<0.005) st.reading=0;
@@ -552,7 +558,7 @@ function measure(){
   const v=st.reading;
   if(v<0.05){ toast('Динамометр показывает 0 — прицепи брусок или потяни его'); return; }
   const isWeight=st.blk.attached&&Math.abs(st.dyn.ang)<0.01&&st.blk.y<RAIL_BLK_Y-1;
-  const isFriction=st.blk.attached&&Math.abs(st.dyn.ang+Math.PI/2)<0.01;
+  const isFriction=st.blk.attached&&Math.abs(st.dyn.ang+Math.PI/2)<0.01&&performance.now()<st.slideUntil;
   if(!isWeight&&!isFriction){ toast('Показание не относится к режиму измерения P или F'); return; }
   const name=isWeight?'вес бруска':'сила трения';
   const digits=isWeight?1:2;
