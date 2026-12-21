@@ -1427,7 +1427,7 @@
     }
 
     function drawSource(ctx) {
-      const b = BOX.source;
+      const b = boxOf('source');
       body(ctx, b.x, b.y, b.w, b.h);
       for (let i = 0; i < 2; i++) {
         const bx = b.x + 18 + i * 38, by = b.y + 10, bw = 26, bh = 30;
