@@ -596,14 +596,20 @@
     const CYL = { w: 42, h: 84 };
     const HOOK = { x: 300, y: 150 };
     const VES = { x0: 180, x1: 420, rim: 242, bottom: 388 };
-    const st = { attached: false, stage: 0, cx: 530, cy: FLOOR - CYL.h / 2, drag: null };
+    const st = { attached: false, stage: 0, cx: 575, cy: FLOOR - CYL.h / 2, drag: null, vesselX: 300 };
+    let vdrag = null;
 
-    function reading() { return st.attached ? AR.READ[st.stage] : 0; }
+    function inVessel() { return st.vesselX < 460; }
+    function reading() {
+      if (!st.attached) return 0;
+      if (!inVessel()) return AR.P0;
+      return AR.READ[st.stage];
+    }
 
     function syncUI() {
       const roDyn = $('ro-dyn'), roStage = $('ro-stage');
       if (roDyn) roDyn.textContent = st.attached ? fmt(reading(), 2) + ' Н' : '0,00 Н';
-      if (roStage) roStage.textContent = st.attached ? AR.LABEL[st.stage] : 'не подвешен';
+      if (roStage) roStage.textContent = st.attached ? (inVessel() ? AR.LABEL[st.stage] : 'вне сосуда') : 'не подвешен';
     }
 
     function stageForBottom(bottom) {
@@ -667,29 +673,31 @@
     }
 
     function drawVesselBack(ctx, sy) {
+      const ox = st.vesselX - 300;
       ctx.fillStyle = 'rgba(0,0,0,.42)';
-      ctx.beginPath(); ctx.ellipse(300, FLOOR - 2, 124, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(300 + ox, FLOOR - 2, 122, 7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(10,16,18,.72)';
-      rrect(ctx, VES.x0 + 6, VES.rim + 12, VES.x1 - VES.x0 - 12, VES.bottom - VES.rim - 16, 10); ctx.fill();
+      rrect(ctx, VES.x0 + ox + 6, VES.rim + 12, VES.x1 - VES.x0 - 12, VES.bottom - VES.rim - 16, 10); ctx.fill();
       ctx.fillStyle = 'rgba(200,225,235,.12)';
-      rrect(ctx, VES.x0, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.fill();
+      rrect(ctx, VES.x0 + ox, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.fill();
       ctx.fillStyle = 'rgba(79,127,138,.58)';
-      ctx.fillRect(VES.x0 + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
+      ctx.fillRect(VES.x0 + ox + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
     }
 
     function drawVesselFront(ctx, sy) {
+      const ox = st.vesselX - 300;
       // water tint over the submerged object
       ctx.fillStyle = 'rgba(79,127,138,.28)';
-      ctx.fillRect(VES.x0 + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
+      ctx.fillRect(VES.x0 + ox + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
       // water surface
       ctx.strokeStyle = '#a8d4dd'; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(VES.x0 + 8, sy); ctx.lineTo(VES.x1 - 8, sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(VES.x0 + ox + 8, sy); ctx.lineTo(VES.x1 + ox - 8, sy); ctx.stroke();
       // glass outline
       ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 3;
-      rrect(ctx, VES.x0, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.stroke();
+      rrect(ctx, VES.x0 + ox, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.stroke();
       // rim
       ctx.fillStyle = 'rgba(12,8,6,.55)';
-      ctx.beginPath(); ctx.ellipse(300, VES.rim, 120, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(300 + ox, VES.rim, 120, 10, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 2.6; ctx.stroke();
     }
 
@@ -715,7 +723,8 @@
       const ctx = ctxRef;
       drawWorkshop(ctx, now);
       drawStand(ctx);
-      const sy = AR.SURF[st.attached ? st.stage : 0];
+      const inV = inVessel();
+      const sy = (st.attached && inV) ? AR.SURF[st.stage] : 300;
       drawVesselBack(ctx, sy);
       drawDynamometer(ctx, reading());
       if (st.attached) {
@@ -725,22 +734,38 @@
       drawCylinder(ctx, st.cx, st.cy);
       drawVesselFront(ctx, sy);
       bubble(ctx, fmt(reading(), 2) + ' Н', 342, 54, 19);
-      label(ctx, 'Погружение: ' + (st.attached ? AR.LABEL[st.stage] : 'не подвешен'), 300, 430, 19, '#f0e2c6');
+      const stageText = st.attached ? (inV ? AR.LABEL[st.stage] : 'вне сосуда') : 'не подвешен';
+      label(ctx, 'Погружение: ' + stageText, 300, 430, 19, '#f0e2c6');
     }
 
     function bind(cv, ctx) {
       ctxRef = ctx;
       cv.addEventListener('pointerdown', (e) => {
         const p = worldPoint(cv, e);
-        if (Math.abs(p.x - st.cx) > CYL.w / 2 + 14 || Math.abs(p.y - st.cy) > CYL.h / 2 + 14) return;
+        const onCyl = Math.abs(p.x - st.cx) <= CYL.w / 2 + 14 && Math.abs(p.y - st.cy) <= CYL.h / 2 + 14;
+        if (!onCyl) {
+          const ox = st.vesselX - 300;
+          if (p.x >= VES.x0 + ox - 10 && p.x <= VES.x1 + ox + 10 && p.y >= VES.rim - 12 && p.y <= VES.bottom + 8) {
+            try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+            vdrag = { ox: st.vesselX - p.x };
+            cv.classList.add('grab');
+            e.preventDefault();
+          }
+          return;
+        }
         try { cv.setPointerCapture(e.pointerId); } catch (_) {}
         st.drag = { ox: st.cx - p.x, oy: st.cy - p.y };
         cv.classList.add('grab');
         e.preventDefault();
       });
       cv.addEventListener('pointermove', (e) => {
-        if (!st.drag) return;
         const p = worldPoint(cv, e);
+        if (vdrag) {
+          st.vesselX = clamp(p.x + vdrag.ox, 300, 500);
+          syncUI();
+          return;
+        }
+        if (!st.drag) return;
         const ny = p.y + st.drag.oy;
         if (st.attached) {
           const bottom = clamp(ny + CYL.h / 2, 150, 392);
@@ -753,6 +778,19 @@
         }
       });
       function endDrag() {
+        if (vdrag) {
+          vdrag = null;
+          cv.classList.remove('grab');
+          if (st.vesselX < 460) {
+            st.vesselX = 300;
+            setStatus('Сосуд под цилиндром. Погружайте цилиндр на ¼, ½ и полностью — «Замер» пишет показание.');
+          } else {
+            st.vesselX = clamp(st.vesselX, 460, 500);
+            setStatus('Сосуд отодвинут вправо: под цилиндром нет воды — показание не меняется, F_A = 0.');
+          }
+          syncUI();
+          return;
+        }
         if (!st.drag) return;
         st.drag = null;
         cv.classList.remove('grab');
@@ -766,7 +804,7 @@
           } else {
             st.cx = clamp(st.cx, 40, 600);
             st.cy = FLOOR - CYL.h / 2;
-            if (st.cx > 176 && st.cx < 444) st.cx = 480;
+            if (st.cx > st.vesselX - 140 && st.cx < st.vesselX + 140) st.cx = Math.min(608, st.vesselX + 170);
             setStatus('Подвесьте цилиндр №3 к крючку динамометра №1 — поднесите его к крючку.');
           }
         }
@@ -779,6 +817,12 @@
 
     function measure() {
       if (!st.attached) { toast('Сначала подвесьте цилиндр №3 к крючку динамометра №1'); return; }
+      if (!inVessel()) {
+        if (addRow('novessel', 'вес вне сосуда', fmt(AR.P0, 2) + ' Н', '±0,02 Н')) {
+          setStatus('Сосуд не под цилиндром: выталкивающей силы нет, F_A = P₀ − P = 2,00 − 2,00 = 0. Верните сосуд под цилиндр.');
+        }
+        return;
+      }
       const i = st.stage;
       addRow(AR.KEYS[i], AR.NAMES[i], fmt(AR.READ[i], 2) + ' Н', '±0,02 Н');
     }
@@ -847,7 +891,7 @@
 
     return {
       aria: 'Стол: штатив с динамометром, цилиндр №3 и сосуд с водой',
-      caption: 'Подвесьте цилиндр №3 к крючку динамометра №1. Тяните цилиндр вниз: он остановится на ¼, ½ и полном погружении. «Замер» (F) записывает показание динамометра в журнал.',
+      caption: 'Подвесьте цилиндр №3 к крючку динамометра №1. Тяните цилиндр вниз: он остановится на ¼, ½ и полном погружении. «Замер» (F) записывает показание динамометра в журнал. Сосуд с водой можно отодвинуть вправо по столу — без воды под цилиндром показание не изменится (F_A = 0).',
       jempty: 'Нажмите «Замер», когда цилиндр подвешен и находится в нужной точке погружения.',
       controlsHTML:
         '<div class="slab-readouts">' +
