@@ -163,9 +163,12 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
   }
+  let buddyTask = 'density';
   function setBuddy(pose, text) {
     const el = $('lab-buddy'); if (!el) return;
     el.setAttribute('data-pose', pose);
+    const spr = el.querySelector('.buddy__sprite');
+    if (spr) spr.src = pose === 'sad' ? 'assets/buddy-sad.svg' : 'assets/buddy-' + buddyTask + '-' + pose + '.svg';
     const cap = $('buddy-text');
     if (cap && text) cap.textContent = text;
   }
@@ -317,16 +320,9 @@
 
   function mountPage(lab, mod) {
     renderHeader(lab);
-    const taskImg = $('task-hero-img');
-    if (taskImg) {
-      const taskArt = {
-        'electric-work': ['hero-task-electric.png', 'Герой держит светящуюся молнию и лампочку'],
-        density: ['hero-task-density.png', 'Герой рассматривает мензурку с цилиндром'],
-        archimedes: ['hero-task-archimedes.png', 'Герой держит сосуд с цилиндром и стрелками выталкивающей силы']
-      };
-      const art = taskArt[lab.id];
-      if (art) { taskImg.src = 'assets/' + art[0]; taskImg.alt = art[1]; }
-    }
+    buddyTask = lab.id;
+    const buddyImg = $('buddy-sprite');
+    if (buddyImg) buddyImg.src = 'assets/buddy-' + buddyTask + '-empty.svg';
     const cond = $('cond-body');
     if (cond) cond.innerHTML = (window.DP && DP.markdownToHtml) ? DP.markdownToHtml(lab.condition_md || '') : '';
     const theory = $('theory-body');
@@ -741,7 +737,7 @@
           '<div class="slab-readout"><span>Весы · масса</span><strong id="ro-mass">0,0 г</strong></div>' +
           '<div class="slab-readout"><span>Мензурка · уровень</span><strong id="ro-vol">—</strong></div>' +
         '</div>',
-      selfCheck: { label: 'Ваш ответ ρ, г/см³', placeholder: '2,7', errPlaceholder: '0,3' },
+      selfCheck: { label: 'Ваш ответ ρ, г/см³', placeholder: 'значение', errPlaceholder: 'погрешность' },
       theory: '<p><strong>Плотность вещества</strong> — отношение массы тела к его объёму: ρ = m / V.</p><p>Массу цилиндра измеряют на электронных весах: m = (54,0 ± 0,1) г (Δm = ±0,1 г). Объём тела находят мензуркой по разности уровней воды: <em>V = V₂ − V₁</em>, где V₁ — начальный уровень (до погружения), V₂ — уровень после полного погружения цилиндра; 1 мл = 1 см³, ΔV = ±2 см³.</p><p class="formula formula--block">ρ = m / (V₂ − V₁)</p><p>Относительная погрешность: ε = Δm/m + ΔV/V; абсолютная: Δρ = ε·ρ. Сначала измерьте V₁, затем опустите цилиндр и измерьте V₂ — объём V = V₂ − V₁ вычислите сами.</p>',
       solution: solution,
       menu: menu,
@@ -1175,7 +1171,7 @@
           '<div class="slab-readout"><span>Динамометр №1</span><strong id="ro-dyn">—</strong></div>' +
           '<div class="slab-readout"><span>Погружение</span><strong id="ro-stage">—</strong></div>' +
         '</div>',
-      selfCheck: { label: 'F_A при полном погружении, Н', placeholder: '0,80', errPlaceholder: '0,04' },
+      selfCheck: { label: 'F_A при полном погружении, Н', placeholder: 'значение', errPlaceholder: 'погрешность' },
       theory: '<p><strong>Выталкивающая (архимедова) сила</strong> — разность веса тела в воздухе и в воде: F_A = P₀ − P_вод.</p><p>По закону Архимеда F_A = ρ_ж·g·V_погр: она пропорциональна объёму погружённой части тела. При погружении на ¼, ½ и полный объём F_A относится как 1 : 2 : 4.</p><p>Погрешности из условия: ΔP = ±0,02 Н, ΔF_A = ±0,04 Н (F_A = P₀ − P_вод).</p><p class="formula formula--block">F_A = P₀ − P_вод</p><p>Сначала измерьте вес цилиндра в воздухе P₀, затем три показания в воде — при ¼, ½ и полном погружении; выталкивающую силу для каждого случая вычислите сами.</p>',
       solution: solution,
       menu: menu,
@@ -1836,7 +1832,7 @@
           '<input id="rh" type="range" min="0" max="10" step="0.5" value="10" aria-label="Сопротивление реостата">' +
           '<p class="slab-hint" id="rh-hint">…</p>' +
         '</div>',
-      selfCheck: { label: 'Ваш ответ A, Дж', placeholder: '375', errPlaceholder: '30' },
+      selfCheck: { label: 'Ваш ответ A, Дж', placeholder: 'значение', errPlaceholder: 'погрешность' },
       theory: '<p><strong>Закон Ома для участка цепи:</strong> I = U / R. В последовательной цепи ток одинаков на всех участках, а общее сопротивление равно сумме: R = R1 + Rреостата (R1 = 5 Ом, реостат 0–10 Ом).</p><p class="formula formula--block">I = ε / (R1 + R) · U = I·R1</p><p>При R = 4 Ом: I = 4,5 / (5 + 4) = 0,50 А, U = 0,50 · 5 = 2,50 В. Вольтметр включают параллельно R1, амперметр — последовательно.</p><p><strong>Работа электрического тока:</strong> A = U·I·t; время t = 5 мин = 300 с.</p><p class="formula formula--block">A = U · I · t</p><p>Погрешности из условия: ΔU = ±0,1 В, ΔI = ±0,02 А. Относительная погрешность ε = ΔU/U + ΔI/I, абсолютная ΔA = ε·A.</p>',
       solution: solution,
       menu: menu,
