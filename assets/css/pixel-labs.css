@@ -676,3 +676,74 @@ body.pixel-site .obj-chip:focus-visible {
   outline: 2px solid var(--px-accent);
   outline-offset: 2px;
 }
+
+/* ── Tabs & answer button ─────────────────────────── */
+
+body.pixel-site .lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  border-bottom: var(--px-border-width) solid var(--px-border);
+}
+
+body.pixel-site .lab-tab {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: var(--px-border-width) solid var(--px-border);
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--px-bg-deep);
+  color: var(--px-muted);
+  font-family: var(--px-font-ui);
+  font-size: 16px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+body.pixel-site .lab-tab:hover {
+  color: var(--px-text);
+  border-color: var(--px-border-strong);
+}
+
+body.pixel-site .lab-tab.is-active {
+  margin-bottom: -2px;
+  padding-bottom: 10px;
+  border-color: var(--px-accent);
+  background: var(--px-panel);
+  color: var(--px-accent);
+}
+
+body.pixel-site .lab-tab:focus-visible {
+  outline: 2px solid var(--px-accent);
+  outline-offset: 2px;
+}
+
+body.pixel-site .lab-tabpane {
+  margin-top: 18px;
+}
+
+body.pixel-site .lab-tabpane[hidden] {
+  display: none;
+}
+
+body.pixel-site .lab-answer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+}
+
+body.pixel-site .obj-chip__icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+body.pixel-site .obj-chip::before {
+  display: none;
+}
+body.pixel-site .obj-chip__icon { fill: currentColor; }

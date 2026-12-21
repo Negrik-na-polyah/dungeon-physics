@@ -28,16 +28,17 @@
     stops.forEach((s) => g.addColorStop(s[0], s[1]));
     return g;
   }
-  function label(ctx, text, x, y, size = 16, color = '#f0e2c6', align = 'center', weight = 700) {
+  function label(ctx, text, x, y, size = 16, color = '#33241a', align = 'center', weight = 700) {
+    const map = { '#f0e2c6': '#33241a', '#e6d1a8': '#4b3620', '#2c1f12': '#2b1d12', '#f0d9a8': '#6b4a2a' };
     ctx.save();
     ctx.font = weight + ' ' + size + 'px ' + FONT;
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(3, size * 0.26);
-    ctx.strokeStyle = 'rgba(8, 5, 3, .78)';
+    ctx.strokeStyle = 'rgba(246, 238, 218, .92)';
     ctx.strokeText(text, x, y);
-    ctx.fillStyle = color;
+    ctx.fillStyle = map[color] || color;
     ctx.fillText(text, x, y);
     ctx.restore();
   }
@@ -84,65 +85,38 @@
     ctx.closePath(); ctx.fill();
   }
 
-  function drawWall(ctx) {
-    ctx.fillStyle = vgrad(ctx, 0, FLOOR, [[0, '#231710'], [1, '#120c08']]);
-    ctx.fillRect(0, 0, W, FLOOR);
-    const bh = 26, bw = 76;
-    for (let r = 0; r < Math.ceil(FLOOR / bh); r++) {
-      const y = r * bh, off = (r & 1) ? bw / 2 : 0;
-      for (let x = -bw + off; x < W; x += bw) {
-        const h = hash(r * 131 + x * 17);
-        ctx.fillStyle = ['#33221a', '#2c1c14', '#38241a'][h % 3];
-        rrect(ctx, x + 1.5, y + 1.5, bw - 3, bh - 3, 4); ctx.fill();
-        ctx.fillStyle = 'rgba(255,220,170,.06)'; ctx.fillRect(x + 4, y + 2.5, bw - 8, 1.6);
-        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 4, y + bh - 4.5, bw - 8, 1.8);
-        if (h % 11 === 0) {
-          ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(x + 14 + (h % 30), y + 6);
-          ctx.lineTo(x + 18 + (h % 30), y + 13);
-          ctx.lineTo(x + 15 + (h % 30), y + 20);
-          ctx.stroke();
-        }
-      }
-    }
+  function drawPaperBg(ctx) {
+    ctx.fillStyle = vgrad(ctx, 0, H, [[0, '#f4e9d0'], [0.55, '#edddba'], [1, '#e4d1a9']]);
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(123,90,50,.10)'; ctx.lineWidth = 1;
+    for (let x = 32; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
+    for (let y = 32; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+    ctx.strokeStyle = '#8b6a3e'; ctx.lineWidth = 2; ctx.strokeRect(9, 9, W - 18, H - 18);
+    ctx.strokeStyle = 'rgba(123,90,50,.5)'; ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]); ctx.strokeRect(15, 15, W - 30, H - 30); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(75,54,32,.55)';
+    ctx.font = '600 13px ' + FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('ОГЭ · тип 17', W - 26, 32);
   }
 
-  function drawTable(ctx) {
-    const top = FLOOR, edge = H - 14;
-    const g = ctx.createLinearGradient(0, top, 0, edge);
-    g.addColorStop(0, '#2c1d12'); g.addColorStop(0.35, '#4a311c'); g.addColorStop(1, '#6a4726');
-    ctx.fillStyle = g; ctx.fillRect(0, top, W, edge - top);
-    ctx.strokeStyle = 'rgba(0,0,0,.38)'; ctx.lineWidth = 2.4;
-    [top + 16, top + 34, top + 52].forEach((yy) => {
-      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+  function drawWorkshop(ctx, t) {
+    drawPaperBg(ctx);
+    ctx.fillStyle = vgrad(ctx, FLOOR, H, [[0, '#dcc49a'], [0.45, '#c9aa78'], [1, '#a07e52']]);
+    ctx.fillRect(0, FLOOR, W, H - FLOOR);
+    ctx.fillStyle = 'rgba(60,40,20,.55)'; ctx.fillRect(0, FLOOR, W, 2.5);
+    ctx.fillStyle = 'rgba(255,245,220,.5)'; ctx.fillRect(0, FLOOR + 2.5, W, 1.5);
+    ctx.strokeStyle = 'rgba(90,60,30,.22)'; ctx.lineWidth = 1.4;
+    [FLOOR + 16, FLOOR + 34, FLOOR + 52, FLOOR + 70].forEach((y) => {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     });
-    for (let i = 0; i < 30; i++) {
-      const h = hash(i * 41 + 7);
-      const y = top + 5 + (h % (edge - top - 10));
-      const x = (h >> 4) % (W - 100);
-      const len = 34 + (h >> 3) % 100;
-      ctx.strokeStyle = 'rgba(20,10,4,' + (0.08 + ((h >> 6) % 5) * 0.03) + ')';
-      ctx.lineWidth = 1.1;
+    for (let i = 0; i < 16; i++) {
+      const h = hash(i * 37 + 11), x = h % (W - 120), y = FLOOR + 8 + (h % (H - FLOOR - 16)), len = 30 + (h >> 3) % 80;
+      ctx.strokeStyle = 'rgba(90,60,30,' + (0.08 + ((h >> 6) % 4) * 0.03) + ')';
       ctx.beginPath(); ctx.moveTo(x, y);
       ctx.bezierCurveTo(x + len * 0.3, y + (h % 3) - 1, x + len * 0.7, y - (h % 2), x + len, y + ((h % 2) ? 1 : -1));
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(255,228,185,.32)'; ctx.fillRect(0, top, W, 2.6);
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, top + 2.6, W, 2);
-    ctx.fillStyle = '#1b110a'; ctx.fillRect(0, edge, W, H - edge);
-    ctx.fillStyle = 'rgba(255,210,150,.12)'; ctx.fillRect(0, edge, W, 1.6);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, H - 4, W, 4);
-  }
-
-  function drawWorkshop(ctx, t) {
-    drawWall(ctx);
-    drawTable(ctx);
-    drawTorch(ctx, 604, 150, t);
-    const vg = ctx.createRadialGradient(W * 0.42, H * 0.45, 150, W * 0.42, H * 0.45, 560);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,.55)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.fillRect(0, H - 10, W, 10);
   }
 
   function bubble(ctx, text, x, y, size = 18) {
@@ -229,7 +203,20 @@
       b.type = 'button';
       b.className = 'obj-chip' + (item.on ? ' is-on' : '');
       b.setAttribute('aria-pressed', item.on ? 'true' : 'false');
-      b.textContent = item.label;
+      if (item.icon) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'obj-chip__icon');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS(NS, 'use');
+        use.setAttribute('href', 'assets/icons-lab.svg?v=20261221b#lab-' + item.icon);
+        svg.appendChild(use);
+        b.appendChild(svg);
+      }
+      const txt = document.createElement('span');
+      txt.textContent = item.label;
+      b.appendChild(txt);
       b.addEventListener('click', () => {
         if (!active || !active.toggle) return;
         active.toggle(item.id);
@@ -280,10 +267,36 @@
     }
   }
 
+  function initTabs() {
+    const tabs = Array.prototype.slice.call(document.querySelectorAll('.lab-tab'));
+    const panes = Array.prototype.slice.call(document.querySelectorAll('.lab-tabpane'));
+    if (!tabs.length) return;
+    function show(name) {
+      tabs.forEach((t) => {
+        const on = t.getAttribute('data-tab') === name;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panes.forEach((p) => { p.hidden = p.getAttribute('data-tabpane') !== name; });
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => show(t.getAttribute('data-tab'))));
+    document.querySelectorAll('[data-goto-answer]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        show('answer');
+        const host = document.getElementById('solution');
+        if (host && host.scrollIntoView) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    show('condition');
+  }
+
   function mountPage(lab, mod) {
     renderHeader(lab);
     const cond = $('cond-body');
     if (cond) cond.innerHTML = (window.DP && DP.markdownToHtml) ? DP.markdownToHtml(lab.condition_md || '') : '';
+    const theory = $('theory-body');
+    if (theory) theory.innerHTML = mod.theory || '';
     const eq = $('equip-list');
     if (eq) {
       eq.innerHTML = '';
@@ -345,6 +358,8 @@
       if (active) active.measure();
     });
 
+    initTabs();
+
     let last = performance.now();
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -386,9 +401,9 @@
 
     function menu() {
       return [
-        { id: 'balance', label: 'Весы', on: present.balance },
-        { id: 'menzurka', label: 'Мензурка с водой', on: present.menzurka },
-        { id: 'cylinder', label: 'Цилиндр №1', on: present.cylinder }
+        { id: 'balance', label: 'Весы', icon: 'balance', on: present.balance },
+        { id: 'menzurka', label: 'Мензурка с водой', icon: 'menzurka', on: present.menzurka },
+        { id: 'cylinder', label: 'Цилиндр №1', icon: 'cylinder', on: present.cylinder }
       ];
     }
 
@@ -480,7 +495,7 @@
     function drawMenzBack(ctx, sy) {
       ctx.fillStyle = 'rgba(0,0,0,.42)';
       ctx.beginPath(); ctx.ellipse(MEN.cx, FLOOR - 2, 72, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(10,16,18,.72)'; rrect(ctx, MEN.x0 + 6, MEN.top + 10, MEN.x1 - MEN.x0 - 12, 230, 10); ctx.fill();
+      ctx.fillStyle = 'rgba(60,80,84,.22)'; rrect(ctx, MEN.x0 + 6, MEN.top + 10, MEN.x1 - MEN.x0 - 12, 230, 10); ctx.fill();
       ctx.fillStyle = 'rgba(200,225,235,.12)'; rrect(ctx, MEN.x0, MEN.top, MEN.x1 - MEN.x0, 244, 12); ctx.fill();
       ctx.fillStyle = 'rgba(79,127,138,.58)'; ctx.fillRect(MEN.x0 + 8, sy, MEN.x1 - MEN.x0 - 16, 384 - sy);
     }
@@ -488,14 +503,14 @@
     function drawMenzFront(ctx, sy) {
       ctx.fillStyle = 'rgba(79,127,138,.28)';
       ctx.fillRect(MEN.x0 + 8, sy, MEN.x1 - MEN.x0 - 16, 384 - sy);
-      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 3;
+      ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 3;
       rrect(ctx, MEN.x0, MEN.top, MEN.x1 - MEN.x0, 244, 12); ctx.stroke();
       ctx.fillStyle = 'rgba(12,8,6,.55)';
       ctx.beginPath(); ctx.ellipse(MEN.cx, MEN.top, 60, 9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 2.6; ctx.stroke();
       ctx.strokeStyle = '#a8d4dd'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(MEN.x0 + 8, sy); ctx.lineTo(MEN.x1 - 8, sy); ctx.stroke();
-      ctx.strokeStyle = '#d8c08e';
+      ctx.strokeStyle = '#8a6a3a';
       for (let ml = 0; ml <= 100; ml += 10) {
         const y = 380 - ml * 2;
         const major = ml % 20 === 0;
@@ -579,7 +594,7 @@
           setStatus('Цилиндр на весах — нажмите «Замер», чтобы записать массу.');
         } else if (present.menzurka && x >= 400 && x <= 556 && y >= 150 && y <= 372) {
           dropWater();
-          setStatus('Цилиндр в мензурке — нажмите «Замер», чтобы записать объём V₂ − V₁.');
+          setStatus('Цилиндр в мензурке — нажмите «Замер», чтобы записать уровень воды V₂ (после погружения).');
         } else {
           dropTable(x);
           setStatus('Цилиндр на столе. Положите его на весы или опустите в мензурку.');
@@ -596,15 +611,21 @@
       if (present.balance && st.state === 'scale') {
         addRow('m', 'масса цилиндра', fmt(D.M, 1) + ' г', '±0,1 г');
       } else if (present.menzurka && st.state === 'water') {
-        addRow('V', 'объём цилиндра V₂ − V₁', fmt(D.V, 0) + ' см³', '±2 см³');
+        addRow('V2', 'уровень воды V₂ (после погружения)', '60 мл', '±2 см³');
+      } else if (present.menzurka) {
+        addRow('V1', 'уровень воды V₁ (до погружения)', '40 мл', '±2 см³');
+      } else if (!present.balance && !present.menzurka) {
+        toast('Поставьте из меню весы или мензурку с водой');
+      } else if (present.balance && !present.menzurka) {
+        toast('Поставьте цилиндр на весы — или добавьте мензурку для объёма');
       } else {
-        toast('Поставьте цилиндр на весы или опустите в мензурку');
+        toast('Поставьте цилиндр на весы или опустите в мензурку (V₂), либо измерьте V₁ вне мензурки');
       }
     }
 
     function check(value) {
-      if (!hasRow('m') || !hasRow('V')) {
-        return { ok: false, msg: 'Сначала измерьте массу на весах и объём в мензурке.' };
+      if (!hasRow('m') || !hasRow('V1') || !hasRow('V2')) {
+        return { ok: false, msg: 'Сначала измерьте массу на весах и уровни воды V₁ (до погружения) и V₂ (после погружения).' };
       }
       const v = parseFloat(String(value).replace(',', '.'));
       if (!isFinite(v)) return { ok: false, msg: 'Введите число, например 2,7.' };
@@ -672,14 +693,15 @@
 
     return {
       aria: 'Стол: электронные весы, мензурка с водой и цилиндр №1',
-      caption: 'Приборы — в меню над сценой: нажмите на предмет, чтобы поставить его на стол. Положите цилиндр №1 на весы и нажмите «Замер» — запишется масса. Опустите цилиндр в мензурку и «Замер» — запишется объём V₂ − V₁.',
-      jempty: 'Нажмите «Замер», когда цилиндр лежит на весах или опущен в мензурку.',
+      caption: 'Приборы — в меню над сценой: нажмите на предмет, чтобы поставить его на стол. Сначала измерьте V₁ (до погружения), затем опустите цилиндр в мензурку и измерьте V₂; на весах — массу. Объём V = V₂ − V₁ вычислите сами.',
+      jempty: 'Нажмите «Замер»: на весах — масса; в мензурке — уровень воды V₁ (до погружения) и V₂ (после).',
       controlsHTML:
         '<div class="slab-readouts">' +
           '<div class="slab-readout"><span>Весы · масса</span><strong id="ro-mass">0,0 г</strong></div>' +
           '<div class="slab-readout"><span>Мензурка · уровень</span><strong id="ro-vol">—</strong></div>' +
         '</div>',
       selfCheck: { label: 'Ваш ответ ρ, г/см³', placeholder: 'например, 2,7' },
+      theory: '<p><strong>Плотность вещества</strong> — отношение массы тела к его объёму: ρ = m / V.</p><p>Массу цилиндра измеряют на электронных весах: m = (54,0 ± 0,1) г (Δm = ±0,1 г). Объём тела находят мензуркой по разности уровней воды: <em>V = V₂ − V₁</em>, где V₁ — начальный уровень (до погружения), V₂ — уровень после полного погружения цилиндра; 1 мл = 1 см³, ΔV = ±2 см³.</p><p class="formula formula--block">ρ = m / (V₂ − V₁)</p><p>Относительная погрешность: ε = Δm/m + ΔV/V; абсолютная: Δρ = ε·ρ. Сначала измерьте V₁, затем опустите цилиндр и измерьте V₂ — объём V = V₂ − V₁ вычислите сами.</p>',
       solution: solution,
       menu: menu,
       toggle: toggle,
@@ -733,10 +755,10 @@
 
     function menu() {
       return [
-        { id: 'stand', label: 'Штатив', on: present.stand },
-        { id: 'dyn', label: 'Динамометр №1', on: present.dyn },
-        { id: 'cyl', label: 'Цилиндр №3', on: present.cyl },
-        { id: 'vessel', label: 'Сосуд с водой', on: present.vessel }
+        { id: 'stand', label: 'Штатив', icon: 'stand', on: present.stand },
+        { id: 'dyn', label: 'Динамометр №1', icon: 'dyn', on: present.dyn },
+        { id: 'cyl', label: 'Цилиндр №3', icon: 'cylinder', on: present.cyl },
+        { id: 'vessel', label: 'Сосуд с водой', icon: 'vessel', on: present.vessel }
       ];
     }
 
@@ -859,7 +881,7 @@
     function drawVesselBack(ctx, sy, ox) {
       ctx.fillStyle = 'rgba(0,0,0,.42)';
       ctx.beginPath(); ctx.ellipse(300 + ox, FLOOR - 2, 122, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(10,16,18,.72)';
+      ctx.fillStyle = 'rgba(60,80,84,.22)';
       rrect(ctx, VES.x0 + ox + 6, VES.rim + 12, VES.x1 - VES.x0 - 12, VES.bottom - VES.rim - 16, 10); ctx.fill();
       ctx.fillStyle = 'rgba(200,225,235,.12)';
       rrect(ctx, VES.x0 + ox, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.fill();
@@ -872,11 +894,11 @@
       ctx.fillRect(VES.x0 + ox + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
       ctx.strokeStyle = '#a8d4dd'; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(VES.x0 + ox + 8, sy); ctx.lineTo(VES.x1 + ox - 8, sy); ctx.stroke();
-      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 3;
+      ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 3;
       rrect(ctx, VES.x0 + ox, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.stroke();
       ctx.fillStyle = 'rgba(12,8,6,.55)';
       ctx.beginPath(); ctx.ellipse(300 + ox, VES.rim, 120, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 2.6; ctx.stroke();
     }
 
     function drawCylinder(ctx, cx, cy) {
@@ -1112,6 +1134,7 @@
           '<div class="slab-readout"><span>Погружение</span><strong id="ro-stage">—</strong></div>' +
         '</div>',
       selfCheck: { label: 'F_A при полном погружении, Н', placeholder: 'например, 0,80' },
+      theory: '<p><strong>Выталкивающая (архимедова) сила</strong> — разность веса тела в воздухе и в воде: F_A = P₀ − P_вод.</p><p>По закону Архимеда F_A = ρ_ж·g·V_погр: она пропорциональна объёму погружённой части тела. При погружении на ¼, ½ и полный объём F_A относится как 1 : 2 : 4.</p><p>Погрешности из условия: ΔP = ±0,02 Н, ΔF_A = ±0,04 Н (F_A = P₀ − P_вод).</p><p class="formula formula--block">F_A = P₀ − P_вод</p><p>Сначала измерьте вес цилиндра в воздухе P₀, затем три показания в воде — при ¼, ½ и полном погружении; выталкивающую силу для каждого случая вычислите сами.</p>',
       solution: solution,
       menu: menu,
       toggle: toggle,
@@ -1163,8 +1186,9 @@
     const LABELS = { source: 'Источник тока', switch: 'Ключ', rheostat: 'Реостат', ammeter: 'Амперметр', resistor: 'Резистор R1', voltmeter: 'Вольтметр' };
     const MENU_ORDER = ['source', 'switch', 'rheostat', 'ammeter', 'resistor', 'voltmeter'];
 
+    const ICONS = { source: 'source', switch: 'switch', rheostat: 'rheostat', ammeter: 'meter', resistor: 'resistor', voltmeter: 'meter' };
     function menu() {
-      return MENU_ORDER.map((id) => ({ id: id, label: LABELS[id], on: present[id] }));
+      return MENU_ORDER.map((id) => ({ id: id, label: LABELS[id], icon: ICONS[id], on: present[id] }));
     }
     function withA(ctx, a, cx, cy, fn) {
       if (a <= 0.01) return;
@@ -1330,20 +1354,20 @@
     }
 
     function drawBoard(ctx) {
-      drawWall(ctx);
-      ctx.fillStyle = 'rgba(0,0,0,.5)'; rrect(ctx, 40, 34, 568, 428, 12); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, 28, 456, [[0, '#5b4024'], [0.5, '#3f2c17'], [1, '#2a1c0e']]);
-      rrect(ctx, 34, 28, 572, 428, 12); ctx.fill();
-      ctx.strokeStyle = '#8b6a3e'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,225,180,.18)'; rrect(ctx, 40, 34, 560, 8, 4); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, 48, 442, [[0, '#26322a'], [0.5, '#1c2620'], [1, '#161e19']]);
-      rrect(ctx, 50, 44, 540, 404, 4); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.strokeStyle = 'rgba(230,225,200,.05)'; ctx.lineWidth = 1;
+      drawPaperBg(ctx);
+      ctx.fillStyle = 'rgba(60,40,20,.22)'; rrect(ctx, 44, 36, 560, 428, 10); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 30, 462, [[0, '#d7b784'], [0.5, '#c19a63'], [1, '#9a7647']]);
+      rrect(ctx, 38, 30, 572, 428, 12); ctx.fill();
+      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,245,220,.55)'; rrect(ctx, 44, 36, 560, 6, 3); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 48, 446, [[0, '#f7edd6'], [1, '#ead8b4']]);
+      rrect(ctx, 52, 44, 540, 404, 4); ctx.fill();
+      ctx.strokeStyle = '#b89a6a'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.strokeStyle = 'rgba(123,90,50,.09)'; ctx.lineWidth = 1;
       for (let x = 70; x < 590; x += 32) { ctx.beginPath(); ctx.moveTo(x, 46); ctx.lineTo(x, 446); ctx.stroke(); }
       for (let y = 60; y < 446; y += 32) { ctx.beginPath(); ctx.moveTo(52, y); ctx.lineTo(588, y); ctx.stroke(); }
-      [[46, 40], [594, 40], [46, 444], [594, 444]].forEach(([x, y]) => {
-        ctx.fillStyle = '#c9ad7d'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
+      [[48, 40], [594, 40], [48, 444], [594, 444]].forEach(([x, y]) => {
+        ctx.fillStyle = '#8b6a3e'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
         ctx.fillStyle = '#4b3620'; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill();
       });
     }
@@ -1522,7 +1546,7 @@
       });
       const vg = ctx.createRadialGradient(320, 240, 250, 320, 240, 500);
       vg.addColorStop(0, 'rgba(0,0,0,0)');
-      vg.addColorStop(1, 'rgba(0,0,0,.28)');
+      vg.addColorStop(1, 'rgba(90,60,30,.10)');
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     }
 
@@ -1687,6 +1711,7 @@
           '<p class="slab-hint" id="rh-hint">…</p>' +
         '</div>',
       selfCheck: { label: 'Ваш ответ A, Дж', placeholder: 'например, 375' },
+      theory: '<p><strong>Закон Ома для участка цепи:</strong> I = U / R. В последовательной цепи ток одинаков на всех участках, а общее сопротивление равно сумме: R = R1 + Rреостата (R1 = 5 Ом, реостат 0–10 Ом).</p><p class="formula formula--block">I = ε / (R1 + R) · U = I·R1</p><p>При R = 4 Ом: I = 4,5 / (5 + 4) = 0,50 А, U = 0,50 · 5 = 2,50 В. Вольтметр включают параллельно R1, амперметр — последовательно.</p><p><strong>Работа электрического тока:</strong> A = U·I·t; время t = 5 мин = 300 с.</p><p class="formula formula--block">A = U · I · t</p><p>Погрешности из условия: ΔU = ±0,1 В, ΔI = ±0,02 А. Относительная погрешность ε = ΔU/U + ΔI/I, абсолютная ΔA = ε·A.</p>',
       solution: solution,
       menu: menu,
       toggle: toggle,

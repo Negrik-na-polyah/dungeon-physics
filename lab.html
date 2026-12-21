@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="assets/css/style.css?v=20261220c">
   <link rel="stylesheet" href="assets/css/pixel.css?v=20261220b">
   <link rel="stylesheet" href="assets/css/pixel-site.css?v=20261220d">
-  <link rel="stylesheet" href="assets/css/pixel-labs.css?v=20261221b">
+  <link rel="stylesheet" href="assets/css/pixel-labs.css?v=20261221c">
 
   <style>
     body.pixel-site .flab-canvas { position: relative; overflow: hidden; }
@@ -81,15 +81,32 @@
           <p class="exp-head__fipi">Задание ФИПИ: <span id="lab-fipi"></span></p>
         </header>
 
-        <section class="exp-section exp-section--manuscript lab-condition">
-          <h2>Условие задания</h2>
-          <div class="prose" id="cond-body"></div>
-        </section>
-        <section class="exp-section">
-          <h2>Оборудование</h2>
-          <ul class="equipment-list" id="equip-list"></ul>
-        </section>
+        <nav class="lab-tabs" role="tablist" aria-label="Разделы опыта">
+          <button class="lab-tab is-active" type="button" role="tab" aria-selected="true" data-tab="condition">Условие</button>
+          <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="theory">Теория</button>
+          <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="lab">Замеры</button>
+          <button class="lab-tab" type="button" role="tab" aria-selected="false" data-tab="answer">Ответ</button>
+        </nav>
 
+        <div class="lab-tabpane" data-tabpane="condition">
+          <section class="exp-section exp-section--manuscript lab-condition">
+            <h2>Условие задания</h2>
+            <div class="prose" id="cond-body"></div>
+          </section>
+          <section class="exp-section">
+            <h2>Оборудование</h2>
+            <ul class="equipment-list" id="equip-list"></ul>
+          </section>
+        </div>
+
+        <div class="lab-tabpane" data-tabpane="theory" hidden>
+          <section class="exp-section">
+            <h2>Теория</h2>
+            <div class="prose" id="theory-body"></div>
+          </section>
+        </div>
+
+        <div class="lab-tabpane" data-tabpane="lab" hidden>
         <section class="measure-layout flab-layout" id="lab">
           <div class="lab-stage">
             <div class="lab-stage__top">
@@ -120,10 +137,14 @@
             </div>
             <div class="self-check" id="self-check"></div>
             <p class="lab-status" id="status" aria-live="polite">Соберите установку и проведите измерения.</p>
+            <a class="btn lab-answer-btn" href="#solution" data-goto-answer>Показать ответ →</a>
           </aside>
         </section>
+        </div>
 
-        <div class="flab-solution" id="solution"></div>
+        <div class="lab-tabpane" data-tabpane="answer" hidden>
+          <div class="flab-solution" id="solution"></div>
+        </div>
       </article>
     </div>
   </main>
@@ -164,6 +185,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261217m"></script>
-  <script src="assets/js/lab-sandbox.js?v=20261221b"></script>
+  <script src="assets/js/lab-sandbox.js?v=20261221e"></script>
 </body>
 </html>
