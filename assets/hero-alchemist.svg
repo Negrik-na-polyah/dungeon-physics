@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" role="img" aria-labelledby="title desc">
+<title id="title">Маленький алхимик в рваном капюшоне держит колбу</title>
+<desc id="desc">Невысокий гуманоид в свободном многослойном охристом плаще с капюшоном. В тёмном лице только два жёлтых глаза. Одна тонкая рука поднята и держит стеклянную колбу с зелёным зельем, другая опущена.</desc>
+<defs>
+  <radialGradient id="potionLight" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#9be65d" stop-opacity=".3"/>
+    <stop offset=".6" stop-color="#68c848" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#68c848" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="glass" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#eee3cc" stop-opacity=".9"/>
+    <stop offset=".4" stop-color="#cbb68f" stop-opacity=".42"/>
+    <stop offset=".75" stop-color="#f5ebd7" stop-opacity=".8"/>
+    <stop offset="1" stop-color="#aa936b" stop-opacity=".55"/>
+  </linearGradient>
+</defs>
+<!-- ground shadow -->
+<ellipse cx="156" cy="404" rx="103" ry="10" fill="#100a06" opacity=".38"/>
+<!-- boots, mostly under the robe -->
+<g stroke="#100a06" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M104 358c-6 13-11 24-16 37-3 8 4 13 19 13h31c8-1 12-6 8-12l-23-33z" fill="#8f3022"/>
+  <path d="M184 359c4 13 8 24 11 36 2 8-4 13-18 13h-29c-8-1-12-5-9-11l21-37z" fill="#8f3022"/>
+  <path d="M94 394c12 5 31 5 45 0M160 394c12 5 25 5 36 0" fill="none" stroke="#c45b3a" stroke-width="3"/>
+</g>
+<!-- body: loose layered robe, broad and low, not a round mascot -->
+<g stroke="#100a06" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M112 175c-23 13-37 34-43 66-6 33-5 75-20 112l31-5 17 25 28-14 25 29 26-21 27 19 24-25 34 8c-13-41-7-78-11-112-4-36-17-62-42-78-28 15-65 16-96-4z" fill="#b9842e"/>
+  <!-- dark inner layer -->
+  <path d="M116 203c20 17 63 21 91 5 17 26 23 62 20 101l-12 40-27-12-27 21-24-25-24 13-17-19-21 5c10-38 4-82 14-111 5-9 13-14 27-18z" fill="#4a321f" stroke="none"/>
+  <!-- outer ragged panels -->
+  <path d="M112 197c-19 18-30 47-31 81-1 28-8 51-18 76l24-4 17 22 17-11c-2-29-1-64 4-94 4-29 1-51-13-70z" fill="#c8902f"/>
+  <path d="M204 194c23 16 34 46 35 78 1 27 5 53 16 79l-27-7-20 22-18-15c7-31 8-62 4-93-3-27-1-48 10-64z" fill="#9a6724"/>
+  <!-- layered shoulder mantle -->
+  <path d="M103 187c18 14 36 19 58 18 26-1 43-8 58-19l20 28c-25 21-51 30-81 29-31-1-56-10-76-29z" fill="#d29a3d"/>
+  <path d="M95 211l25 10-9 24-25-10z" fill="#5b3b22"/>
+  <path d="M100 217l15 6M96 225l15 6M210 216l17 10" fill="none" stroke="#e0b15a" stroke-width="3"/>
+  <!-- cloth folds and seams -->
+  <path d="M125 242c-9 31-10 64-5 103M148 248c-3 32 0 68 8 103M180 244c8 28 10 60 7 94" fill="none" stroke="#6e491e" stroke-width="5" opacity=".9"/>
+  <path d="M132 250c-4 26-3 46 1 63M189 250c5 20 7 42 5 60" fill="none" stroke="#e0a23b" stroke-width="3" opacity=".8"/>
+  <!-- stitched patch -->
+  <path d="M82 287l29 5-4 27-30-5z" fill="#76502a"/>
+  <path d="M84 294l20 4M82 302l20 4M80 310l22 4" fill="none" stroke="#d7a552" stroke-width="2.5"/>
+  <!-- torn hem notches -->
+  <path d="M51 351l14-10 3 15 13-7 11 20 13-11 11 22 16-15 17 23 13-17 16 14 14-22 16 13 14-20 16 12-8-26" fill="none" stroke="#6e491e" stroke-width="5"/>
+</g>
+<!-- left arm hangs beside the robe, ending in a red-brown glove -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M103 204c-19 17-29 42-31 68-2 22-5 40-14 55" stroke="#100a06" stroke-width="25"/>
+  <path d="M103 204c-19 17-29 42-31 68-2 22-5 40-14 55" stroke="#b9842e" stroke-width="15"/>
+  <path d="M82 249c-4 13-6 28-6 40" stroke="#e0a23b" stroke-width="3"/>
+  <path d="M62 308c-5 9-9 18-11 27" stroke="#100a06" stroke-width="23"/>
+  <path d="M62 308c-5 9-9 18-11 27" stroke="#9b3b26" stroke-width="15"/>
+  <path d="M53 324l-10 9M58 327l-8 11" stroke="#6f2a1b" stroke-width="3"/>
+</g>
+<path d="M40 331c-7 2-12 9-10 17 2 8 11 11 20 8l13-8-4-14z" fill="#8f3022" stroke="#100a06" stroke-width="6"/>
+<path d="M37 338c5-3 11-4 16-2M39 345c5-2 9-2 13 0" fill="none" stroke="#c45b3a" stroke-width="3"/>
+<!-- hood: large but cloth-shaped, bent point and frayed rim -->
+<g stroke="#100a06" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M156 28c-12 12-25 19-43 23l12 9c-22 14-39 38-45 67-8 38 4 72 30 91 25 18 68 24 100 8 28-14 43-44 42-77-1-38-25-76-57-99-13-10-26-17-39-22z" fill="#c8902f"/>
+  <!-- rear flap / hood shadow -->
+  <path d="M157 39c-18 15-32 31-43 50-16 27-20 58-12 83-18-16-26-41-20-67 7-30 29-54 57-68z" fill="#e0a23b" stroke="none"/>
+  <path d="M174 43c29 18 52 50 58 82 7 34-4 65-27 83 14-25 18-52 10-79-8-29-25-53-49-71z" fill="#8d5d21" stroke="none"/>
+  <!-- frayed hood edge with irregular cloth tabs -->
+  <path d="M84 133l-17 5 15 10-13 12 21 5M241 128l17 9-16 8 13 13-21 4M97 183l-11 14 20 0M220 190l16 12-22 2" fill="#bd8732"/>
+  <!-- hood seams and rough fabric marks -->
+  <path d="M122 67c-17 17-28 38-31 59M204 66c16 20 25 43 27 67M119 181c13 10 26 15 40 17" fill="none" stroke="#714a1f" stroke-width="5"/>
+  <path d="M111 77l-9 11M222 83l8 13M91 166l-8 3M234 172l8-2" fill="none" stroke="#e0b15a" stroke-width="3" opacity=".85"/>
+<path d="M159 62c38 0 64 28 65 65 1 43-27 70-65 71-39 0-65-28-65-68 0-39 26-68 65-68z" fill="#6d4316" stroke="none"/>
+  <!-- hood opening, face has no nose or mouth -->
+  <path d="M159 68c35 0 59 25 60 59 1 37-24 62-59 63-35 0-58-25-58-61 0-36 23-61 57-61z" fill="#15100c"/>
+  <!-- only two glowing oval eyes -->
+  <ellipse cx="137" cy="127" rx="11" ry="19" fill="#f5c518" stroke="none"/>
+  <ellipse cx="181" cy="127" rx="11" ry="19" fill="#f5c518" stroke="none"/>
+  <ellipse cx="134" cy="120" rx="3.5" ry="5.5" fill="#fff4b0" stroke="none"/>
+  <ellipse cx="178" cy="120" rx="3.5" ry="5.5" fill="#fff4b0" stroke="none"/>
+  <ellipse cx="138" cy="135" rx="3" ry="5" fill="#d79a22" opacity=".55" stroke="none"/>
+  <ellipse cx="182" cy="135" rx="3" ry="5" fill="#d79a22" opacity=".55" stroke="none"/>
+</g>
+<!-- raised right arm: thin sleeve and glove, not a staff -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M218 205c22-14 34-33 38-55 3-19 1-35-5-49" stroke="#100a06" stroke-width="25"/>
+  <path d="M218 205c22-14 34-33 38-55 3-19 1-35-5-49" stroke="#a77a2d" stroke-width="15"/>
+  <path d="M237 182c8-9 13-20 15-33M255 132c-3-10-6-18-10-24" stroke="#e0a23b" stroke-width="3"/>
+  <path d="M250 104c-5-8-8-17-8-25" stroke="#100a06" stroke-width="21"/>
+  <path d="M250 104c-5-8-8-17-8-25" stroke="#9b3b26" stroke-width="13"/>
+</g>
+<!-- small corked glass flask, held around the neck from the side -->
+<ellipse cx="273" cy="79" rx="49" ry="59" fill="url(#potionLight)"/>
+<g stroke="#100a06" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="260" y="27" width="19" height="14" rx="3" fill="#805423"/>
+  <path d="M264 30v8M270 30v8" stroke="#c8902f" stroke-width="2.5"/>
+  <path d="M261 41h17v18c15 6 24 18 24 32 0 20-14 33-32 33s-32-13-32-33c0-14 9-26 24-32z" fill="url(#glass)"/>
+  <path d="M242 88c7-7 16-10 28-10s21 3 28 10v12c0 18-12 29-28 29s-28-11-28-29z" fill="#67c948" stroke="none"/>
+  <path d="M243 88c7-6 16-9 27-9s20 3 27 9" fill="none" stroke="#c8f58a" stroke-width="3.5"/>
+  <circle cx="253" cy="103" r="4" fill="#e3ffb5" stroke="none"/>
+  <circle cx="271" cy="96" r="3" fill="#e3ffb5" stroke="none"/>
+  <circle cx="282" cy="111" r="3.5" fill="#a8e85e" stroke="none"/>
+  <path d="M249 112c5 8 11 11 19 12M252 63v13M293 91c3 7 4 14 2 22" fill="none" stroke="#fff4d8" stroke-width="3.5" opacity=".8"/>
+</g>
+<!-- red-brown glove palm and thumb make the flask grip explicit -->
+<path d="M242 61c0-7 5-12 12-13l18 1c7 1 11 6 10 12l-3 10c-3 6-10 9-18 8l-13-3c-6-2-8-8-6-15z" fill="#9b3b26" stroke="#100a06" stroke-width="5"/>
+<path d="M244 62c4 3 8 4 12 4M267 52c4-1 8 0 11 2" fill="none" stroke="#d57a4e" stroke-width="3"/>
+<!-- gloved fingers wrap the neck from the side; cork remains clearly above -->
+<g fill="none" stroke-linecap="round">
+  <path d="M245 60c8-4 18-4 28-2" stroke="#100a06" stroke-width="16"/>
+  <path d="M245 60c8-4 18-4 28-2" stroke="#9b3b26" stroke-width="10"/>
+  <path d="M244 69c9-3 19-3 29-1" stroke="#100a06" stroke-width="16"/>
+  <path d="M244 69c9-3 19-3 29-1" stroke="#9b3b26" stroke-width="10"/>
+  <path d="M247 77c7-2 15-2 22 0" stroke="#100a06" stroke-width="15"/>
+  <path d="M247 77c7-2 15-2 22 0" stroke="#9b3b26" stroke-width="9"/>
+  <path d="M248 55c3 0 6 1 8 2" stroke="#d57a4e" stroke-width="3"/>
+</g>
+</svg>

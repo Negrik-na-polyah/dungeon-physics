@@ -1,60 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img"><title>Герой Dungeon Physics за столом</title><g stroke="#100a06" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<!-- рваные плечи и многослойная одежда -->
-<path d="M72 86C64 90 58 100 56 116L138 116C136 100 130 90 122 86 110 96 86 96 72 86Z" fill="#c8902f"/>
-<path d="M78 90C72 96 68 104 68 112L116 112C112 102 104 96 96 90 90 92 84 92 78 90Z" fill="#5b3b22" stroke="none"/>
-<path d="M126 90c8 6 12 14 14 24l-22 2 4-8-8-6 6-6-6-4z" fill="#96601f"/>
-<path d="M66 100l16 4-4 12-16-4z" fill="#6d4316"/>
-<path d="M70 104l8 2M68 108l8 2" fill="none" stroke="#e0a23b" stroke-width="2" opacity=".7"/>
-<!-- объёмный неровный капюшон с заломом -->
-<path d="M100 8 90 22C80 28 70 40 66 54 60 70 64 86 78 96 92 104 116 102 130 92 142 82 144 64 138 48L146 40C136 26 122 14 100 8Z" fill="#c8902f"/>
-<path d="M116 18c16 12 28 30 30 50 2 18-8 32-24 40 10-12 14-27 12-43-3-18-12-33-24-45z" fill="#8b5a1e" stroke="none"/>
-<path d="M100 14C88 24 78 38 74 52 70 66 72 78 78 86 68 74 68 56 76 42 82 30 90 20 100 14Z" fill="#e0a23b" opacity=".85" stroke="none"/>
-<path d="M80 40c-6 10-8 22-5 34M128 38c8 12 10 26 6 40" fill="none" stroke="#96601f" stroke-width="3" opacity=".85"/>
-<path d="M122 34l16 12-6 12-14-10z" fill="#8a5b20"/>
-<path d="M126 38l8 6M124 42l8 6" fill="none" stroke="#e0a23b" stroke-width="2" opacity=".8"/>
-<path d="M68 72l-8 8 10 2zM134 78l8 8-10 2zM88 98l6 8-10 0z" fill="#b07e2b" stroke-width="3"/>
-<!-- тёмный провал лица без носа и рта -->
-<path d="M102 26C122 26 136 40 136 60 136 82 122 94 102 94 82 94 66 82 66 60 66 40 82 26 102 26Z" fill="#15100c"/>
-<!-- рваный край капюшона -->
-<path d="M70 48l-9 5 9 5zM134 44l9 5-9 5z" fill="#c8902f" stroke-width="3"/>
-<!-- светящиеся жёлтые овальные глаза -->
-<ellipse cx="88" cy="60" rx="6" ry="11" fill="#f5c518" stroke="none"/>
-<ellipse cx="116" cy="60" rx="6" ry="11" fill="#f5c518" stroke="none"/>
-<ellipse cx="86.5" cy="56" rx="2" ry="3.5" fill="#fff4b0" opacity=".85" stroke="none"/>
-<ellipse cx="114.5" cy="56" rx="2" ry="3.5" fill="#fff4b0" opacity=".85" stroke="none"/>
-<ellipse cx="88" cy="65" rx="2" ry="3.5" fill="#d79a22" opacity=".55" stroke="none"/>
-<ellipse cx="116" cy="65" rx="2" ry="3.5" fill="#d79a22" opacity=".55" stroke="none"/>
-<!-- левая тонкая рука на столе -->
-<path d="M76 94C70 100 66 105 62 108" fill="none" stroke="#100a06" stroke-width="16"/>
-<path d="M76 94C70 100 66 105 62 108" fill="none" stroke="#c8902f" stroke-width="8"/>
-<path d="M66 100l6 8M62 102l6 8" fill="none" stroke="#96601f" stroke-width="2"/>
-<ellipse cx="60" cy="109" rx="9" ry="5" fill="#100a06"/><ellipse cx="60" cy="109" rx="6" ry="3" fill="#9b3b26" stroke="none"/>
-<!-- правая тонкая рука поднята с колбой -->
-<ellipse cx="153" cy="68" rx="22" ry="24" fill="#8fe05c" opacity=".12"/>
-<path d="M126 96C136 94 146 90 152 86 157 82 161 79 164 76" fill="none" stroke="#100a06" stroke-width="16"/>
-<path d="M126 96C136 94 146 90 152 86 157 82 161 79 164 76" fill="none" stroke="#c8902f" stroke-width="8"/>
-<path d="M137 80l4 9M141 71l3 7" fill="none" stroke="#96601f" stroke-width="2"/>
-<path d="M150 78l12-2-4 10-6-3-4 7-6-8z" fill="#b07e2b" stroke-width="3"/>
-<!-- стеклянная колба с зелёным зельем -->
-<rect x="148" y="34" width="8" height="8" rx="2" fill="#8a5b20" stroke-width="3"/>
-<path d="M150 40h6v12c0 4 3 7 8 10 5 4 8 9 8 15 0 10-8 17-19 17s-19-7-19-17c0-6 3-11 8-15 5-3 8-6 8-10z" fill="#e7d9bb" stroke-width="4"/>
-<path d="M148 40h10" fill="none" stroke-width="3"/>
-<path d="M141 73c1-7 6-12 13-12s12 5 13 12c1 8-4 14-13 14s-14-6-13-14z" fill="#67c948" stroke="none"/>
-<path d="M145 68c4-3 8-4 12-2" fill="none" stroke="#c8f58a" stroke-width="2.5" opacity=".9"/>
-<circle cx="148" cy="77" r="2" fill="#e3ffb5" stroke="none"/>
-<circle cx="158" cy="73" r="1.7" fill="#c8f58a" stroke="none"/>
-<path d="M155 48c2 2 2 6 1 9" fill="none" stroke="#fff6d8" stroke-width="2.5" opacity=".7"/>
-<!-- перчатка держит горлышко -->
-<path d="M152 76c1-5 5-8 11-8 5 0 9 3 10 7 1 5-3 9-9 10-6 1-11-3-12-9z" fill="#9b3b26" stroke-width="4"/>
-<path d="M156 73c4 1 8 1 12 0M155 79c5 1 10 1 14 0M158 84c3 0 6-1 8-2" fill="none" stroke="#6f2a1b" stroke-width="2"/>
-<path d="M166 72c2 0 4 0 5-1" fill="none" stroke="#a8e85e" stroke-width="2.5" opacity=".8"/>
-</g><g stroke="#100a06" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<rect x="16" y="106" width="52" height="6" fill="#d7b47a"/>
-<rect x="22" y="92" width="15" height="15" fill="#8a5b33"/>
-<path d="M24 94h8M24 99h8" stroke="#e0a23b" stroke-width="2"/>
-<rect x="45" y="86" width="22" height="12" fill="#d7b47a"/>
-<rect x="48" y="89" width="14" height="6" fill="#eadab8" stroke-width="2"/>
-<path d="M51 90v4M55 90v4" stroke="#100a06" stroke-width="2"/>
-<path d="M39 98h6M56 98v7" fill="none"/>
-<path d="M56 105v4" fill="none" stroke="#a32a1e" stroke-width="4"/>
-</g><g stroke="#100a06" stroke-width="4" stroke-linejoin="round"><rect x="8" y="112" width="164" height="13" fill="#4a301d"/><rect x="8" y="125" width="164" height="14" fill="#2e1e12"/><path d="M8 113h164" fill="none" stroke="#c8902f" stroke-width="3" opacity=".75"/><path d="M24 126v11M64 126v11M112 126v11M154 126v11" stroke-width="3" opacity=".7"/></g><g transform="translate(16 6)"><path d="M7 14C7 3 29 3 29 15C29 25 18 25 18 35" fill="none" stroke="#100a06" stroke-width="13" stroke-linecap="round"/><path d="M7 14C7 3 29 3 29 15C29 25 18 25 18 35" fill="none" stroke="#e0a23b" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="46" r="7" fill="#100a06"/><circle cx="18" cy="46" r="3.5" fill="#e0a23b"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img"><title>Герой Dungeon Physics за столом</title><g><g stroke="#100a06" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+
+<path d="M91 61c-9 5-15 14-17 27l-5 23 10-2 7 7 11-5 10 7 11-6 10 5 8-8 12 3-5-25c-2-12-8-20-18-26-10 7-23 8-34 0z" fill="#b9842e" />
+<path d="M94 72c11 8 23 10 34 3 8 12 10 24 7 38l-8 5-9-5-11 6-9-7-10 5-8-5 6-26c2-7 4-11 8-14z" fill="#4a321f" stroke="none" />
+<path d="M83 69c-7 9-10 21-9 34l-4 8 10-2 7 7 5-5c-1-13 0-28 4-38z" fill="#c8902f" />
+<path d="M129 67c9 7 14 19 14 31l5 12-11-3-8 7-6-5c3-14 3-29-2-39z" fill="#96601f" />
+<path d="M90 78l13 3-3 10-13-3z" fill="#5b3b22" /><path d="M92 82l8 2M90 87l8 2" fill="none" stroke="#e0a23b" stroke-width="2" />
+<path d="M107 86v26M119 84c4 11 5 21 4 29" fill="none" stroke="#6e491e" stroke-width="3" />
+
+<path d="M110 8c-7 7-15 11-24 13l9 5C82 35 74 47 73 59c-2 14 5 25 17 31 12 7 29 7 41 0 11-7 16-18 15-31-1-18-12-35-27-45-3-2-6-4-9-6z" fill="#c8902f" />
+<path d="M109 14c-11 10-19 20-23 32-4 12-3 24 3 34-11-6-17-17-14-29 3-16 14-29 29-37z" fill="#e0a23b" stroke="none" />
+<path d="M117 16c14 10 24 25 26 40 2 14-4 26-14 34 7-13 8-25 4-38-3-12-10-24-20-33z" fill="#8d5d21" stroke="none" />
+<path d="M88 25c-8 9-12 18-13 29M132 28c6 9 10 19 10 28" fill="none" stroke="#714a1f" stroke-width="3" />
+<path d="M76 53l-9 4 9 5M143 52l9 5-9 5M81 79l-6 8 10 0M136 80l8 7-10 1" fill="#bd8732" />
+
+<path d="M108 28c16 0 27 11 27 27 0 17-11 27-27 27-16 0-27-10-27-27 0-16 11-27 27-27z" fill="#15100c" />
+<ellipse cx="98" cy="54" rx="4.6" ry="8" fill="#f5c518" stroke="none" /><ellipse cx="118" cy="54" rx="4.6" ry="8" fill="#f5c518" stroke="none" />
+<ellipse cx="97" cy="51" rx="1.7" ry="2.5" fill="#fff4b0" stroke="none" /><ellipse cx="117" cy="51" rx="1.7" ry="2.5" fill="#fff4b0" stroke="none" />
+
+<path d="M83 70c-7 8-10 19-10 30l-3 11" fill="none" stroke="#100a06" stroke-width="13" />
+<path d="M83 70c-7 8-10 19-10 30l-3 11" fill="none" stroke="#b9842e" stroke-width="8" />
+<path d="M71 98l-4 10" fill="none" stroke="#100a06" stroke-width="11" /><path d="M71 98l-4 10" fill="none" stroke="#9b3b26" stroke-width="7" />
+<path d="M61 107c1-5 5-7 10-6 5 1 7 5 5 9-2 4-7 5-12 3-3-1-4-3-3-6z" fill="#8f3022" stroke="#100a06" stroke-width="3" />
+
+<path d="M132 70c9-6 14-13 16-21 2-6 1-11-2-16" fill="none" stroke="#100a06" stroke-width="14" />
+<path d="M132 70c9-6 14-13 16-21 2-6 1-11-2-16" fill="none" stroke="#b9842e" stroke-width="8" />
+<path d="M147 40c-2-5-4-10-6-14" fill="none" stroke="#100a06" stroke-width="12" /><path d="M147 40c-2-5-4-10-6-14" fill="none" stroke="#9b3b26" stroke-width="7" />
+</g>
+
+<ellipse cx="158" cy="37" rx="21" ry="24" fill="#8fe05c" opacity=".1" />
+<g stroke="#100a06" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="149" y="13" width="10" height="7" rx="2" fill="#805423" />
+<path d="M150 20h8v8c7 3 11 9 11 16 0 10-7 16-16 16s-16-6-16-16c0-7 4-13 11-16z" fill="#efe3c8" />
+<path d="M139 41c4-4 9-5 14-5s10 1 14 5v5c0 8-5 12-14 12s-14-4-14-12z" fill="#67c948" stroke="none" />
+<path d="M140 41c4-3 8-4 13-4s10 1 14 4" fill="none" stroke="#c8f58a" stroke-width="2.5" />
+<circle cx="146" cy="47" r="2" fill="#e3ffb5" stroke="none" /><circle cx="157" cy="43" r="1.8" fill="#e3ffb5" stroke="none" />
+<path d="M141 49c2 4 5 6 9 7M143 29v8M163 43c2 4 2 8 1 12" fill="none" stroke="#fff4d8" stroke-width="2.5" opacity=".8" />
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M143 29c0-4 3-7 8-8l9 1c5 1 7 4 6 8l-2 5c-2 3-6 5-11 4l-7-2c-3-1-4-4-3-8z" fill="#9b3b26" stroke="#100a06" stroke-width="3"/>
+<path d="M145 28c5-2 10-2 14-1M144 33c5-2 10-2 15-1" stroke="#100a06" stroke-width="10" />
+<path d="M145 28c5-2 10-2 14-1M144 33c5-2 10-2 15-1" stroke="#9b3b26" stroke-width="6" />
+</g></g><g stroke="#100a06" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="16" y="106" width="52" height="6" fill="#d7b47a" />
+<rect x="22" y="92" width="15" height="15" fill="#8a5b33" />
+<path d="M24 94h8M24 99h8" stroke="#e0a23b" stroke-width="2" />
+<rect x="45" y="86" width="22" height="12" fill="#d7b47a" />
+<rect x="48" y="89" width="14" height="6" fill="#eadab8" stroke-width="2" />
+<path d="M51 90v4M55 90v4" stroke="#100a06" stroke-width="2" />
+<path d="M39 98h6M56 98v7" fill="none" />
+<path d="M56 105v4" fill="none" stroke="#a32a1e" stroke-width="4" />
+</g><g stroke="#100a06" stroke-width="4" stroke-linejoin="round"><rect x="8" y="112" width="164" height="13" fill="#4a301d" /><rect x="8" y="125" width="164" height="14" fill="#2e1e12" /><path d="M8 113h164" fill="none" stroke="#c8902f" stroke-width="3" opacity=".75" /><path d="M24 126v11M64 126v11M112 126v11M154 126v11" stroke-width="3" opacity=".7" /></g><g transform="translate(16 6)"><path d="M7 14C7 3 29 3 29 15C29 25 18 25 18 35" fill="none" stroke="#100a06" stroke-width="13" stroke-linecap="round" /><path d="M7 14C7 3 29 3 29 15C29 25 18 25 18 35" fill="none" stroke="#e0a23b" stroke-width="7" stroke-linecap="round" /><circle cx="18" cy="46" r="7" fill="#100a06" /><circle cx="18" cy="46" r="3.5" fill="#e0a23b" /></g></svg>
