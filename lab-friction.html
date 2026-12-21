@@ -57,7 +57,7 @@
           </div>
           <h1>Коэффициент трения скольжения</h1>
           <p class="exp-head__summary">Измерить коэффициент трения скольжения между бруском с тремя грузами и поверхностью рейки, используя два динамометра.</p>
-          <p class="exp-head__fipi">Задание ФИПИ: <a class="fipi-link" href="https://phys-oge.sdamgia.ru/problem?id=23921" target="_blank" rel="noopener noreferrer">Тип 17 № 23921 <svg class="fipi-link__icon" viewBox="0 0 16 16" aria-hidden="true"><use href="assets/icons-ui.svg?v=20261221b#icon-external"></use></svg></a></p>
+          <p class="exp-head__fipi">Задание ФИПИ: <a class="fipi-link" href="https://phys-oge.sdamgia.ru/problem?id=23921" target="_blank" rel="noopener noreferrer">Тип 17 № 23921 <svg class="fipi-link__icon" viewBox="0 0 16 16" aria-hidden="true"><use href="assets/icons-ui.svg?v=20261223a#icon-external"></use></svg></a></p>
         </header>
 
         <nav class="lab-tabs" role="tablist" aria-label="Разделы опыта">
@@ -305,10 +305,11 @@ function rot(vx,vy,a){const c=Math.cos(a),s=Math.sin(a);return {x:vx*c-vy*s,y:vx
 function dynRingOf(d){const r=rot(0,-54,d.ang);return {x:d.x+r.x,y:d.y+r.y};}
 function dynHookOf(d){const r=rot(0,58,d.ang);return {x:d.x+r.x,y:d.y+r.y};}
 function blkLoop(){return {x:st.blk.x,y:st.blk.y-15};}
-function hitBlk(x,y){return Math.abs(x-st.bv.x)<=BLK_HW+6 && Math.abs(y-st.bv.y)<=BLK_HH+8;}
-function hitDyn(x,y,d){
+function hitBlk(x,y,pad){pad=pad||0;return Math.abs(x-st.bv.x)<=BLK_HW+6+pad && Math.abs(y-st.bv.y)<=BLK_HH+8+pad;}
+function hitDyn(x,y,d,pad){
+  pad=pad||0;
   const dx=x-d.dv.x, dy=y-d.dv.y, l=rot(dx,dy,-d.dv.ang);
-  return Math.abs(l.x)<=DYN_HW+6 && Math.abs(l.y)<=DYN_HH+8;
+  return Math.abs(l.x)<=DYN_HW+6+pad && Math.abs(l.y)<=DYN_HH+8+pad;
 }
 function toWorld(e){
   const r=cv.getBoundingClientRect();
@@ -322,23 +323,27 @@ function toWorld(e){
 cv.addEventListener('pointerdown',e=>{
   if(e.button!==undefined && e.button!==0) return;
   const p=toWorld(e);
+  const pad=(e.pointerType==='touch'||e.pointerType==='pen')?14:0;
+  const bd=parts.blk&&hitBlk(p.x,p.y,pad)?Math.hypot(p.x-st.bv.x,p.y-st.bv.y):Infinity;
+  let did=0, dd=Infinity;
+  for(const id of [1,2]){
+    const d=id===1?st.d1:st.d2;
+    if(!parts['dyn'+id]||!hitDyn(p.x,p.y,d,pad)) continue;
+    const dist=Math.hypot(p.x-d.dv.x,p.y-d.dv.y);
+    if(dist<dd){ dd=dist; did=id; }
+  }
   let started=false;
-  if(parts.blk && hitBlk(p.x,p.y)){
+  if(did && dd<=bd){
+    const d=did===1?st.d1:st.d2;
+    d.x=d.dv.x; d.y=d.dv.y; d.ang=d.dv.ang; d.vy=0;
+    d.anchored=false;
+    st.drag={id:'dyn',dyn:did,ox:d.x-p.x,oy:d.y-p.y};
+    started=true;
+  } else if(bd<Infinity){
     st.blk.x=st.bv.x; st.blk.y=st.bv.y; st.blk.vy=0;
     st.blk.attached=0;
     st.drag={id:'blk',ox:st.blk.x-p.x,oy:st.blk.y-p.y};
     started=true;
-  } else {
-    for(const id of [1,2]){
-      const d=id===1?st.d1:st.d2;
-      if(!parts['dyn'+id]) continue;
-      if(hitDyn(p.x,p.y,d)){
-        d.x=d.dv.x; d.y=d.dv.y; d.ang=d.dv.ang; d.vy=0;
-        d.anchored=false;
-        st.drag={id:'dyn',dyn:id,ox:d.x-p.x,oy:d.y-p.y};
-        started=true; break;
-      }
-    }
   }
   if(started){
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -696,12 +701,12 @@ function renderJournal(){
   });
   jempty.style.display=st.journal.length?'none':'';
 }
-function pushRow(name,val,err){
+function pushRow(name,val,err,meta){
   if(st.journal.some(r=>r.name===name)){
     toast('Уже записано — очистите журнал, чтобы повторить.');
     return false;
   }
-  st.journal.push({n:st.journal.length+1,name:name,val:val,err:err});
+  st.journal.push(Object.assign({n:st.journal.length+1,name:name,val:val,err:err},meta||{}));
   renderJournal();
   setBuddy('success','Замер записан: '+name+' = '+val+' ('+err+').');
   toast('Записано: '+name+' '+val);
@@ -719,8 +724,8 @@ function measure(){
   const onFloor=Math.abs(st.blk.y-RAIL_BLK_Y)<0.6;
   if(!onFloor){
     if(id===2 && d.anchored && parts.stand){
-      const name=wCount()===3?'вес бруска с грузами':(wCount()?'вес бруска с грузами ('+wCount()+' шт.)':'вес бруска');
-      pushRow(name, fmtN(P,1), '±0,1 Н');
+      const name=(wCount()?'вес бруска с грузами':'вес бруска')+' (P = '+fmtN(P,1)+')';
+      pushRow(name, fmtN(P,1), '±0,1 Н', {kind:'weight',p:P});
     } else if(id===1){
       toast('Для взвешивания нужен динамометр №2 (±0,1 Н), а не №1');
     } else {
@@ -731,7 +736,7 @@ function measure(){
   if(id===2){ toast('Для силы трения нужен динамометр №1 (±0,02 Н), а не №2'); return; }
   if(!parts.rail){ toast('Без рейки силы трения нет (Fтр = 0)'); return; }
   if(performance.now()>=st.slideUntil){ toast('Потяните динамометр №1 по рейке и нажмите «Замер» — сила трения от скорости не зависит'); return; }
-  pushRow('сила трения', fmtN(MU*P,2), '±0,02 Н');
+  pushRow('сила трения (P = '+fmtN(P,1)+')', fmtN(MU*P,2), '±0,02 Н', {kind:'friction',p:P});
 }
 let touchMeasureAt=0;
 const measureBtn=document.getElementById('measure');
@@ -752,19 +757,24 @@ document.getElementById('clear').addEventListener('click',()=>{ st.journal.lengt
 function checkFriction(){
   const input=document.getElementById('answer-input'), errIn=document.getElementById('answer-err'), res=document.getElementById('answer-result');
   if(!input||!res) return;
-  const fr=st.journal.find(r=>r.name==='сила трения');
-  const wt=st.journal.slice().reverse().find(r=>r.name.indexOf('вес')===0);
+  const fr=st.journal.slice().reverse().find(r=>r.kind==='friction');
+  const wt=fr?st.journal.slice().reverse().find(r=>r.kind==='weight'&&r.p===fr.p):null;
   let out;
   const v=parseFloat(String(input.value).replace(',','.'));
   const e=errIn?parseFloat(String(errIn.value).replace(',','.')):NaN;
-  if(!fr||!wt){ out={ok:false,msg:'Сначала измерьте вес бруска с грузами (динамометр №2) и силу трения (динамометр №1).'}; }
+  if(!fr||!wt){ out={ok:false,msg:'Сначала измерьте вес бруска с грузами и силу трения при одном и том же числе грузов (одном P).'}; }
   else if(!isFinite(v)){ out={ok:false,msg:'Введите значение μ, например 0,25.'}; }
   else if(Math.abs(v-MU)>0.02){ out={ok:false,msg:'Не сходится. Проверьте: μ = Fтр / P — разделите силу трения на вес бруска с грузами.'}; }
-  else if(!isFinite(e)){ out={ok:false,msg:'Значение μ верное. Теперь введите абсолютную погрешность Δμ, например 0,01.'}; }
-  else if(Math.abs(e-0.01)>0.005){ out={ok:false,msg:'Погрешность не та: Δμ ≈ 0,01 (допустимо 0,006–0,014).'}; }
   else {
-    const f=parseFloat(fr.val.replace(',','.')), p=parseFloat(wt.val.replace(',','.'));
-    out={ok:true,msg:'Верно! μ = (0,25 ± 0,01): Fтр / P = '+fmtN(MU*p,2)+' / '+fmtN(p,1)+' = 0,25.'};
+    const f=parseFloat(fr.val.replace(',','.'))||MU*fr.p;
+    const p=fr.p;
+    const eps=0.1/p+0.02/f;
+    const dmu=MU*eps, tol=Math.max(0.004,dmu*0.25);
+    const nd=x=>x.toFixed(3).replace('.',',');
+    const hint=(Math.round(dmu*100)/100).toFixed(2).replace('.',',');
+    if(!isFinite(e)){ out={ok:false,msg:'Значение μ верное. Теперь введите абсолютную погрешность Δμ, например '+hint+'.'}; }
+    else if(Math.abs(e-dmu)>tol){ out={ok:false,msg:'Погрешность не та: Δμ ≈ '+nd(dmu)+' (допустимо '+nd(dmu-tol)+'–'+nd(dmu+tol)+').'}; }
+    else { out={ok:true,msg:'Верно! μ = 0,25; Δμ ≈ '+nd(dmu)+': Fтр / P = '+fmtN(f,2)+' / '+fmtN(p,1)+' = 0,25.'}; }
   }
   res.textContent=out.msg;
   res.className='self-check__result '+(out.ok?'is-ok':'is-warn');

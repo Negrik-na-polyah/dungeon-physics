@@ -1334,11 +1334,11 @@
       }
       return { A, B, cx, cy };
     }
-    function deviceAt(p) {
+    function deviceAt(p, extra) {
       const order = ['voltmeter', 'resistor', 'ammeter', 'rheostat', 'switch', 'source'];
       for (const id of order) {
         if (!present[id]) continue;
-        const b = BOX[id], x = pos[id].x, y = pos[id].y, m = 12;
+        const b = BOX[id], x = pos[id].x, y = pos[id].y, m = 12 + (extra || 0);
         if (p.x >= x - m && p.x <= x + b.w + m && p.y >= y - m && p.y <= y + b.h + m) return id;
       }
       return null;
@@ -1693,7 +1693,13 @@
       }
       cv.addEventListener('pointerdown', (e) => {
         const p = worldPoint(cv, e);
-        const t = termAt(p, 28);
+        const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+        let t = termAt(p, touch ? 40 : 28);
+        const dev = deviceAt(p, touch ? 8 : 0);
+        if (touch && t && dev) {
+          const b = BOX[dev], c = { x: pos[dev].x + b.w / 2, y: pos[dev].y + b.h / 2 }, tt = TERM[t];
+          if (Math.hypot(p.x - c.x, p.y - c.y) < Math.hypot(p.x - tt.x, p.y - tt.y)) t = null;
+        }
         if (t) {
           e.preventDefault();
           if (selected && selected !== t) { addWire(selected, t); selected = null; drag = null; return; }
@@ -1702,7 +1708,6 @@
           drag = { from: t, x: p.x, y: p.y, moved: false, sx: p.x, sy: p.y };
           return;
         }
-        const dev = deviceAt(p);
         if (dev) {
           e.preventDefault();
           try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1714,7 +1719,7 @@
           }
           return;
         }
-        let hit = -1, bd = 24;
+        let hit = -1, bd = touch ? 42 : 24;
         wires.forEach((w, i) => { const d = wireHit(w, p); if (d <= bd) { bd = d; hit = i; } });
         if (hit >= 0) {
           wires.splice(hit, 1);
@@ -1754,7 +1759,8 @@
         }
         if (!drag) return;
         const p = worldPoint(cv, e);
-        const t = termAt(p, 30);
+        const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+        const t = termAt(p, touch ? 44 : 30);
         if (t && t !== drag.from) { addWire(drag.from, t); selected = null; }
         else if (!drag.moved) { selected = selected === drag.from ? null : drag.from; }
         else { selected = null; }
