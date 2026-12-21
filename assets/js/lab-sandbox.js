@@ -210,7 +210,7 @@
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.setAttribute('aria-hidden', 'true');
         const use = document.createElementNS(NS, 'use');
-        use.setAttribute('href', 'assets/icons-lab.svg?v=20261221a#lab-' + item.icon);
+        use.setAttribute('href', 'assets/icons-lab.svg?v=20261221b#lab-' + item.icon);
         svg.appendChild(use);
         b.appendChild(svg);
       }
@@ -262,8 +262,8 @@
       const url = 'https://' + host + '.sdamgia.ru/problem?id=' + num;
       fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
         esc(lab.fipi_task || '—') +
-        ' <svg class="fipi-link__icon" viewBox="0 0 16 16" aria-hidden="true">' +
-        '<use href="assets/icons.svg?v=20261221a#icon-external"></use></svg></a>';
+        ' <svg class="fipi-link__icon" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<use href="assets/icons-ui.svg?v=20261221b#icon-external"></use></svg></a>';
     }
   }
 
@@ -1174,9 +1174,26 @@
       'voltmeter.v2': { x: 296, y: 334, dev: 'voltmeter' }
     };
     const SERIES_ORDER = 'источник → ключ → реостат → амперметр → R1 → источник';
+    const pos = {};
+    const TERM_BASE = {};
+    Object.keys(BOX).forEach((id) => { pos[id] = { x: BOX[id].x, y: BOX[id].y }; });
+    Object.keys(TERM).forEach((k) => {
+      const t = TERM[k];
+      TERM_BASE[k] = { dx: t.x - BOX[t.dev].x, dy: t.y - BOX[t.dev].y, dev: t.dev };
+    });
+    function boxOf(id) { return { x: pos[id].x, y: pos[id].y, w: BOX[id].w, h: BOX[id].h }; }
+    function updateTerms() {
+      Object.keys(TERM).forEach((k) => {
+        const b = TERM_BASE[k];
+        TERM[k].x = pos[b.dev].x + b.dx;
+        TERM[k].y = pos[b.dev].y + b.dy;
+      });
+    }
     let wires = [];
     let selected = null;
     let drag = null;
+    let move = null;
+    let rheoDrag = false;
     let switchClosed = false;
     let rheoR = 10;
     let circ = { loopOk: false, voltOk: false, short: false, current: null, voltage: null, seriesCount: 0, voltCount: 0 };
@@ -1204,9 +1221,13 @@
       present[id] = !present[id];
       if (!present[id]) {
         wires = wires.filter((w) => TERM[w.a].dev !== id && TERM[w.b].dev !== id);
-        selected = null;
-        drag = null;
+        selected = null; drag = null;
+        if (move && move.id === id) move = null;
+        if (rheoDrag && id === 'rheostat') rheoDrag = false;
+      } else {
+        pos[id].x = BOX[id].x; pos[id].y = BOX[id].y;
       }
+      updateTerms();
       const rh = $('rh');
       if (rh) rh.disabled = !present.rheostat;
       evalCircuit();
@@ -1235,6 +1256,25 @@
         cy = (A.y + B.y) / 2;
       }
       return { A, B, cx, cy };
+    }
+    function deviceAt(p) {
+      const order = ['voltmeter', 'resistor', 'ammeter', 'rheostat', 'switch', 'source'];
+      for (const id of order) {
+        if (!present[id]) continue;
+        const b = BOX[id], x = pos[id].x, y = pos[id].y, m = 12;
+        if (p.x >= x - m && p.x <= x + b.w + m && p.y >= y - m && p.y <= y + b.h + m) return id;
+      }
+      return null;
+    }
+    function setRheoFromPoint(p) {
+      const b = BOX.rheostat, x0 = pos.rheostat.x + 16, x1 = pos.rheostat.x + b.w - 16;
+      const f = clamp((p.x - x0) / (x1 - x0), 0, 1);
+      const r = Math.round(f * E.RMAX * 2) / 2;
+      if (Math.abs(r - rheoR) < 0.001) return;
+      rheoR = r;
+      const rh = $('rh');
+      if (rh && !rh.disabled) rh.value = String(r);
+      evalCircuit();
     }
     function wireHit(w, p) {
       const g = wireGeom(w.a, w.b);
@@ -1399,43 +1439,56 @@
     }
 
     function drawSwitch(ctx) {
-      const b = BOX.switch;
+      const b = boxOf('switch');
       body(ctx, b.x, b.y, b.w, b.h);
+      const py = b.y + 26;
       [b.x + 12, b.x + b.w - 12].forEach((x) => {
-        ctx.fillStyle = '#c9ad7d'; ctx.beginPath(); ctx.arc(x, 120, 5.5, 0, 7); ctx.fill();
+        ctx.fillStyle = '#c9ad7d'; ctx.beginPath(); ctx.arc(x, py, 5.5, 0, 7); ctx.fill();
         ctx.strokeStyle = '#3b2a12'; ctx.lineWidth = 1.6; ctx.stroke();
       });
       ctx.save();
-      ctx.translate(b.x + 12, 120);
+      ctx.translate(b.x + 12, py);
       ctx.rotate(switchClosed ? 0 : -0.6);
       ctx.strokeStyle = '#e2c07a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(40, 0); ctx.stroke();
       ctx.fillStyle = '#b3452c'; ctx.beginPath(); ctx.arc(40, 0, 6, 0, 7); ctx.fill();
       ctx.strokeStyle = '#3b1b10'; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.restore();
+      // larger tap affordance
+      ctx.save();
+      ctx.strokeStyle = 'rgba(75,54,32,.28)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      rrect(ctx, b.x + 4, b.y + 4, b.w - 8, b.h - 8, 6); ctx.stroke();
+      ctx.restore();
     }
 
     function drawRheostat(ctx) {
-      const b = BOX.rheostat;
+      const b = boxOf('rheostat');
       body(ctx, b.x, b.y, b.w, b.h);
-      ctx.fillStyle = vgrad(ctx, 98, 118, [[0, '#f0dcb4'], [1, '#c9aa77']]);
-      rrect(ctx, b.x + 12, 100, b.w - 24, 18, 4); ctx.fill();
+      const bandY = b.y + 12, bandH = 18;
+      ctx.fillStyle = vgrad(ctx, bandY, bandY + bandH, [[0, '#f0dcb4'], [1, '#c9aa77']]);
+      rrect(ctx, b.x + 12, bandY, b.w - 24, bandH, 4); ctx.fill();
       ctx.strokeStyle = '#7b5a32'; ctx.lineWidth = 1.4; ctx.stroke();
       // coil
       ctx.strokeStyle = '#c9a25c'; ctx.lineWidth = 2.4;
       ctx.beginPath();
       for (let i = 0; i <= 12; i++) {
-        const x = b.x + 16 + i * 7.5;
-        ctx.lineTo(x, i % 2 ? 103 : 115);
+        const x = b.x + 16 + i * (b.w - 32) / 12;
+        ctx.lineTo(x, i % 2 ? bandY + 3 : bandY + 15);
       }
       ctx.stroke();
+      // slider track ticks
+      ctx.strokeStyle = 'rgba(60,42,20,.4)'; ctx.lineWidth = 1.2;
+      for (let i = 0; i <= 10; i++) {
+        const x = b.x + 16 + (b.w - 32) * i / 10;
+        ctx.beginPath(); ctx.moveTo(x, bandY + bandH + 1); ctx.lineTo(x, bandY + bandH + 5); ctx.stroke();
+      }
       // slider knob
       const kx = b.x + 16 + (rheoR / E.RMAX) * (b.w - 32);
-      ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(ctx, kx - 4, 92, 12, 30, 4); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, 88, 118, [[0, '#f0d18a'], [1, '#a87a36']]);
-      rrect(ctx, kx - 6, 87, 12, 28, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; rrect(ctx, kx - 5, bandY - 5, 12, 30, 4); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, bandY - 9, bandY + 21, [[0, '#f0d18a'], [1, '#a87a36']]);
+      rrect(ctx, kx - 7, bandY - 10, 14, 28, 5); ctx.fill();
       ctx.strokeStyle = '#3b2a12'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#a3371f'; ctx.beginPath(); ctx.arc(kx, 93, 2.8, 0, 7); ctx.fill();
+      ctx.fillStyle = '#a3371f'; ctx.beginPath(); ctx.arc(kx, bandY - 4, 2.8, 0, 7); ctx.fill();
     }
 
     function drawMeter(ctx, b, letter, value, max, unit) {
@@ -1470,18 +1523,19 @@
     }
 
     function drawResistor(ctx) {
-      const b = BOX.resistor;
+      const b = boxOf('resistor');
+      const cy = b.y + b.h / 2;
       body(ctx, b.x, b.y, b.w, b.h);
       ctx.strokeStyle = '#c9ad7d'; ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(b.x, 308); ctx.lineTo(b.x + 24, 308);
-      ctx.moveTo(b.x + b.w - 24, 308); ctx.lineTo(b.x + b.w, 308);
+      ctx.moveTo(b.x, cy); ctx.lineTo(b.x + 24, cy);
+      ctx.moveTo(b.x + b.w - 24, cy); ctx.lineTo(b.x + b.w, cy);
       ctx.stroke();
-      ctx.fillStyle = vgrad(ctx, 296, 320, [[0, '#f0dcb4'], [0.5, '#d9bf8e'], [1, '#b39462']]);
-      rrect(ctx, b.x + 24, 296, b.w - 48, 24, 11); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, cy - 12, cy + 12, [[0, '#f0dcb4'], [0.5, '#d9bf8e'], [1, '#b39462']]);
+      rrect(ctx, b.x + 24, cy - 12, b.w - 48, 24, 11); ctx.fill();
       ctx.strokeStyle = '#4b3620'; ctx.lineWidth = 1.5; ctx.stroke();
       [[0.24, '#7a4a1e'], [0.42, '#1b1a20'], [0.6, '#a3371f']].forEach(([f, col]) => {
-        ctx.fillStyle = col; ctx.fillRect(b.x + 24 + (b.w - 48) * f, 296, 5, 24);
+        ctx.fillStyle = col; ctx.fillRect(b.x + 24 + (b.w - 48) * f, cy - 12, 5, 24);
       });
     }
 
@@ -1513,35 +1567,36 @@
         ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(drag.x, drag.y); ctx.stroke();
         ctx.restore();
       }
-      const B = BOX;
-      withA(ctx, anim.source, B.source.x + B.source.w / 2, B.source.y + B.source.h / 2, () => {
+      const bs = boxOf('source'), bw = boxOf('switch'), br = boxOf('rheostat');
+      const ba = boxOf('ammeter'), bres = boxOf('resistor'), bv = boxOf('voltmeter');
+      withA(ctx, anim.source, bs.x + bs.w / 2, bs.y + bs.h / 2, () => {
         drawSource(ctx);
-        label(ctx, 'Источник 4,5 В', 116, 168, 16);
+        label(ctx, 'Источник 4,5 В', bs.x + bs.w / 2, bs.y + bs.h + 18, 15);
         drawTerm(ctx, 'source.p'); drawTerm(ctx, 'source.n');
       });
-      withA(ctx, anim.switch, B.switch.x + B.switch.w / 2, B.switch.y + B.switch.h / 2, () => {
+      withA(ctx, anim.switch, bw.x + bw.w / 2, bw.y + bw.h / 2, () => {
         drawSwitch(ctx);
-        label(ctx, 'Ключ', 242, 168, 16);
+        label(ctx, 'Ключ', bw.x + bw.w / 2, bw.y + bw.h + 18, 15);
         drawTerm(ctx, 'switch.a'); drawTerm(ctx, 'switch.b');
       });
-      withA(ctx, anim.rheostat, B.rheostat.x + B.rheostat.w / 2, B.rheostat.y + B.rheostat.h / 2, () => {
+      withA(ctx, anim.rheostat, br.x + br.w / 2, br.y + br.h / 2, () => {
         drawRheostat(ctx);
-        label(ctx, 'Реостат 0–10 Ом', 375, 172, 16);
+        label(ctx, 'Реостат 0–10 Ом', br.x + br.w / 2, br.y + br.h + 18, 15);
         drawTerm(ctx, 'rheostat.a'); drawTerm(ctx, 'rheostat.b');
       });
-      withA(ctx, anim.ammeter, B.ammeter.x + B.ammeter.w / 2, B.ammeter.y + B.ammeter.h / 2, () => {
-        drawMeter(ctx, B.ammeter, 'A', circ.short ? null : circ.current, 1.0, 'А');
-        label(ctx, 'Амперметр', 519, 192, 16);
+      withA(ctx, anim.ammeter, ba.x + ba.w / 2, ba.y + ba.h / 2, () => {
+        drawMeter(ctx, ba, 'A', circ.short ? null : circ.current, 1.0, 'А');
+        label(ctx, 'Амперметр', ba.x + ba.w / 2, ba.y + ba.h + 18, 15);
         drawTerm(ctx, 'ammeter.in'); drawTerm(ctx, 'ammeter.out');
       });
-      withA(ctx, anim.resistor, B.resistor.x + B.resistor.w / 2, B.resistor.y + B.resistor.h / 2, () => {
+      withA(ctx, anim.resistor, bres.x + bres.w / 2, bres.y + bres.h / 2, () => {
         drawResistor(ctx);
-        label(ctx, 'R1 = 5 Ом', 416, 352, 16);
+        label(ctx, 'R1 = 5 Ом', bres.x + bres.w / 2, bres.y + bres.h + 18, 15);
         drawTerm(ctx, 'resistor.a'); drawTerm(ctx, 'resistor.b');
       });
-      withA(ctx, anim.voltmeter, B.voltmeter.x + B.voltmeter.w / 2, B.voltmeter.y + B.voltmeter.h / 2, () => {
-        drawMeter(ctx, B.voltmeter, 'V', circ.voltage, 5.0, 'В');
-        label(ctx, 'Вольтметр', 236, 408, 16);
+      withA(ctx, anim.voltmeter, bv.x + bv.w / 2, bv.y + bv.h / 2, () => {
+        drawMeter(ctx, bv, 'V', circ.voltage, 5.0, 'В');
+        label(ctx, 'Вольтметр', bv.x + bv.w / 2, bv.y + bv.h + 18, 15);
         drawTerm(ctx, 'voltmeter.v1'); drawTerm(ctx, 'voltmeter.v2');
       });
       const vg = ctx.createRadialGradient(320, 240, 250, 320, 240, 500);
@@ -1568,6 +1623,18 @@
           drag = { from: t, x: p.x, y: p.y, moved: false, sx: p.x, sy: p.y };
           return;
         }
+        const dev = deviceAt(p);
+        if (dev) {
+          e.preventDefault();
+          try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+          selected = null; drag = null;
+          if (dev === 'rheostat' && p.y <= pos.rheostat.y + 44) {
+            rheoDrag = true; setRheoFromPoint(p);
+          } else {
+            move = { id: dev, ox: pos[dev].x - p.x, oy: pos[dev].y - p.y, sx: p.x, sy: p.y, moved: false };
+          }
+          return;
+        }
         let hit = -1, bd = 24;
         wires.forEach((w, i) => { const d = wireHit(w, p); if (d <= bd) { bd = d; hit = i; } });
         if (hit >= 0) {
@@ -1577,22 +1644,35 @@
           toast('Провод снят');
           return;
         }
-        const sw = BOX.switch;
-        if (p.x >= sw.x - 8 && p.x <= sw.x + sw.w + 8 && p.y >= sw.y - 8 && p.y <= sw.y + sw.h + 8) {
-          switchClosed = !switchClosed;
-          evalCircuit();
-          toast(switchClosed ? 'Ключ замкнут' : 'Ключ разомкнут');
-          return;
-        }
         selected = null; drag = null;
       });
       cv.addEventListener('pointermove', (e) => {
-        if (!drag) return;
         const p = worldPoint(cv, e);
+        if (rheoDrag) { setRheoFromPoint(p); return; }
+        if (move) {
+          if (!move.moved && Math.hypot(p.x - move.sx, p.y - move.sy) > 5) move.moved = true;
+          if (move.moved) {
+            const b = BOX[move.id];
+            pos[move.id].x = clamp(p.x + move.ox, 56, W - 56 - b.w);
+            pos[move.id].y = clamp(p.y + move.oy, 48, 432 - b.h);
+            updateTerms();
+          }
+          return;
+        }
+        if (!drag) return;
         drag.x = p.x; drag.y = p.y;
         if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 8) drag.moved = true;
       });
       function endPointer(e) {
+        if (rheoDrag) { rheoDrag = false; return; }
+        if (move) {
+          const m = move; move = null;
+          if (!m.moved && m.id === 'switch') {
+            switchClosed = !switchClosed;
+            evalCircuit();
+          }
+          return;
+        }
         if (!drag) return;
         const p = worldPoint(cv, e);
         const t = termAt(p, 30);
@@ -1602,8 +1682,9 @@
         drag = null;
       }
       cv.addEventListener('pointerup', endPointer);
-      cv.addEventListener('pointercancel', endPointer);
-      setStatus('Нажмите в меню приборы, чтобы расставить их на щите, затем соедините клеммы проводами.');
+      cv.addEventListener('pointercancel', () => { drag = null; move = null; rheoDrag = false; });
+      updateTerms();
+      setStatus('Приборы можно перетаскивать по щиту; ключ замыкается нажатием, ползунок реостата тянется мышкой или пальцем.');
       evalCircuit();
     }
 

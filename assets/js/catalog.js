@@ -27,7 +27,6 @@
     var ege = state.labs.filter(function (l) { return l.exam === "ЕГЭ"; }).length;
     grid.innerHTML =
       '<button class="exam-card' + (state.exam === "ОГЭ" ? " is-active" : "") + '" type="button" data-exam="ОГЭ">' +
-        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><use href="assets/icons.svg?v=20261221a#icon-oge"></use></svg></span>' +
         '<span class="exam-card__body">' +
           '<span class="exam-card__eyebrow">ОГЭ · задание №17</span>' +
           '<span class="exam-card__title">Экспериментальные задачи</span>' +
@@ -36,7 +35,6 @@
         '<span class="exam-card__meta"><span class="exam-card__count">' + oge + ' ' + plural(oge, "опыт", "опыта", "опытов") + '</span><span class="exam-card__go">Смотреть задания →</span></span>' +
       '</button>' +
       '<button class="exam-card' + (state.exam === "ЕГЭ" ? " is-active" : "") + '" type="button" data-exam="ЕГЭ">' +
-        '<span class="exam-card__icon" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><use href="assets/icons.svg?v=20261221a#icon-ege"></use></svg></span>' +
         '<span class="exam-card__body">' +
           '<span class="exam-card__eyebrow">ЕГЭ · задание №21</span>' +
           '<span class="exam-card__title">Экспериментальные задачи</span>' +
@@ -78,8 +76,8 @@
     var examClass = lab.exam === "ЕГЭ" ? "badge--ege" : "badge--oge";
     var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
     var iconId = {
-      friction: "mechanics",
-      electric: "electricity",
+      friction: "friction",
+      electric: "electric",
       density: "density",
       archimedes: "archimedes"
     }[lab.lab_type] || "mechanics";
@@ -92,9 +90,9 @@
           '<span class="badge badge--ready">Виртуальный опыт</span>' +
         '</div>' +
         '<h3 class="card__title">' +
-          '<svg class="card__icon" viewBox="0 0 16 16" aria-hidden="true">' +
-            '<use href="assets/icons.svg?v=20261221a#icon-' + iconId + '"></use>' +
-          '</svg><span>' + esc(lab.title) + '</span></h3>' +
+          '<span class="card__topic-icon" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261221b#icon-topic-' + iconId + '"></use></svg>' +
+          '</span><span>' + esc(lab.title) + '</span></h3>' +
         '<p class="card__summary">' + esc(lab.summary) + '</p>' +
         '<div class="card__foot">' +
           '<span>Собрать установку →</span>' +
