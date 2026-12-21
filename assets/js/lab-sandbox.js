@@ -317,6 +317,16 @@
 
   function mountPage(lab, mod) {
     renderHeader(lab);
+    const taskImg = $('task-hero-img');
+    if (taskImg) {
+      const taskArt = {
+        'electric-work': ['hero-task-electric.png', 'Герой держит светящуюся молнию и лампочку'],
+        density: ['hero-task-density.png', 'Герой рассматривает мензурку с цилиндром'],
+        archimedes: ['hero-task-archimedes.png', 'Герой держит сосуд с цилиндром и стрелками выталкивающей силы']
+      };
+      const art = taskArt[lab.id];
+      if (art) { taskImg.src = 'assets/' + art[0]; taskImg.alt = art[1]; }
+    }
     const cond = $('cond-body');
     if (cond) cond.innerHTML = (window.DP && DP.markdownToHtml) ? DP.markdownToHtml(lab.condition_md || '') : '';
     const theory = $('theory-body');
@@ -347,25 +357,30 @@
       host.innerHTML =
         '<label class="self-check__label" for="answer-input">' + esc(sc.label) + '</label>' +
         '<div class="self-check__row">' +
-          '<input id="answer-input" type="text" inputmode="decimal" placeholder="' + esc(sc.placeholder) + '" autocomplete="off">' +
+          '<div class="self-check__pair">' +
+            '<input id="answer-input" type="text" inputmode="decimal" placeholder="' + esc(sc.placeholder) + '" autocomplete="off" aria-label="Значение">' +
+            '<span class="self-check__pm" aria-hidden="true">±</span>' +
+            '<input id="answer-err" type="text" inputmode="decimal" placeholder="' + esc(sc.errPlaceholder || 'погрешность') + '" autocomplete="off" aria-label="Абсолютная погрешность">' +
+          '</div>' +
           '<button class="btn btn--small" type="button" id="answer-btn">Проверить</button>' +
         '</div>' +
         '<p class="self-check__result" id="answer-result" aria-live="polite"></p>';
     }
     const runCheck = () => {
-      const input = $('answer-input'), res = $('answer-result');
+      const input = $('answer-input'), errIn = $('answer-err'), res = $('answer-result');
       if (!input || !res) return;
-      const out = mod.check(input.value);
+      const out = mod.check(input.value, errIn ? errIn.value : '');
       res.textContent = out.msg;
       res.className = 'self-check__result ' + (out.ok ? 'is-ok' : 'is-warn');
-      setBuddy(out.ok ? 'heart' : 'hm', out.ok ? 'Верно! Ответ сошёлся — герой доволен.' : 'Пока не сходится: проверьте расчёт и единицы.');
+      setBuddy(out.ok ? 'heart' : 'hm', out.ok ? 'Верно! Ответ сошёлся — герой доволен.' : 'Пока не сходится: проверьте значение и погрешность.');
     };
     if ($('answer-btn')) $('answer-btn').addEventListener('click', runCheck);
-    if ($('answer-input')) {
-      $('answer-input').addEventListener('keydown', (e) => {
+    ['answer-input', 'answer-err'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); runCheck(); }
       });
-    }
+    });
 
     active = mod;
     journal = [];
@@ -648,16 +663,17 @@
       }
     }
 
-    function check(value) {
+    function check(value, err) {
       if (!hasRow('m') || !hasRow('V1') || !hasRow('V2')) {
         return { ok: false, msg: 'Сначала измерьте массу на весах и уровни воды V₁ (до погружения) и V₂ (после погружения).' };
       }
       const v = parseFloat(String(value).replace(',', '.'));
-      if (!isFinite(v)) return { ok: false, msg: 'Введите число, например 2,7.' };
-      if (Math.abs(v - D.RHO) <= 0.11) {
-        return { ok: true, msg: 'Верно! ρ = m / V = 54,0 / 20 = 2,7 г/см³ (с учётом погрешности ρ = 2,7 ± 0,3 г/см³).' };
-      }
-      return { ok: false, msg: 'Не сходится. Проверьте: ρ = m / V — разделите массу на объём.' };
+      const e = parseFloat(String(err).replace(',', '.'));
+      if (!isFinite(v)) return { ok: false, msg: 'Введите значение ρ, например 2,7.' };
+      if (Math.abs(v - D.RHO) > 0.11) return { ok: false, msg: 'Не сходится. Проверьте: ρ = m / V — разделите массу на объём.' };
+      if (!isFinite(e)) return { ok: false, msg: 'Значение ρ верное. Теперь введите абсолютную погрешность Δρ, например 0,3.' };
+      if (Math.abs(e - 0.3) > 0.1) return { ok: false, msg: 'Погрешность не та: Δρ ≈ ε·ρ ≈ 0,3 г/см³ (допустимо 0,2–0,4).' };
+      return { ok: true, msg: 'Верно! ρ = (2,7 ± 0,3) г/см³: m = 54,0 г, V = V₂ − V₁ = 20 см³.' };
     }
 
     const solution =
@@ -725,7 +741,7 @@
           '<div class="slab-readout"><span>Весы · масса</span><strong id="ro-mass">0,0 г</strong></div>' +
           '<div class="slab-readout"><span>Мензурка · уровень</span><strong id="ro-vol">—</strong></div>' +
         '</div>',
-      selfCheck: { label: 'Ваш ответ ρ, г/см³', placeholder: 'например, 2,7' },
+      selfCheck: { label: 'Ваш ответ ρ, г/см³', placeholder: '2,7', errPlaceholder: '0,3' },
       theory: '<p><strong>Плотность вещества</strong> — отношение массы тела к его объёму: ρ = m / V.</p><p>Массу цилиндра измеряют на электронных весах: m = (54,0 ± 0,1) г (Δm = ±0,1 г). Объём тела находят мензуркой по разности уровней воды: <em>V = V₂ − V₁</em>, где V₁ — начальный уровень (до погружения), V₂ — уровень после полного погружения цилиндра; 1 мл = 1 см³, ΔV = ±2 см³.</p><p class="formula formula--block">ρ = m / (V₂ − V₁)</p><p>Относительная погрешность: ε = Δm/m + ΔV/V; абсолютная: Δρ = ε·ρ. Сначала измерьте V₁, затем опустите цилиндр и измерьте V₂ — объём V = V₂ − V₁ вычислите сами.</p>',
       solution: solution,
       menu: menu,
@@ -1087,16 +1103,17 @@
       addRow(AR.KEYS[i], AR.NAMES[i], fmt(AR.READ[i], 2) + ' Н', '±0,02 Н');
     }
 
-    function check(value) {
+    function check(value, err) {
       if (!AR.KEYS.every(hasRow)) {
         return { ok: false, msg: 'Сначала измерьте вес в воздухе и все три погружения: ¼, ½ и полностью.' };
       }
       const v = parseFloat(String(value).replace(',', '.'));
-      if (!isFinite(v)) return { ok: false, msg: 'Введите число, например 0,80.' };
-      if (Math.abs(v - 0.80) <= AR.DFA) {
-        return { ok: true, msg: 'Верно! F_A = P₀ − P_вод = 2,00 − 1,20 = 0,80 Н (±0,04 Н). Вывод: F_A прямо пропорциональна объёму погружённой части.' };
-      }
-      return { ok: false, msg: 'Не сходится. Проверьте: F_A = P₀ − P_вод; при полном погружении P_вод = 1,20 Н.' };
+      const e = parseFloat(String(err).replace(',', '.'));
+      if (!isFinite(v)) return { ok: false, msg: 'Введите значение F_A, например 0,80.' };
+      if (Math.abs(v - 0.80) > 0.04) return { ok: false, msg: 'Не сходится. Проверьте: F_A = P₀ − P_вод; при полном погружении P_вод = 1,20 Н.' };
+      if (!isFinite(e)) return { ok: false, msg: 'Значение F_A верное. Теперь введите погрешность ΔF_A, например 0,04.' };
+      if (Math.abs(e - 0.04) > 0.02) return { ok: false, msg: 'Погрешность не та: ΔF_A ≈ 0,04 Н (допустимо 0,02–0,06).' };
+      return { ok: true, msg: 'Верно! F_A = (0,80 ± 0,04) Н = P₀ − P_вод = 2,00 − 1,20.' };
     }
 
     const solution =
@@ -1158,7 +1175,7 @@
           '<div class="slab-readout"><span>Динамометр №1</span><strong id="ro-dyn">—</strong></div>' +
           '<div class="slab-readout"><span>Погружение</span><strong id="ro-stage">—</strong></div>' +
         '</div>',
-      selfCheck: { label: 'F_A при полном погружении, Н', placeholder: 'например, 0,80' },
+      selfCheck: { label: 'F_A при полном погружении, Н', placeholder: '0,80', errPlaceholder: '0,04' },
       theory: '<p><strong>Выталкивающая (архимедова) сила</strong> — разность веса тела в воздухе и в воде: F_A = P₀ − P_вод.</p><p>По закону Архимеда F_A = ρ_ж·g·V_погр: она пропорциональна объёму погружённой части тела. При погружении на ¼, ½ и полный объём F_A относится как 1 : 2 : 4.</p><p>Погрешности из условия: ΔP = ±0,02 Н, ΔF_A = ±0,04 Н (F_A = P₀ − P_вод).</p><p class="formula formula--block">F_A = P₀ − P_вод</p><p>Сначала измерьте вес цилиндра в воздухе P₀, затем три показания в воде — при ¼, ½ и полном погружении; выталкивающую силу для каждого случая вычислите сами.</p>',
       solution: solution,
       menu: menu,
@@ -1731,16 +1748,17 @@
       setStatus('Записано: I = 0,50 А (±0,02 А), U = 2,50 В (±0,1 В), t = 5 мин = 300 с. Вычислите A = U·I·t и проверьте себя.');
     }
 
-    function check(value) {
+    function check(value, err) {
       if (!hasRow('I') || !hasRow('U')) {
         return { ok: false, msg: 'Сначала выполните замер: соберите цепь, установите 0,50 А и нажмите «Замер».' };
       }
       const v = parseFloat(String(value).replace(',', '.'));
-      if (!isFinite(v)) return { ok: false, msg: 'Введите число в джоулях, например 375.' };
-      if (Math.abs(v - 375) <= 30) {
-        return { ok: true, msg: 'Верно! A = U · I · t = 2,50 · 0,50 · 300 = 375 Дж (с учётом погрешности A = 375 ± 30 Дж).' };
-      }
-      return { ok: false, msg: 'Не сходится. Проверьте: A = U · I · t, время 5 мин переведите в секунды.' };
+      const e = parseFloat(String(err).replace(',', '.'));
+      if (!isFinite(v)) return { ok: false, msg: 'Введите значение A в джоулях, например 375.' };
+      if (Math.abs(v - 375) > 30) return { ok: false, msg: 'Не сходится. Проверьте: A = U · I · t, время 5 мин переведите в секунды.' };
+      if (!isFinite(e)) return { ok: false, msg: 'Значение A верное. Теперь введите погрешность ΔA, например 30.' };
+      if (Math.abs(e - 30) > 10) return { ok: false, msg: 'Погрешность не та: ΔA ≈ 30 Дж (допустимо 20–40).' };
+      return { ok: true, msg: 'Верно! A = (375 ± 30) Дж: A = U · I · t = 2,50 · 0,50 · 300.' };
     }
 
     const schemeSvg =
@@ -1818,7 +1836,7 @@
           '<input id="rh" type="range" min="0" max="10" step="0.5" value="10" aria-label="Сопротивление реостата">' +
           '<p class="slab-hint" id="rh-hint">…</p>' +
         '</div>',
-      selfCheck: { label: 'Ваш ответ A, Дж', placeholder: 'например, 375' },
+      selfCheck: { label: 'Ваш ответ A, Дж', placeholder: '375', errPlaceholder: '30' },
       theory: '<p><strong>Закон Ома для участка цепи:</strong> I = U / R. В последовательной цепи ток одинаков на всех участках, а общее сопротивление равно сумме: R = R1 + Rреостата (R1 = 5 Ом, реостат 0–10 Ом).</p><p class="formula formula--block">I = ε / (R1 + R) · U = I·R1</p><p>При R = 4 Ом: I = 4,5 / (5 + 4) = 0,50 А, U = 0,50 · 5 = 2,50 В. Вольтметр включают параллельно R1, амперметр — последовательно.</p><p><strong>Работа электрического тока:</strong> A = U·I·t; время t = 5 мин = 300 с.</p><p class="formula formula--block">A = U · I · t</p><p>Погрешности из условия: ΔU = ±0,1 В, ΔI = ±0,02 А. Относительная погрешность ε = ΔU/U + ΔI/I, абсолютная ΔA = ε·A.</p>',
       solution: solution,
       menu: menu,

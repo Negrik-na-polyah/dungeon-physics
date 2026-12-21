@@ -35,9 +35,21 @@
 
   function cardHTML(lab, idx) {
     var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
+    var scenes = {
+      friction: ["rail", "block", "dyn"],
+      "electric-work": ["source", "switch", "meter"],
+      density: ["balance", "cylinder", "menzurka"],
+      archimedes: ["vessel", "cylinder", "dyn"]
+    };
+    var icons = (scenes[lab.id] || ["block"]).map(function (name) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons-lab.svg?v=20261221b#lab-' + name + '"></use></svg>';
+    }).join("");
     return (
       '<a class="hall-door" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
-        '<span class="hall-door__arch"><span class="hall-door__num">Зал ' + (idx + 1) + '</span></span>' +
+        '<span class="hall-door__arch">' +
+          '<span class="hall-door__scene" aria-hidden="true">' + icons + '</span>' +
+          '<span class="hall-door__num">Зал ' + (idx + 1) + '</span>' +
+        '</span>' +
         '<span class="hall-door__title">' + esc(lab.title) + '</span>' +
         '<span class="hall-door__meta">' + esc(lab.exam) + ' · ' + esc(num) + ' · ' + esc(lab.topic) + '</span>' +
         '<span class="hall-door__go">Открыть →</span>' +

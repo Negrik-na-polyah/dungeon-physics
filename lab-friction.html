@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261223b">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223c">
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
@@ -61,6 +61,7 @@
           <h1>Коэффициент трения скольжения</h1>
           <p class="exp-head__summary">Измерить коэффициент трения скольжения между бруском с тремя грузами и поверхностью рейки, используя два динамометра.</p>
           <p class="exp-head__fipi">Задание ФИПИ: <a class="fipi-link" href="https://phys-oge.sdamgia.ru/problem?id=23921" target="_blank" rel="noopener noreferrer">Тип 17 № 23921 <svg class="fipi-link__icon" viewBox="0 0 16 16" aria-hidden="true"><use href="assets/icons-ui.svg?v=20261221b#icon-external"></use></svg></a></p>
+          <figure class="task-hero" aria-hidden="true"><img id="task-hero-img" src="assets/hero-task-friction.png" width="96" height="96" alt=""></figure>
         </header>
 
         <nav class="lab-tabs" role="tablist" aria-label="Разделы опыта">
@@ -134,6 +135,18 @@
                 <tbody id="jbody"></tbody>
               </table>
               <p class="empty" id="jempty">Нажмите «Замер», когда динамометр покажет нужное значение.</p>
+            </div>
+            <div class="self-check" id="self-check">
+              <label class="self-check__label" for="answer-input">Ваш ответ μ (коэффициент трения)</label>
+              <div class="self-check__row">
+                <div class="self-check__pair">
+                  <input id="answer-input" type="text" inputmode="decimal" placeholder="0,25" autocomplete="off" aria-label="Коэффициент трения μ">
+                  <span class="self-check__pm" aria-hidden="true">±</span>
+                  <input id="answer-err" type="text" inputmode="decimal" placeholder="0,01" autocomplete="off" aria-label="Абсолютная погрешность Δμ">
+                </div>
+                <button class="btn btn--small" type="button" id="answer-btn">Проверить</button>
+              </div>
+              <p class="self-check__result" id="answer-result" aria-live="polite"></p>
             </div>
             <p class="lab-status" id="status" aria-live="polite">Соберите установку и измерьте: брусок к крючку → вес P; динамометр по рейке → сила трения F.</p>
             <a class="btn lab-answer-btn" href="#solution" data-goto-answer>Показать ответ →</a>
@@ -236,7 +249,7 @@
         </svg>
             <span class="brand__text">Dungeon Physics</span>
           </a>
-          <p>Виртуальные лаборатории по экспериментальной физике: собрать установку, провести измерения, получить ответ — в браузере, без оборудования.</p>
+          <p>Виртуальные лаборатории по физике: собрать установку, измерить и проверить ответ в браузере.</p>
         </div>
         <nav class="site-footer__nav" aria-label="Разделы сайта">
           <h2 class="site-footer__title">Разделы</h2>
@@ -246,12 +259,12 @@
         </nav>
         <div class="site-footer__about">
           <h2 class="site-footer__title">Статус</h2>
-          <p>В каталоге четыре виртуальных опыта: трение скольжения (ОГЭ №17 № 23921), работа электрического тока (ОГЭ №17 № 23966), плотность цилиндра (ОГЭ №17 № 23924) и выталкивающая сила (ОГЭ №17 № 23926).</p>
+          <p>Четыре зала ОГЭ №17: № 23921, 23966, 23924, 23926. ЕГЭ №21 — готовится.</p>
         </div>
       </div>
       <div class="site-footer__bottom">
-        <span>© 2026 Dungeon Physics — учебный проект по физике и информатике.</span>
-        <span>HTML · CSS · JavaScript, без фреймворков.</span>
+        <span>© 2026 Dungeon Physics · учебный проект</span>
+        <span>HTML · CSS · JS, без фреймворков</span>
       </div>
     </div>
   </footer>
@@ -719,6 +732,30 @@ function measure(){
 }
 document.getElementById('measure').addEventListener('click',measure);
 document.getElementById('clear').addEventListener('click',()=>{ st.journal.length=0; renderJournal(); setBuddy('empty','Журнал пуст: соберите установку и нажмите «Замер».'); statusEl.textContent='Журнал очищен.'; });
+function checkFriction(){
+  const input=document.getElementById('answer-input'), errIn=document.getElementById('answer-err'), res=document.getElementById('answer-result');
+  if(!input||!res) return;
+  const fr=st.journal.find(r=>r.name==='сила трения');
+  const wt=st.journal.slice().reverse().find(r=>r.name.indexOf('вес')===0);
+  let out;
+  const v=parseFloat(String(input.value).replace(',','.'));
+  const e=errIn?parseFloat(String(errIn.value).replace(',','.')):NaN;
+  if(!fr||!wt){ out={ok:false,msg:'Сначала измерьте вес бруска с грузами (динамометр №2) и силу трения (динамометр №1).'}; }
+  else if(!isFinite(v)){ out={ok:false,msg:'Введите значение μ, например 0,25.'}; }
+  else if(Math.abs(v-MU)>0.02){ out={ok:false,msg:'Не сходится. Проверьте: μ = Fтр / P — разделите силу трения на вес бруска с грузами.'}; }
+  else if(!isFinite(e)){ out={ok:false,msg:'Значение μ верное. Теперь введите абсолютную погрешность Δμ, например 0,01.'}; }
+  else if(Math.abs(e-0.01)>0.005){ out={ok:false,msg:'Погрешность не та: Δμ ≈ 0,01 (допустимо 0,006–0,014).'}; }
+  else {
+    const f=parseFloat(fr.val.replace(',','.')), p=parseFloat(wt.val.replace(',','.'));
+    out={ok:true,msg:'Верно! μ = (0,25 ± 0,01): Fтр / P = '+fmtN(MU*p,2)+' / '+fmtN(p,1)+' = 0,25.'};
+  }
+  res.textContent=out.msg;
+  res.className='self-check__result '+(out.ok?'is-ok':'is-warn');
+  setBuddy(out.ok?'heart':'hm',out.ok?'Верно! Ответ сошёлся — герой доволен.':'Пока не сходится: проверьте значение и погрешность.');
+}
+if(document.getElementById('answer-btn')) document.getElementById('answer-btn').addEventListener('click',checkFriction);
+['answer-input','answer-err'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkFriction(); } }); });
+
 window.addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); measure(); }
 });
