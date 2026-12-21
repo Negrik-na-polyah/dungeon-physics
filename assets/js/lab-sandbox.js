@@ -1,0 +1,1411 @@
+/* Dungeon Physics — свободные песочницы: электрика, плотность, Архимед.
+   Единый каркас страницы lab.html (условие → сцена → журнал → решение). */
+(function () {
+  'use strict';
+
+  const W = 640, H = 480, FLOOR = 392;
+  const FONT = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v, d = 1) => Number(v).toFixed(d).replace('.', ',');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ── Canvas helpers ─────────────────────────────── */
+
+  function hash(n) {
+    n = Math.imul(n ^ (n >>> 15), 2246822519);
+    n = Math.imul(n ^ (n >>> 13), 3266489917);
+    return (n ^ (n >>> 16)) >>> 0;
+  }
+  function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function vgrad(ctx, y0, y1, stops) {
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    stops.forEach((s) => g.addColorStop(s[0], s[1]));
+    return g;
+  }
+  function hgrad(ctx, x0, x1, stops) {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    stops.forEach((s) => g.addColorStop(s[0], s[1]));
+    return g;
+  }
+  function label(ctx, text, x, y, size = 16, color = '#f0e2c6', align = 'center', weight = 700) {
+    ctx.save();
+    ctx.font = weight + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(3, size * 0.26);
+    ctx.strokeStyle = 'rgba(8, 5, 3, .78)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+  function worldPoint(cv, e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+
+  /* ── Декорации: подземелье, факел, стол ─────────── */
+
+  function drawTorch(ctx, x, y, t) {
+    const fl = 0.5 + 0.5 * Math.sin(t * 0.011) + 0.25 * Math.sin(t * 0.027);
+    const rad = 205 + 18 * fl;
+    const g = ctx.createRadialGradient(x, y - 6, 10, x, y - 6, rad);
+    g.addColorStop(0, 'rgba(255,170,70,.30)');
+    g.addColorStop(0.45, 'rgba(255,150,60,.11)');
+    g.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y - 6, rad, 0, 7); ctx.fill();
+
+    ctx.fillStyle = '#3a2c20'; rrect(ctx, x - 16, y + 18, 32, 8, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,170,.22)'; ctx.fillRect(x - 14, y + 19, 28, 1.6);
+    ctx.fillStyle = vgrad(ctx, y + 2, y + 32, [[0, '#6a4a2a'], [1, '#3a2514']]);
+    rrect(ctx, x - 6, y + 4, 12, 26, 3); ctx.fill();
+    ctx.fillStyle = '#9a8f7a'; ctx.fillRect(x - 7, y + 12, 14, 3.4); ctx.fillRect(x - 7, y + 24, 14, 3.4);
+    ctx.fillStyle = hgrad(ctx, x - 13, x + 13, [[0, '#5a5348'], [0.5, '#cfc7b4'], [1, '#4a443a']]);
+    rrect(ctx, x - 13, y - 2, 26, 10, 3); ctx.fill();
+
+    const fh = 26 + fl * 12, sway = Math.sin(t * 0.008) * 2.4;
+    ctx.fillStyle = 'rgba(255,110,36,.88)';
+    ctx.beginPath(); ctx.moveTo(x - 9, y + 1);
+    ctx.bezierCurveTo(x - 14, y - 9, x - 6, y - 15, x - 1 + sway, y - fh * 0.85);
+    ctx.bezierCurveTo(x + 5, y - 15, x + 13, y - 9, x + 9, y + 1);
+    ctx.quadraticCurveTo(x, y + 6, x - 9, y + 1); ctx.fill();
+    ctx.fillStyle = 'rgba(255,190,80,.95)';
+    ctx.beginPath(); ctx.moveTo(x - 5, y + 1);
+    ctx.bezierCurveTo(x - 8, y - 7, x - 2, y - 10, x + sway, y - fh * 0.6);
+    ctx.bezierCurveTo(x + 3, y - 10, x + 8, y - 7, x + 5, y + 1);
+    ctx.quadraticCurveTo(x, y + 5, x - 5, y + 1); ctx.fill();
+    ctx.fillStyle = 'rgba(255,250,225,.98)';
+    ctx.beginPath(); ctx.moveTo(x - 2.2, y + 1);
+    ctx.bezierCurveTo(x - 3.6, y - 4, x - 0.6, y - 6, x + sway * 0.6, y - fh * 0.36);
+    ctx.bezierCurveTo(x + 1.2, y - 6, x + 3.6, y - 4, x + 2.2, y + 1);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawWall(ctx) {
+    ctx.fillStyle = vgrad(ctx, 0, FLOOR, [[0, '#231710'], [1, '#120c08']]);
+    ctx.fillRect(0, 0, W, FLOOR);
+    const bh = 26, bw = 76;
+    for (let r = 0; r < Math.ceil(FLOOR / bh); r++) {
+      const y = r * bh, off = (r & 1) ? bw / 2 : 0;
+      for (let x = -bw + off; x < W; x += bw) {
+        const h = hash(r * 131 + x * 17);
+        ctx.fillStyle = ['#33221a', '#2c1c14', '#38241a'][h % 3];
+        rrect(ctx, x + 1.5, y + 1.5, bw - 3, bh - 3, 4); ctx.fill();
+        ctx.fillStyle = 'rgba(255,220,170,.06)'; ctx.fillRect(x + 4, y + 2.5, bw - 8, 1.6);
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 4, y + bh - 4.5, bw - 8, 1.8);
+        if (h % 11 === 0) {
+          ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(x + 14 + (h % 30), y + 6);
+          ctx.lineTo(x + 18 + (h % 30), y + 13);
+          ctx.lineTo(x + 15 + (h % 30), y + 20);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawTable(ctx) {
+    const top = FLOOR, edge = H - 14;
+    const g = ctx.createLinearGradient(0, top, 0, edge);
+    g.addColorStop(0, '#2c1d12'); g.addColorStop(0.35, '#4a311c'); g.addColorStop(1, '#6a4726');
+    ctx.fillStyle = g; ctx.fillRect(0, top, W, edge - top);
+    ctx.strokeStyle = 'rgba(0,0,0,.38)'; ctx.lineWidth = 2.4;
+    [top + 16, top + 34, top + 52].forEach((yy) => {
+      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+    });
+    for (let i = 0; i < 30; i++) {
+      const h = hash(i * 41 + 7);
+      const y = top + 5 + (h % (edge - top - 10));
+      const x = (h >> 4) % (W - 100);
+      const len = 34 + (h >> 3) % 100;
+      ctx.strokeStyle = 'rgba(20,10,4,' + (0.08 + ((h >> 6) % 5) * 0.03) + ')';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x + len * 0.3, y + (h % 3) - 1, x + len * 0.7, y - (h % 2), x + len, y + ((h % 2) ? 1 : -1));
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,228,185,.32)'; ctx.fillRect(0, top, W, 2.6);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, top + 2.6, W, 2);
+    ctx.fillStyle = '#1b110a'; ctx.fillRect(0, edge, W, H - edge);
+    ctx.fillStyle = 'rgba(255,210,150,.12)'; ctx.fillRect(0, edge, W, 1.6);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, H - 4, W, 4);
+  }
+
+  function drawWorkshop(ctx, t) {
+    drawWall(ctx);
+    drawTable(ctx);
+    drawTorch(ctx, 604, 150, t);
+    const vg = ctx.createRadialGradient(W * 0.42, H * 0.45, 150, W * 0.42, H * 0.45, 560);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,.55)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+
+  function bubble(ctx, text, x, y, size = 18) {
+    ctx.save();
+    ctx.font = '700 ' + size + 'px ' + FONT;
+    const tw = ctx.measureText(text).width;
+    const bw = tw + 20, bh = size + 12;
+    ctx.fillStyle = 'rgba(10,7,4,.5)'; rrect(ctx, x - 1, y + 2, bw, bh, 6); ctx.fill();
+    ctx.fillStyle = '#f3e8cc'; rrect(ctx, x, y, bw, bh, 6); ctx.fill();
+    ctx.strokeStyle = '#7a5a30'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#2c1f12'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + 10, y + bh / 2 + 1);
+    ctx.restore();
+  }
+
+  /* ── Оболочка страницы и журнал ─────────────────── */
+
+  let active = null;
+  let journal = [];
+  let toastTimer = 0;
+
+  function toast(msg) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+  function setStatus(msg) {
+    const el = $('status');
+    if (el) el.textContent = msg;
+  }
+  function setCaption(msg) {
+    const el = $('caption');
+    if (el) el.textContent = msg;
+  }
+  function renderJournal() {
+    const body = $('jbody');
+    if (!body) return;
+    body.innerHTML = '';
+    journal.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      const tdN = document.createElement('td'); tdN.textContent = String(i + 1);
+      const tdName = document.createElement('td'); tdName.textContent = r.name;
+      const tdVal = document.createElement('td');
+      const strong = document.createElement('strong'); strong.textContent = r.val;
+      tdVal.appendChild(strong);
+      const tdErr = document.createElement('td'); tdErr.textContent = r.err;
+      tr.append(tdN, tdName, tdVal, tdErr);
+      body.appendChild(tr);
+    });
+    const empty = $('jempty');
+    if (empty) empty.style.display = journal.length ? 'none' : '';
+  }
+  function hasRow(key) { return journal.some((r) => r.key === key); }
+  function addRow(key, name, val, err) {
+    if (hasRow(key)) { toast('Уже записано — очистите журнал, чтобы повторить.'); return false; }
+    journal.push({ key, name, val, err });
+    renderJournal();
+    setStatus('Записано: «' + name + '» = ' + val + ' (' + err + ').');
+    toast('Записано: ' + val);
+    return true;
+  }
+  function clearJournal() {
+    journal = [];
+    renderJournal();
+    const res = $('answer-result');
+    if (res) { res.textContent = ''; res.className = 'self-check__result'; }
+    setStatus('Журнал очищен.');
+  }
+
+  function showError(message) {
+    const loading = $('lab-loading'), err = $('lab-error'), root = $('lab-root');
+    if (loading) loading.hidden = true;
+    if (root) root.hidden = true;
+    if (err) err.hidden = false;
+    const text = $('lab-error-text');
+    if (text && message) text.textContent = message;
+  }
+
+  function fipiNumber(lab) {
+    const m = String(lab.fipi_task || '').match(/№\s*(\d+)/);
+    return m ? m[1] : String(lab.task_number || '').replace(/\D/g, '');
+  }
+
+  function renderHeader(lab) {
+    const num = fipiNumber(lab);
+    document.title = lab.title + ' — виртуальная лаборатория — Dungeon Physics';
+    const crumbExam = $('crumb-exam'), crumbTitle = $('crumb-title');
+    if (crumbExam) crumbExam.textContent = lab.exam + ' · № ' + lab.task_number;
+    if (crumbTitle) crumbTitle.textContent = lab.title;
+    const badges = $('lab-badges');
+    if (badges) {
+      badges.innerHTML =
+        '<span class="badge ' + (lab.exam === 'ЕГЭ' ? 'badge--ege' : 'badge--oge') + '">' + esc(lab.exam) + '</span>' +
+        '<span class="badge badge--num">№ ' + esc(num) + '</span>' +
+        '<span class="badge badge--topic">' + esc(lab.topic) + '</span>' +
+        '<span class="badge badge--ready">Виртуальный опыт</span>';
+    }
+    const title = $('lab-title'); if (title) title.textContent = lab.title;
+    const summary = $('lab-summary'); if (summary) summary.textContent = lab.summary || '';
+    const fipi = $('lab-fipi');
+    if (fipi) {
+      const host = lab.exam === 'ЕГЭ' ? 'phys-ege' : 'phys-oge';
+      const url = 'https://' + host + '.sdamgia.ru/problem?id=' + num;
+      fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
+        esc(lab.fipi_task || '—') +
+        ' <svg class="fipi-link__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<use href="assets/icons.svg?v=20261220b#icon-external"></use></svg></a>';
+    }
+  }
+
+  function mountPage(lab, mod) {
+    renderHeader(lab);
+    const cond = $('cond-body');
+    if (cond) cond.innerHTML = (window.DP && DP.markdownToHtml) ? DP.markdownToHtml(lab.condition_md || '') : '';
+    const eq = $('equip-list');
+    if (eq) {
+      eq.innerHTML = '';
+      (lab.equipment || []).forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        eq.appendChild(li);
+      });
+    }
+    const cv = $('cv');
+    const ctx = cv.getContext('2d');
+    cv.setAttribute('aria-label', mod.aria);
+    setCaption(mod.caption);
+    const jempty = $('jempty');
+    if (jempty) jempty.textContent = mod.jempty;
+    const controls = $('lab-controls');
+    if (controls) controls.innerHTML = mod.controlsHTML || '';
+    const solution = $('solution');
+    if (solution) solution.innerHTML = mod.solution;
+
+    const sc = mod.selfCheck;
+    const host = $('self-check');
+    if (host) {
+      host.innerHTML =
+        '<label class="self-check__label" for="answer-input">' + esc(sc.label) + '</label>' +
+        '<div class="self-check__row">' +
+          '<input id="answer-input" type="text" inputmode="decimal" placeholder="' + esc(sc.placeholder) + '" autocomplete="off">' +
+          '<button class="btn btn--small" type="button" id="answer-btn">Проверить</button>' +
+        '</div>' +
+        '<p class="self-check__result" id="answer-result" aria-live="polite"></p>';
+    }
+    const runCheck = () => {
+      const input = $('answer-input'), res = $('answer-result');
+      if (!input || !res) return;
+      const out = mod.check(input.value);
+      res.textContent = out.msg;
+      res.className = 'self-check__result ' + (out.ok ? 'is-ok' : 'is-warn');
+    };
+    if ($('answer-btn')) $('answer-btn').addEventListener('click', runCheck);
+    if ($('answer-input')) {
+      $('answer-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); runCheck(); }
+      });
+    }
+
+    active = mod;
+    journal = [];
+    renderJournal();
+    mod.bind(cv, ctx);
+
+    $('measure').addEventListener('click', () => { if (active) active.measure(); });
+    $('clear').addEventListener('click', clearJournal);
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyF' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = document.activeElement;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      e.preventDefault();
+      if (active) active.measure();
+    });
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      active.draw(now, dt);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    const loading = $('lab-loading');
+    if (loading) loading.hidden = true;
+    const root = $('lab-root');
+    if (root) root.hidden = false;
+  }
+
+  /* ══════════════════════════════════════════════════
+     Опыт «Плотность материала цилиндра» (№ 23924)
+     ══════════════════════════════════════════════════ */
+
+  function densityModule() {
+    const D = { M: 54.0, V: 20, DM: 0.1, DV: 2, RHO: 2.7, DRHO: 0.3 };
+    const CYL = { w: 58, h: 96 };
+    const BAL = { x: 176, panY: 276, panW: 196, bodyX: 62, bodyY: 316, bodyW: 228, bodyH: 70 };
+    const MEN = { x0: 416, x1: 536, top: 146, bottom: 390, cx: 476, water40: 300, water60: 260 };
+    const st = { state: 'table', cx: 330, cy: FLOOR - CYL.h / 2, drag: null };
+
+    function syncUI() {
+      const on = st.state === 'scale';
+      const inWater = st.state === 'water';
+      const roMass = $('ro-mass'), roVol = $('ro-vol');
+      if (roMass) roMass.textContent = on ? fmt(D.M, 1) + ' г' : '0,0 г';
+      if (roVol) roVol.textContent = inWater ? '60 мл' : '40 мл';
+    }
+
+    function placeOnScale() { st.state = 'scale'; st.cx = BAL.x; st.cy = BAL.panY - CYL.h / 2; }
+    function placeInWater() { st.state = 'water'; st.cx = MEN.cx; st.cy = MEN.bottom - 16 - CYL.h / 2; }
+
+    function hitCyl(p) {
+      return Math.abs(p.x - st.cx) <= CYL.w / 2 + 12 && Math.abs(p.y - st.cy) <= CYL.h / 2 + 12;
+    }
+
+    function drawBalance(ctx) {
+      ctx.fillStyle = 'rgba(0,0,0,.42)';
+      ctx.beginPath(); ctx.ellipse(BAL.x, FLOOR - 2, 118, 7, 0, 0, Math.PI * 2); ctx.fill();
+      // body
+      ctx.fillStyle = vgrad(ctx, BAL.bodyY, BAL.bodyY + BAL.bodyH, [[0, '#4a3624'], [0.5, '#2d2117'], [1, '#1e150e']]);
+      rrect(ctx, BAL.bodyX, BAL.bodyY, BAL.bodyW, BAL.bodyH, 10); ctx.fill();
+      ctx.strokeStyle = '#7b5a32'; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,225,180,.16)'; rrect(ctx, BAL.bodyX + 6, BAL.bodyY + 4, BAL.bodyW - 12, 5, 2); ctx.fill();
+      // display
+      ctx.fillStyle = '#2a1d12'; rrect(ctx, 98, 330, 156, 42, 5); ctx.fill();
+      ctx.strokeStyle = '#7b5a32'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = vgrad(ctx, 334, 368, [[0, '#f4ecd2'], [1, '#dfd2ad']]);
+      rrect(ctx, 102, 334, 148, 34, 3); ctx.fill();
+      label(ctx, st.state === 'scale' ? fmt(D.M, 1) + ' г' : '0,0 г', 176, 352, 24, '#2b1d12');
+      // pan
+      ctx.fillStyle = '#3a2b1c'; rrect(ctx, 158, 296, 36, 20, 3); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; rrect(ctx, 80, 290, 200, 8, 4); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 276, 292, [[0, '#d9b574'], [0.5, '#a8834a'], [1, '#6f5330']]);
+      rrect(ctx, 80, 276, 196, 16, 6); ctx.fill();
+      ctx.strokeStyle = '#4b3620'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,240,205,.4)'; ctx.fillRect(86, 279, 184, 2);
+    }
+
+    function drawMenzBack(ctx) {
+      ctx.fillStyle = 'rgba(0,0,0,.42)';
+      ctx.beginPath(); ctx.ellipse(MEN.cx, FLOOR - 2, 72, 6, 0, 0, Math.PI * 2); ctx.fill();
+      const sy = st.state === 'water' ? MEN.water60 : MEN.water40;
+      ctx.fillStyle = 'rgba(10,16,18,.72)'; rrect(ctx, MEN.x0 + 6, MEN.top + 10, MEN.x1 - MEN.x0 - 12, 230, 10); ctx.fill();
+      ctx.fillStyle = 'rgba(200,225,235,.12)'; rrect(ctx, MEN.x0, MEN.top, MEN.x1 - MEN.x0, 244, 12); ctx.fill();
+      ctx.fillStyle = 'rgba(79,127,138,.58)'; ctx.fillRect(MEN.x0 + 8, sy, MEN.x1 - MEN.x0 - 16, 384 - sy);
+    }
+
+    function drawMenzFront(ctx) {
+      const sy = st.state === 'water' ? MEN.water60 : MEN.water40;
+      // water tint over submerged objects
+      ctx.fillStyle = 'rgba(79,127,138,.28)';
+      ctx.fillRect(MEN.x0 + 8, sy, MEN.x1 - MEN.x0 - 16, 384 - sy);
+      // glass outline
+      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 3;
+      rrect(ctx, MEN.x0, MEN.top, MEN.x1 - MEN.x0, 244, 12); ctx.stroke();
+      // rim
+      ctx.fillStyle = 'rgba(12,8,6,.55)';
+      ctx.beginPath(); ctx.ellipse(MEN.cx, MEN.top, 60, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 2.6; ctx.stroke();
+      // surface line
+      ctx.strokeStyle = '#a8d4dd'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(MEN.x0 + 8, sy); ctx.lineTo(MEN.x1 - 8, sy); ctx.stroke();
+      // ticks and labels: 0..100 мл, 2 px per ml
+      ctx.strokeStyle = '#d8c08e';
+      for (let ml = 0; ml <= 100; ml += 10) {
+        const y = 380 - ml * 2;
+        const major = ml % 20 === 0;
+        ctx.lineWidth = major ? 1.8 : 1.2;
+        ctx.beginPath(); ctx.moveTo(major ? 508 : 518, y); ctx.lineTo(528, y); ctx.stroke();
+        if (major && ml > 0) label(ctx, String(ml), 548, y, 15, '#e6d1a8', 'left');
+      }
+    }
+
+    function drawCylinder(ctx, cx, cy, w, h, text) {
+      const x = cx - w / 2, y = cy - h / 2;
+      ctx.fillStyle = vgrad(ctx, y, y + h, [[0, '#c9cad4'], [0.18, '#a7a9b6'], [0.55, '#858795'], [1, '#565863']]);
+      rrect(ctx, x, y + 8, w, h - 8, 9); ctx.fill();
+      ctx.strokeStyle = '#1b1a20'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.30)'; rrect(ctx, x + w * 0.13, y + 18, w * 0.14, h - 30, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.20)'; rrect(ctx, x + w * 0.72, y + 16, w * 0.17, h - 26, 4); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, y, y + 18, [[0, '#dfe0e8'], [1, '#a9abb8']]);
+      ctx.beginPath(); ctx.ellipse(cx, y + 9, w * 0.5, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#26242b'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(cx, y + 9, w * 0.36, 6, 0, 0, Math.PI * 2); ctx.stroke();
+      label(ctx, text, cx, cy + 6, 19, '#f0e2c6');
+    }
+
+    function bind(cv, ctx) {
+      cv.addEventListener('pointerdown', (e) => {
+        const p = worldPoint(cv, e);
+        if (!hitCyl(p)) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+        st.drag = { ox: st.cx - p.x, oy: st.cy - p.y };
+        st.state = 'drag';
+        cv.classList.add('grab');
+        e.preventDefault();
+        syncUI();
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!st.drag) return;
+        const p = worldPoint(cv, e);
+        st.cx = clamp(p.x + st.drag.ox, CYL.w / 2 + 4, W - CYL.w / 2 - 4);
+        st.cy = clamp(p.y + st.drag.oy, CYL.h / 2 + 20, FLOOR - CYL.h / 2);
+      });
+      function endDrag() {
+        if (!st.drag) return;
+        st.drag = null;
+        cv.classList.remove('grab');
+        if (st.cx >= 60 && st.cx <= 292 && st.cy >= 150 && st.cy <= 360) {
+          placeOnScale();
+          setStatus('Цилиндр на весах — нажмите «Замер», чтобы записать массу.');
+        } else if (st.cx >= 400 && st.cx <= 556 && st.cy >= 150 && st.cy <= 372) {
+          placeInWater();
+          setStatus('Цилиндр в мензурке — нажмите «Замер», чтобы записать объём V₂ − V₁.');
+        } else {
+          st.state = 'table';
+          st.cx = clamp(st.cx, 40, 600);
+          st.cy = FLOOR - CYL.h / 2;
+          setStatus('Цилиндр на столе. Положите его на весы или опустите в мензурку.');
+        }
+        syncUI();
+      }
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+      syncUI();
+    }
+
+    function draw(now) {
+      drawWorkshop(ctxRef, now);
+      drawBalance(ctxRef);
+      drawMenzBack(ctxRef);
+      drawCylinder(ctxRef, st.cx, st.cy, CYL.w, CYL.h, '№1');
+      drawMenzFront(ctxRef);
+    }
+    let ctxRef = null;
+
+    function measure() {
+      if (st.state === 'scale') {
+        addRow('m', 'масса цилиндра', fmt(D.M, 1) + ' г', '±0,1 г');
+      } else if (st.state === 'water') {
+        addRow('V', 'объём цилиндра V₂ − V₁', fmt(D.V, 0) + ' см³', '±2 см³');
+      } else {
+        toast('Поставьте цилиндр на весы или опустите в мензурку');
+      }
+    }
+
+    function check(value) {
+      if (!hasRow('m') || !hasRow('V')) {
+        return { ok: false, msg: 'Сначала измерьте массу на весах и объём в мензурке.' };
+      }
+      const v = parseFloat(String(value).replace(',', '.'));
+      if (!isFinite(v)) return { ok: false, msg: 'Введите число, например 2,7.' };
+      if (Math.abs(v - D.RHO) <= 0.11) {
+        return { ok: true, msg: 'Верно! ρ = m / V = 54,0 / 20 = 2,7 г/см³ (с учётом погрешности ρ = 2,7 ± 0,3 г/см³).' };
+      }
+      return { ok: false, msg: 'Не сходится. Проверьте: ρ = m / V — разделите массу в граммах на объём в см³.' };
+    }
+
+    const solution =
+      '<article class="solution-sheet" id="solution">' +
+        '<div class="solution-head"><span class="badge badge--oge">ОГЭ</span><span class="badge badge--num">№ 23924</span><span class="badge badge--topic">Молекулярная физика</span><span class="badge badge--ready">Виртуальный опыт</span></div>' +
+        '<h3 class="solution-title">Плотность материала цилиндра</h3>' +
+        '<p class="solution-lead">Правильная сборка установок, измерения и полное решение задания ОГЭ №17 № 23924.</p>' +
+        '<div class="solution-steps">' +
+          '<section class="solution-step"><h4><span>1</span> Правильная сборка установок</h4>' +
+            '<div class="solution-figure">' +
+              '<svg viewBox="0 0 760 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Правильная сборка: весы с цилиндром и мензурка с водой">' +
+                '<rect x="1" y="1" width="758" height="298" stroke="#8b6a3e" stroke-width="1"/>' +
+                '<text x="24" y="32" fill="#4b3620" font-family="monospace" font-size="13">1. Масса цилиндра на весах</text>' +
+                '<rect x="78" y="228" width="210" height="14" rx="3" fill="#2a1d12" stroke="#4b3620" stroke-width="1.4"/>' +
+                '<rect x="96" y="186" width="174" height="44" rx="6" fill="#2a1d12" stroke="#4b3620" stroke-width="1.5"/>' +
+                '<rect x="110" y="195" width="146" height="28" rx="3" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
+                '<text x="183" y="216" text-anchor="middle" fill="#2b1d12" font-family="monospace" font-size="20">54,0 г</text>' +
+                '<rect x="78" y="170" width="210" height="16" rx="4" fill="#4a3624" stroke="#4b3620" stroke-width="1.4"/>' +
+                '<rect x="160" y="104" width="46" height="66" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2"/><ellipse cx="183" cy="106" rx="23" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="183" y="146" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№1</text>' +
+                '<text x="184" y="284" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">m = (54,0 ± 0,1) г</text>' +
+                '<text x="500" y="32" fill="#4b3620" font-family="monospace" font-size="13">2. Объём цилиндра мензуркой</text>' +
+                '<rect x="512" y="74" width="108" height="198" rx="8" fill="rgba(180,210,220,.15)" stroke="#8b6a3e" stroke-width="2.2"/>' +
+                '<rect x="520" y="176" width="92" height="92" fill="#4f7f8a" opacity=".55"/><path d="M520 176H612" stroke="#52707a" stroke-width="1.6"/>' +
+                '<g stroke="#8b6a3e" stroke-width="1"><path d="M588 90h22M588 110h14M588 130h22M588 150h14M588 170h22M588 190h14M588 210h22M588 230h14M588 250h22"/></g>' +
+                '<g font-family="monospace" font-size="11" fill="#4b3620"><text x="636" y="96">100</text><text x="636" y="136">80</text><text x="636" y="176">60</text><text x="636" y="216">40</text><text x="636" y="256">20</text></g>' +
+                '<rect x="540" y="184" width="30" height="84" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="555" cy="186" rx="15" ry="4" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.2"/><path d="M555 184V92" stroke="#8b6a3e" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+                '<text x="555" y="292" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">V = V₂ − V₁ = 60 − 40 = 20 см³</text>' +
+              '</svg>' +
+            '</div>' +
+            '<p><strong>Для массы:</strong> электронные весы и цилиндр №1 на чаше весов. <strong>Для объёма:</strong> мензурка с водой и цилиндр №1: измеряют начальный объём воды V₁, затем опускают цилиндр и измеряют V₂.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>2</span> Формула для расчёта</h4>' +
+            '<p>Плотность — отношение массы тела к его объёму:</p>' +
+            '<p class="formula formula--block">ρ = m / V</p>' +
+            '<p>Объём цилиндра находят по разности уровней воды в мензурке: <em>V = V₂ − V₁</em>; 1 мл = 1 см³.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>3</span> Результаты измерений</h4>' +
+            '<div class="table-wrap"><table><thead><tr><th>Измеряемая величина</th><th>Прибор</th><th>Результат с погрешностью</th></tr></thead><tbody>' +
+              '<tr><td>Масса цилиндра m</td><td>Весы, Δ = ±0,1 г</td><td><strong>(54,0 ± 0,1) г</strong></td></tr>' +
+              '<tr><td>Объём цилиндра V = V₂ − V₁</td><td>Мензурка, Δ = ±2 см³</td><td><strong>(20 ± 2) см³</strong></td></tr>' +
+            '</tbody></table></div>' +
+            '<p class="solution-hint">В опыте: V₁ = 40 мл, V₂ = 60 мл, поэтому V = 60 − 40 = 20 мл = 20 см³.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>4</span> Вычисление плотности</h4>' +
+            '<p class="formula formula--block">ρ = m / V = 54,0 / 20 = 2,7 г/см³ = 2700 кг/м³</p>' +
+            '<p>Относительная погрешность:</p>' +
+            '<p class="formula formula--block">ε = Δm / m + ΔV / V = 0,1 / 54,0 + 2 / 20 ≈ 0,002 + 0,10 = 0,102 ≈ 10,2 %</p>' +
+            '<p>Абсолютная погрешность плотности:</p>' +
+            '<p class="formula formula--block">Δρ = ε · ρ ≈ 0,102 · 2,7 ≈ 0,28 ≈ 0,3 г/см³</p>' +
+          '</section>' +
+          '<section class="solution-step solution-step--answer"><h4><span>5</span> Ответ</h4>' +
+            '<p class="solution-answer">ρ = 2,7 г/см³ <span>(2700 кг/м³; с учётом погрешности ρ = 2,7 ± 0,3 г/см³)</span></p>' +
+            '<p>Материал цилиндра №1 имеет плотность <strong>2,7 г/см³</strong> — это алюминий.</p>' +
+          '</section>' +
+        '</div>' +
+        '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23924; погрешности взяты из условия (±0,1 г и ±2 см³).</p><a class="btn" href="#lab">↑ К опыту</a></div>' +
+      '</article>';
+
+    return {
+      aria: 'Стол: электронные весы, мензурка с водой и цилиндр №1',
+      caption: 'Положите цилиндр №1 на чашу весов и нажмите «Замер» — в журнал запишется масса. Опустите цилиндр в мензурку с водой и снова «Замер» — запишется объём V₂ − V₁.',
+      jempty: 'Нажмите «Замер», когда цилиндр лежит на весах или опущен в мензурку.',
+      controlsHTML:
+        '<div class="slab-readouts">' +
+          '<div class="slab-readout"><span>Весы · масса</span><strong id="ro-mass">0,0 г</strong></div>' +
+          '<div class="slab-readout"><span>Мензурка · уровень</span><strong id="ro-vol">40 мл</strong></div>' +
+        '</div>',
+      selfCheck: { label: 'Ваш ответ ρ, г/см³', placeholder: 'например, 2,7' },
+      solution: solution,
+      bind: function (cv, ctx) { ctxRef = ctx; bind(cv, ctx); },
+      draw: draw,
+      measure: measure,
+      check: check
+    };
+  }
+
+  /* ══════════════════════════════════════════════════
+     Опыт «Выталкивающая сила» (№ 23926)
+     ══════════════════════════════════════════════════ */
+
+  function archimedesModule() {
+    const AR = {
+      P0: 2.00, DP: 0.02, DFA: 0.04,
+      READ: [2.00, 1.80, 1.60, 1.20],
+      SURF: [300, 294, 288, 276],
+      CY: [192, 273, 288, 342],   // центр цилиндра при 0, ¼, ½, полном
+      LABEL: ['в воздухе', '¼ объёма', '½ объёма', 'полностью'],
+      NAMES: ['вес в воздухе P₀', 'вес в воде · ¼ объёма', 'вес в воде · ½ объёма', 'вес в воде · полностью'],
+      KEYS: ['p0', 'pw1', 'pw2', 'pw3']
+    };
+    const CYL = { w: 42, h: 84 };
+    const HOOK = { x: 300, y: 150 };
+    const VES = { x0: 180, x1: 420, rim: 242, bottom: 388 };
+    const st = { attached: false, stage: 0, cx: 530, cy: FLOOR - CYL.h / 2, drag: null };
+
+    function reading() { return st.attached ? AR.READ[st.stage] : 0; }
+
+    function syncUI() {
+      const roDyn = $('ro-dyn'), roStage = $('ro-stage');
+      if (roDyn) roDyn.textContent = st.attached ? fmt(reading(), 2) + ' Н' : '0,00 Н';
+      if (roStage) roStage.textContent = st.attached ? AR.LABEL[st.stage] : 'не подвешен';
+    }
+
+    function stageForBottom(bottom) {
+      if (bottom < 274.5) return 0;
+      if (bottom < 322.5) return 1;
+      if (bottom < 357) return 2;
+      return 3;
+    }
+
+    function snapAttached() { st.cx = HOOK.x; st.cy = AR.CY[st.stage]; }
+
+    function drawStand(ctx) {
+      ctx.fillStyle = 'rgba(0,0,0,.45)';
+      ctx.beginPath(); ctx.ellipse(106, FLOOR - 2, 68, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, FLOOR - 14, FLOOR, [[0, '#8a8578'], [0.5, '#5a564c'], [1, '#3a362e']]);
+      rrect(ctx, 40, FLOOR - 14, 132, 14, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,210,.35)'; ctx.fillRect(44, FLOOR - 13, 124, 1.6);
+      // rod
+      ctx.fillStyle = hgrad(ctx, 120, 132, [[0, '#3d3a34'], [0.45, '#c9c2b0'], [1, '#4a463e']]);
+      ctx.fillRect(120, 18, 12, 364);
+      // arm
+      ctx.fillStyle = vgrad(ctx, 16, 30, [[0, '#6f6a5e'], [0.35, '#c9c2b0'], [1, '#3f3b33']]);
+      rrect(ctx, 128, 16, 208, 12, 4); ctx.fill();
+      ctx.strokeStyle = '#2a2520'; ctx.lineWidth = 1.4; ctx.stroke();
+      // clamp
+      ctx.fillStyle = '#38342d'; rrect(ctx, 114, 12, 24, 26, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,210,.3)'; ctx.fillRect(117, 15, 18, 1.8);
+    }
+
+    function drawDynamometer(ctx, rd) {
+      // hanger from arm
+      ctx.strokeStyle = '#c9953f'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(300, 26); ctx.lineTo(300, 32); ctx.stroke();
+      ctx.beginPath(); ctx.arc(300, 36, 7, 0, Math.PI * 2); ctx.stroke();
+      // body
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(ctx, 280, 46, 48, 94, 9); ctx.fill();
+      ctx.fillStyle = hgrad(ctx, 276, 324, [[0, '#3b2f22'], [0.3, '#b08a52'], [0.55, '#d8b072'], [0.8, '#8f6c3c'], [1, '#38291a']]);
+      rrect(ctx, 276, 42, 48, 96, 9); ctx.fill();
+      ctx.strokeStyle = '#2f2112'; ctx.lineWidth = 2; ctx.stroke();
+      // face
+      ctx.fillStyle = vgrad(ctx, 50, 130, [[0, '#f9f0d8'], [1, '#e2d4b0']]);
+      rrect(ctx, 283, 50, 34, 80, 4); ctx.fill();
+      ctx.strokeStyle = '#6b5335'; ctx.lineWidth = 1.3; ctx.stroke();
+      // ticks
+      ctx.strokeStyle = '#3a2c1c';
+      for (let i = 0; i <= 20; i++) {
+        const y = 128 - i * (70 / 20);
+        const major = i % 4 === 0;
+        ctx.lineWidth = major ? 1.6 : 1;
+        ctx.beginPath(); ctx.moveTo(major ? 286 : 292, y); ctx.lineTo(300, y); ctx.stroke();
+      }
+      // pointer
+      const py = 128 - clamp(rd / 2.5, 0, 1) * 70;
+      ctx.fillStyle = '#d64a2e';
+      ctx.beginPath(); ctx.moveTo(316, py); ctx.lineTo(304, py - 3.6); ctx.lineTo(304, py + 3.6); ctx.closePath(); ctx.fill();
+      // stem and hook
+      ctx.fillStyle = vgrad(ctx, 138, 148, [[0, '#4a463e'], [0.5, '#b9b29f'], [1, '#4a463e']]);
+      rrect(ctx, 294, 138, 12, 8, 3); ctx.fill();
+      ctx.strokeStyle = '#c9953f'; ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.arc(300, 149, 5, Math.PI * 1.72, Math.PI * 2.78); ctx.stroke();
+    }
+
+    function drawVesselBack(ctx, sy) {
+      ctx.fillStyle = 'rgba(0,0,0,.42)';
+      ctx.beginPath(); ctx.ellipse(300, FLOOR - 2, 124, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(10,16,18,.72)';
+      rrect(ctx, VES.x0 + 6, VES.rim + 12, VES.x1 - VES.x0 - 12, VES.bottom - VES.rim - 16, 10); ctx.fill();
+      ctx.fillStyle = 'rgba(200,225,235,.12)';
+      rrect(ctx, VES.x0, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.fill();
+      ctx.fillStyle = 'rgba(79,127,138,.58)';
+      ctx.fillRect(VES.x0 + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
+    }
+
+    function drawVesselFront(ctx, sy) {
+      // water tint over the submerged object
+      ctx.fillStyle = 'rgba(79,127,138,.28)';
+      ctx.fillRect(VES.x0 + 8, sy, VES.x1 - VES.x0 - 16, 384 - sy);
+      // water surface
+      ctx.strokeStyle = '#a8d4dd'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(VES.x0 + 8, sy); ctx.lineTo(VES.x1 - 8, sy); ctx.stroke();
+      // glass outline
+      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 3;
+      rrect(ctx, VES.x0, VES.rim, VES.x1 - VES.x0, VES.bottom - VES.rim, 12); ctx.stroke();
+      // rim
+      ctx.fillStyle = 'rgba(12,8,6,.55)';
+      ctx.beginPath(); ctx.ellipse(300, VES.rim, 120, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d8c08e'; ctx.lineWidth = 2.6; ctx.stroke();
+    }
+
+    function drawCylinder(ctx, cx, cy) {
+      const w = CYL.w, h = CYL.h, x = cx - w / 2, y = cy - h / 2;
+      // top loop
+      ctx.strokeStyle = '#c9953f'; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.arc(cx, y, 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = vgrad(ctx, y, y + h, [[0, '#c9cad4'], [0.2, '#a7a9b6'], [0.55, '#858795'], [1, '#565863']]);
+      rrect(ctx, x, y + 6, w, h - 6, 8); ctx.fill();
+      ctx.strokeStyle = '#1b1a20'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.30)'; rrect(ctx, x + w * 0.14, y + 16, w * 0.15, h - 28, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.20)'; rrect(ctx, x + w * 0.72, y + 14, w * 0.16, h - 24, 4); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, y, y + 16, [[0, '#dfe0e8'], [1, '#a9abb8']]);
+      ctx.beginPath(); ctx.ellipse(cx, y + 7, w / 2, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#26242b'; ctx.lineWidth = 1.8; ctx.stroke();
+      label(ctx, '№3', cx, cy + 6, 17, '#f0e2c6');
+    }
+
+    let ctxRef = null;
+
+    function draw(now) {
+      const ctx = ctxRef;
+      drawWorkshop(ctx, now);
+      drawStand(ctx);
+      const sy = AR.SURF[st.attached ? st.stage : 0];
+      drawVesselBack(ctx, sy);
+      drawDynamometer(ctx, reading());
+      if (st.attached) {
+        ctx.strokeStyle = '#c9ad7d'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(HOOK.x, HOOK.y + 2); ctx.lineTo(st.cx, st.cy - CYL.h / 2); ctx.stroke();
+      }
+      drawCylinder(ctx, st.cx, st.cy);
+      drawVesselFront(ctx, sy);
+      bubble(ctx, fmt(reading(), 2) + ' Н', 342, 54, 19);
+      label(ctx, 'Погружение: ' + (st.attached ? AR.LABEL[st.stage] : 'не подвешен'), 300, 430, 19, '#f0e2c6');
+    }
+
+    function bind(cv, ctx) {
+      ctxRef = ctx;
+      cv.addEventListener('pointerdown', (e) => {
+        const p = worldPoint(cv, e);
+        if (Math.abs(p.x - st.cx) > CYL.w / 2 + 14 || Math.abs(p.y - st.cy) > CYL.h / 2 + 14) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+        st.drag = { ox: st.cx - p.x, oy: st.cy - p.y };
+        cv.classList.add('grab');
+        e.preventDefault();
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!st.drag) return;
+        const p = worldPoint(cv, e);
+        const ny = p.y + st.drag.oy;
+        if (st.attached) {
+          const bottom = clamp(ny + CYL.h / 2, 150, 392);
+          const next = stageForBottom(bottom);
+          if (next !== st.stage) { st.stage = next; syncUI(); }
+          snapAttached();
+        } else {
+          st.cx = clamp(p.x + st.drag.ox, CYL.w / 2 + 4, W - CYL.w / 2 - 4);
+          st.cy = clamp(ny, CYL.h / 2 + 20, FLOOR - CYL.h / 2);
+        }
+      });
+      function endDrag() {
+        if (!st.drag) return;
+        st.drag = null;
+        cv.classList.remove('grab');
+        if (!st.attached) {
+          const topX = st.cx, topY = st.cy - CYL.h / 2;
+          if (Math.hypot(topX - HOOK.x, topY - HOOK.y) < 76) {
+            st.attached = true;
+            st.stage = stageForBottom(st.cy + CYL.h / 2);
+            snapAttached();
+            setStatus('Цилиндр подвешен. Тяните его вниз: ¼ → ½ → полностью — и нажимайте «Замер».');
+          } else {
+            st.cx = clamp(st.cx, 40, 600);
+            st.cy = FLOOR - CYL.h / 2;
+            if (st.cx > 176 && st.cx < 444) st.cx = 480;
+            setStatus('Подвесьте цилиндр №3 к крючку динамометра №1 — поднесите его к крючку.');
+          }
+        }
+        syncUI();
+      }
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+      syncUI();
+    }
+
+    function measure() {
+      if (!st.attached) { toast('Сначала подвесьте цилиндр №3 к крючку динамометра №1'); return; }
+      const i = st.stage;
+      addRow(AR.KEYS[i], AR.NAMES[i], fmt(AR.READ[i], 2) + ' Н', '±0,02 Н');
+    }
+
+    function check(value) {
+      if (!AR.KEYS.every(hasRow)) {
+        return { ok: false, msg: 'Сначала измерьте вес в воздухе и все три погружения: ¼, ½ и полностью.' };
+      }
+      const v = parseFloat(String(value).replace(',', '.'));
+      if (!isFinite(v)) return { ok: false, msg: 'Введите число, например 0,80.' };
+      if (Math.abs(v - 0.80) <= AR.DFA) {
+        return { ok: true, msg: 'Верно! F_A = P₀ − P_вод = 2,00 − 1,20 = 0,80 Н (±0,04 Н). Вывод: F_A прямо пропорциональна объёму погружённой части.' };
+      }
+      return { ok: false, msg: 'Не сходится. Проверьте: F_A = P₀ − P_вод; при полном погружении P_вод = 1,20 Н.' };
+    }
+
+    const solution =
+      '<article class="solution-sheet" id="solution">' +
+        '<div class="solution-head"><span class="badge badge--oge">ОГЭ</span><span class="badge badge--num">№ 23926</span><span class="badge badge--topic">Гидростатика</span><span class="badge badge--ready">Виртуальный опыт</span></div>' +
+        '<h3 class="solution-title">Выталкивающая сила и объём погружения</h3>' +
+        '<p class="solution-lead">Правильная сборка установки, измерения и полное решение задания ОГЭ №17 № 23926.</p>' +
+        '<div class="solution-steps">' +
+          '<section class="solution-step"><h4><span>1</span> Правильная сборка установки</h4>' +
+            '<div class="solution-figure">' +
+              '<svg viewBox="0 0 760 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Правильная сборка: динамометр с цилиндром над сосудом с водой">' +
+                '<rect x="1" y="1" width="758" height="298" stroke="#8b6a3e" stroke-width="1"/>' +
+                '<text x="24" y="30" fill="#4b3620" font-family="monospace" font-size="13">1. Вес цилиндра в воздухе</text>' +
+                '<rect x="56" y="250" width="60" height="12" rx="3" fill="#3b2b1c" stroke="#4b3620" stroke-width="1.4"/><rect x="78" y="54" width="12" height="200" rx="4" fill="#4a3624" stroke="#4b3620" stroke-width="1.4"/><path d="M84 84H250" stroke="#7b5a32" stroke-width="5"/>' +
+                '<rect x="130" y="90" width="34" height="120" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="1.8"/><path d="M147 90v-6" stroke="#c9ad7d" stroke-width="2.4"/>' +
+                '<path d="M147 210V240" stroke="#c9ad7d" stroke-width="1.6"/><rect x="126" y="240" width="42" height="40" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><text x="147" y="264" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' +
+                '<text x="180" y="150" fill="#f0b15f" font-family="monospace" font-size="30">2,00 Н</text>' +
+                '<text x="147" y="300" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">P₀ = (2,00 ± 0,02) Н</text>' +
+                '<text x="420" y="30" fill="#4b3620" font-family="monospace" font-size="13">2. Вес цилиндра в воде (полное погружение)</text>' +
+                '<rect x="440" y="120" width="260" height="150" rx="8" fill="rgba(180,210,220,.15)" stroke="#8b6a3e" stroke-width="2"/>' +
+                '<rect x="448" y="160" width="244" height="104" fill="#4f7f8a" opacity=".55"/><path d="M448 160H692" stroke="#52707a" stroke-width="1.6"/>' +
+                '<path d="M452 100v60" stroke="#c9ad7d" stroke-width="1.6"/><rect x="430" y="160" width="44" height="88" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="452" cy="162" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="452" y="210" text-anchor="middle" fill="#f0e2c6" font-family="monospace" font-size="12">№3</text>' +
+                '<text x="452" y="300" text-anchor="middle" fill="#4b3620" font-family="monospace" font-size="13">P_вод = (1,20 ± 0,02) Н</text>' +
+              '</svg>' +
+            '</div>' +
+            '<p><strong>Сборка:</strong> штатив → динамометр №1 → цилиндр №3, подвешенный на нити к крючку динамометра; под цилиндром — сосуд с водой. Сначала измеряют вес в воздухе, затем цилиндр погружают на ¼, ½ и полностью.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>2</span> Формула выталкивающей силы</h4>' +
+            '<p>Выталкивающая (архимедова) сила равна разности веса тела в воздухе и в воде:</p>' +
+            '<p class="formula formula--block">F_A = P₀ − P_вод</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>3</span> Результаты измерений</h4>' +
+            '<div class="table-wrap"><table><thead><tr><th>Погружение</th><th>P в воздухе, Н</th><th>P в воде, Н</th><th>F_A = P₀ − P_вод, Н</th></tr></thead><tbody>' +
+              '<tr><td>¼ объёма</td><td>(2,00 ± 0,02)</td><td>(1,80 ± 0,02)</td><td><strong>(0,20 ± 0,04)</strong></td></tr>' +
+              '<tr><td>½ объёма</td><td>(2,00 ± 0,02)</td><td>(1,60 ± 0,02)</td><td><strong>(0,40 ± 0,04)</strong></td></tr>' +
+              '<tr><td>полностью</td><td>(2,00 ± 0,02)</td><td>(1,20 ± 0,02)</td><td><strong>(0,80 ± 0,04)</strong></td></tr>' +
+            '</tbody></table></div>' +
+            '<p class="solution-hint">Погрешности из условия: ΔP = ±0,02 Н, ΔF_A = ±0,04 Н.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>4</span> Вывод</h4>' +
+            '<p>При погружении на ¼ объёма F_A = 0,20 Н, на ½ — 0,40 Н, полностью — 0,80 Н. Значения относятся как 1 : 2 : 4, то есть как объёмы погружённой части.</p>' +
+            '<p class="formula formula--block">F_A ~ V_погр</p>' +
+            '<p>Выталкивающая сила прямо пропорциональна объёму погружённой части тела (и не зависит от материала и глубины при полном погружении).</p>' +
+          '</section>' +
+          '<section class="solution-step solution-step--answer"><h4><span>5</span> Ответ</h4>' +
+            '<p class="solution-answer">F_A(¼) = 0,20 Н · F_A(½) = 0,40 Н · F_A(полн) = 0,80 Н</p>' +
+            '<p>Выталкивающая сила прямо пропорциональна объёму погружённой части цилиндра.</p>' +
+          '</section>' +
+        '</div>' +
+        '<div class="solution-foot"><p class="solution-note">Сборка и расчёт соответствуют заданию № 23926; погрешности взяты из условия (±0,02 Н и ±0,04 Н).</p><a class="btn" href="#lab">↑ К опыту</a></div>' +
+      '</article>';
+
+    return {
+      aria: 'Стол: штатив с динамометром, цилиндр №3 и сосуд с водой',
+      caption: 'Подвесьте цилиндр №3 к крючку динамометра №1. Тяните цилиндр вниз: он остановится на ¼, ½ и полном погружении. «Замер» (F) записывает показание динамометра в журнал.',
+      jempty: 'Нажмите «Замер», когда цилиндр подвешен и находится в нужной точке погружения.',
+      controlsHTML:
+        '<div class="slab-readouts">' +
+          '<div class="slab-readout"><span>Динамометр №1</span><strong id="ro-dyn">0,00 Н</strong></div>' +
+          '<div class="slab-readout"><span>Погружение</span><strong id="ro-stage">не подвешен</strong></div>' +
+        '</div>',
+      selfCheck: { label: 'F_A при полном погружении, Н', placeholder: 'например, 0,80' },
+      solution: solution,
+      bind: function (cv, ctx) { bind(cv, ctx); },
+      draw: draw,
+      measure: measure,
+      check: check
+    };
+  }
+
+  /* ══════════════════════════════════════════════════
+     Опыт «Работа электрического тока» (№ 23966)
+     ══════════════════════════════════════════════════ */
+
+  function electricModule() {
+    const E = { EMF: 4.5, R1: 5, RMAX: 10, TARGET: 0.5, T: 300 };
+    const BOX = {
+      source: { x: 66, y: 90, w: 100, h: 58 },
+      switch: { x: 210, y: 94, w: 64, h: 52 },
+      rheostat: { x: 314, y: 86, w: 122, h: 64 },
+      ammeter: { x: 470, y: 72, w: 98, h: 96 },
+      resistor: { x: 356, y: 286, w: 120, h: 44 },
+      voltmeter: { x: 176, y: 286, w: 120, h: 96 }
+    };
+    const TERM = {
+      'source.p': { x: 66, y: 119, dev: 'source' },
+      'source.n': { x: 166, y: 119, dev: 'source' },
+      'switch.a': { x: 210, y: 120, dev: 'switch' },
+      'switch.b': { x: 274, y: 120, dev: 'switch' },
+      'rheostat.a': { x: 314, y: 118, dev: 'rheostat' },
+      'rheostat.b': { x: 436, y: 118, dev: 'rheostat' },
+      'ammeter.in': { x: 470, y: 120, dev: 'ammeter' },
+      'ammeter.out': { x: 568, y: 120, dev: 'ammeter' },
+      'resistor.a': { x: 356, y: 308, dev: 'resistor' },
+      'resistor.b': { x: 476, y: 308, dev: 'resistor' },
+      'voltmeter.v1': { x: 176, y: 334, dev: 'voltmeter' },
+      'voltmeter.v2': { x: 296, y: 334, dev: 'voltmeter' }
+    };
+    const SERIES_ORDER = 'источник → ключ → реостат → амперметр → R1 → источник';
+    let wires = [];
+    let selected = null;
+    let drag = null;
+    let switchClosed = false;
+    let rheoR = 10;
+    let circ = { loopOk: false, voltOk: false, short: false, current: null, voltage: null, seriesCount: 0, voltCount: 0 };
+    let ctxRef = null;
+
+    function termIds() { return Object.keys(TERM); }
+    function termAt(p, r) {
+      let best = null, bd = r;
+      for (const id of termIds()) {
+        const t = TERM[id], d = Math.hypot(p.x - t.x, p.y - t.y);
+        if (d <= bd) { bd = d; best = id; }
+      }
+      return best;
+    }
+    function wireGeom(a, b) {
+      const A = TERM[a], B = TERM[b];
+      const len = Math.hypot(B.x - A.x, B.y - A.y);
+      let cx, cy;
+      if (Math.abs(B.x - A.x) >= Math.abs(B.y - A.y)) {
+        cx = (A.x + B.x) / 2;
+        cy = (A.y + B.y) / 2 + Math.min(46, len * 0.12 + 10);
+      } else {
+        cx = (A.x + B.x) / 2 + Math.min(28, len * 0.1 + 8);
+        cy = (A.y + B.y) / 2;
+      }
+      return { A, B, cx, cy };
+    }
+    function wireHit(w, p) {
+      const g = wireGeom(w.a, w.b);
+      let best = 1e9;
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16, u = 1 - t;
+        const x = u * u * g.A.x + 2 * u * t * g.cx + t * t * g.B.x;
+        const y = u * u * g.A.y + 2 * u * t * g.cy + t * t * g.B.y;
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d < best) best = d;
+      }
+      return best;
+    }
+    function wiresAt(id) { return wires.filter((w) => w.a === id || w.b === id).length; }
+    function addWire(a, b) {
+      if (!a || !b || a === b) return false;
+      if (wires.some((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a))) {
+        toast('Эти клеммы уже соединены'); return false;
+      }
+      if (wiresAt(a) >= 2 || wiresAt(b) >= 2) {
+        toast('На клемме уже два провода — снимите лишний'); return false;
+      }
+      wires.push({ a, b });
+      evalCircuit();
+      return true;
+    }
+
+    function evalCircuit() {
+      const series = wires.filter((w) => TERM[w.a].dev !== 'voltmeter' && TERM[w.b].dev !== 'voltmeter');
+      const volt = wires.filter((w) => TERM[w.a].dev === 'voltmeter' || TERM[w.b].dev === 'voltmeter');
+      const short = wires.some((w) => (w.a === 'source.p' && w.b === 'source.n') || (w.a === 'source.n' && w.b === 'source.p'));
+      let loopOk = series.length === 5;
+      if (loopOk) {
+        const deg = {};
+        series.forEach((w) => { deg[w.a] = (deg[w.a] || 0) + 1; deg[w.b] = (deg[w.b] || 0) + 1; });
+        for (const id of termIds()) {
+          if (TERM[id].dev === 'voltmeter') continue;
+          if (deg[id] !== 1) { loopOk = false; break; }
+        }
+      }
+      if (loopOk) {
+        const devAdj = {};
+        for (const w of series) {
+          const da = TERM[w.a].dev, db = TERM[w.b].dev;
+          if (da === db) { loopOk = false; break; }
+          (devAdj[da] = devAdj[da] || []).push(db);
+          (devAdj[db] = devAdj[db] || []).push(da);
+        }
+        if (loopOk) {
+          const devs = ['source', 'switch', 'rheostat', 'ammeter', 'resistor'];
+          if (devs.some((d) => !devAdj[d] || devAdj[d].length !== 2)) loopOk = false;
+        }
+        if (loopOk) {
+          const seen = new Set(['source']);
+          const q = ['source'];
+          while (q.length) {
+            const d = q.pop();
+            for (const n of (devAdj[d] || [])) if (!seen.has(n)) { seen.add(n); q.push(n); }
+          }
+          if (seen.size !== 5) loopOk = false;
+        }
+      }
+      let voltOk = false, voltCount = 0;
+      const targets = [];
+      const vdeg = {};
+      for (const w of volt) {
+        if (TERM[w.a].dev === 'voltmeter') vdeg[w.a] = (vdeg[w.a] || 0) + 1;
+        if (TERM[w.b].dev === 'voltmeter') vdeg[w.b] = (vdeg[w.b] || 0) + 1;
+        if (TERM[w.a].dev === 'voltmeter' && TERM[w.b].dev === 'resistor') { targets.push(w.b); voltCount++; }
+        else if (TERM[w.b].dev === 'voltmeter' && TERM[w.a].dev === 'resistor') { targets.push(w.a); voltCount++; }
+      }
+      if (volt.length === 2 && vdeg['voltmeter.v1'] === 1 && vdeg['voltmeter.v2'] === 1 &&
+          voltCount === 2 && targets.includes('resistor.a') && targets.includes('resistor.b')) voltOk = true;
+
+      let current = null, voltage = null;
+      if (loopOk && !short) {
+        if (!switchClosed) { current = 0; voltage = voltOk ? 0 : null; }
+        else {
+          current = E.EMF / (E.R1 + rheoR);
+          voltage = voltOk ? current * E.R1 : null;
+        }
+      }
+      circ = { loopOk, voltOk, short, current, voltage, seriesCount: series.length, voltCount };
+      syncUI();
+    }
+
+    function syncUI() {
+      const qi = $('ro-i'), qu = $('ro-u'), qr = $('rh-val'), hint = $('rh-hint');
+      if (qi) qi.textContent = circ.short ? 'КЗ!' : (circ.current === null ? '—' : fmt(circ.current, 2) + ' А');
+      if (qu) qu.textContent = circ.voltage === null ? '—' : fmt(circ.voltage, 2) + ' В';
+      if (qr) qr.textContent = fmt(rheoR, 1) + ' Ом';
+      if (hint) {
+        let msg, ok = false;
+        if (circ.short) msg = 'Короткое замыкание — снимите провод между клеммами источника.';
+        else if (!circ.loopOk) msg = 'Цепь не собрана: проводов ' + circ.seriesCount + ' из 5 (' + SERIES_ORDER + ').';
+        else if (!circ.voltOk) msg = 'Цепь собрана. Подключите вольтметр параллельно R1: проводов ' + circ.voltCount + ' из 2.';
+        else if (!switchClosed) msg = 'Цепь собрана. Нажмите на ключ, чтобы замкнуть цепь.';
+        else if (Math.abs(circ.current - E.TARGET) > 0.003) msg = 'Ток ' + fmt(circ.current, 2) + ' А — ползунком реостата установите 0,50 А.';
+        else { msg = 'Ток 0,50 А установлен — нажмите «Замер».'; ok = true; }
+        hint.textContent = msg;
+        hint.className = 'slab-hint' + (ok ? ' is-ok' : '');
+      }
+    }
+
+    /* ── drawing ── */
+
+    function body(ctx, x, y, w, h, c1, c2) {
+      ctx.fillStyle = 'rgba(0,0,0,.42)'; rrect(ctx, x + 4, y + 5, w, h, 9); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, y, y + h, [[0, c1 || '#6a4a2a'], [0.5, c2 || '#3a2816'], [1, '#1c130c']]);
+      rrect(ctx, x, y, w, h, 9); ctx.fill();
+      ctx.strokeStyle = '#a07a44'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,235,195,.22)'; rrect(ctx, x + 5, y + 3, w - 10, 4, 2); ctx.fill();
+    }
+
+    function drawBoard(ctx) {
+      drawWall(ctx);
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; rrect(ctx, 40, 34, 568, 428, 12); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 28, 456, [[0, '#5b4024'], [0.5, '#3f2c17'], [1, '#2a1c0e']]);
+      rrect(ctx, 34, 28, 572, 428, 12); ctx.fill();
+      ctx.strokeStyle = '#8b6a3e'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,225,180,.18)'; rrect(ctx, 40, 34, 560, 8, 4); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 48, 442, [[0, '#26322a'], [0.5, '#1c2620'], [1, '#161e19']]);
+      rrect(ctx, 50, 44, 540, 404, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(230,225,200,.05)'; ctx.lineWidth = 1;
+      for (let x = 70; x < 590; x += 32) { ctx.beginPath(); ctx.moveTo(x, 46); ctx.lineTo(x, 446); ctx.stroke(); }
+      for (let y = 60; y < 446; y += 32) { ctx.beginPath(); ctx.moveTo(52, y); ctx.lineTo(588, y); ctx.stroke(); }
+      [[46, 40], [594, 40], [46, 444], [594, 444]].forEach(([x, y]) => {
+        ctx.fillStyle = '#c9ad7d'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
+        ctx.fillStyle = '#4b3620'; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill();
+      });
+    }
+
+    function drawWirePath(ctx, g) {
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(15,9,4,.85)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y); ctx.stroke();
+      ctx.strokeStyle = '#c98a34'; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,225,160,.55)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSource(ctx) {
+      const b = BOX.source;
+      body(ctx, b.x, b.y, b.w, b.h);
+      for (let i = 0; i < 2; i++) {
+        const bx = b.x + 18 + i * 38, by = b.y + 10, bw = 26, bh = 30;
+        ctx.fillStyle = vgrad(ctx, by, by + bh, [[0, '#e6d3aa'], [1, '#bba26f']]);
+        rrect(ctx, bx, by, bw, bh, 3); ctx.fill();
+        ctx.strokeStyle = '#4b3620'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#4b3620'; ctx.fillRect(bx + 8, by - 4, bw - 16, 5);
+        label(ctx, i === 0 ? '+' : '−', bx + bw / 2, by + 15, 18, '#2b1d12');
+      }
+      label(ctx, '4,5 В', b.x + b.w / 2, b.y + b.h - 9, 15, '#f0d9a8');
+    }
+
+    function drawSwitch(ctx) {
+      const b = BOX.switch;
+      body(ctx, b.x, b.y, b.w, b.h);
+      [b.x + 12, b.x + b.w - 12].forEach((x) => {
+        ctx.fillStyle = '#c9ad7d'; ctx.beginPath(); ctx.arc(x, 120, 5.5, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#3b2a12'; ctx.lineWidth = 1.6; ctx.stroke();
+      });
+      ctx.save();
+      ctx.translate(b.x + 12, 120);
+      ctx.rotate(switchClosed ? 0 : -0.6);
+      ctx.strokeStyle = '#e2c07a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(40, 0); ctx.stroke();
+      ctx.fillStyle = '#b3452c'; ctx.beginPath(); ctx.arc(40, 0, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#3b1b10'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRheostat(ctx) {
+      const b = BOX.rheostat;
+      body(ctx, b.x, b.y, b.w, b.h);
+      ctx.fillStyle = vgrad(ctx, 98, 118, [[0, '#f0dcb4'], [1, '#c9aa77']]);
+      rrect(ctx, b.x + 12, 100, b.w - 24, 18, 4); ctx.fill();
+      ctx.strokeStyle = '#7b5a32'; ctx.lineWidth = 1.4; ctx.stroke();
+      // coil
+      ctx.strokeStyle = '#c9a25c'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 12; i++) {
+        const x = b.x + 16 + i * 7.5;
+        ctx.lineTo(x, i % 2 ? 103 : 115);
+      }
+      ctx.stroke();
+      // slider knob
+      const kx = b.x + 16 + (rheoR / E.RMAX) * (b.w - 32);
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(ctx, kx - 4, 92, 12, 30, 4); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 88, 118, [[0, '#f0d18a'], [1, '#a87a36']]);
+      rrect(ctx, kx - 6, 87, 12, 28, 4); ctx.fill();
+      ctx.strokeStyle = '#3b2a12'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#a3371f'; ctx.beginPath(); ctx.arc(kx, 93, 2.8, 0, 7); ctx.fill();
+    }
+
+    function drawMeter(ctx, b, letter, value, max, unit) {
+      body(ctx, b.x, b.y, b.w, b.h);
+      ctx.fillStyle = vgrad(ctx, b.y + 8, b.y + b.h - 8, [[0, '#f6ecd4'], [1, '#e0d0ab']]);
+      rrect(ctx, b.x + 8, b.y + 8, b.w - 16, b.h - 16, 6); ctx.fill();
+      ctx.strokeStyle = '#8b6a3e'; ctx.lineWidth = 1.5; ctx.stroke();
+      const cx = b.x + b.w / 2, dcy = b.y + 48, r = 26;
+      ctx.strokeStyle = '#3b2a18'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, dcy, r, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      for (let i = 0; i <= 6; i++) {
+        const a = Math.PI * (1.15 + 0.7 * i / 6);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (r - 2), dcy + Math.sin(a) * (r - 2));
+        ctx.lineTo(cx + Math.cos(a) * (r - 8), dcy + Math.sin(a) * (r - 8));
+        ctx.stroke();
+      }
+      const frac = value === null ? 0 : clamp(value / max, 0, 1);
+      const a = (-60 + 120 * frac) * Math.PI / 180;
+      ctx.strokeStyle = '#a3371f'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, dcy);
+      ctx.lineTo(cx + Math.sin(a) * r * 0.85, dcy - Math.cos(a) * r * 0.85);
+      ctx.stroke();
+      ctx.fillStyle = '#3b2a18'; ctx.beginPath(); ctx.arc(cx, dcy, 3.6, 0, 7); ctx.fill();
+      label(ctx, letter, b.x + b.w - 20, b.y + 21, 15, '#7a5a30');
+      ctx.fillStyle = '#2b1d12'; rrect(ctx, b.x + 12, b.y + b.h - 28, b.w - 24, 20, 3); ctx.fill();
+      ctx.fillStyle = '#f0e2c6'; ctx.font = '700 16px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(value === null ? '—' : fmt(value, 2) + ' ' + unit, cx, b.y + b.h - 18);
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    }
+
+    function drawResistor(ctx) {
+      const b = BOX.resistor;
+      body(ctx, b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = '#c9ad7d'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(b.x, 308); ctx.lineTo(b.x + 24, 308);
+      ctx.moveTo(b.x + b.w - 24, 308); ctx.lineTo(b.x + b.w, 308);
+      ctx.stroke();
+      ctx.fillStyle = vgrad(ctx, 296, 320, [[0, '#f0dcb4'], [0.5, '#d9bf8e'], [1, '#b39462']]);
+      rrect(ctx, b.x + 24, 296, b.w - 48, 24, 11); ctx.fill();
+      ctx.strokeStyle = '#4b3620'; ctx.lineWidth = 1.5; ctx.stroke();
+      [[0.24, '#7a4a1e'], [0.42, '#1b1a20'], [0.6, '#a3371f']].forEach(([f, col]) => {
+        ctx.fillStyle = col; ctx.fillRect(b.x + 24 + (b.w - 48) * f, 296, 5, 24);
+      });
+    }
+
+    function drawTerm(ctx, id) {
+      const t = TERM[id];
+      if (selected === id) {
+        ctx.strokeStyle = 'rgba(255,200,90,.95)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(t.x, t.y, 13.5, 0, 7); ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(t.x - 2, t.y - 2, 1, t.x, t.y, 8);
+      g.addColorStop(0, '#f4e6bd'); g.addColorStop(0.6, '#c9a45c'); g.addColorStop(1, '#6a4a22');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(t.x, t.y, 7.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#2e1d0c'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = '#241708'; ctx.beginPath(); ctx.arc(t.x, t.y, 3.2, 0, 7); ctx.fill();
+    }
+
+    function draw(now) {
+      const ctx = ctxRef;
+      drawBoard(ctx);
+      wires.forEach((w) => drawWirePath(ctx, wireGeom(w.a, w.b)));
+      if (drag) {
+        const t = TERM[drag.from];
+        ctx.save();
+        ctx.setLineDash([7, 6]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(240,192,112,.95)';
+        ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(drag.x, drag.y); ctx.stroke();
+        ctx.restore();
+      }
+      drawSource(ctx);
+      drawSwitch(ctx);
+      drawRheostat(ctx);
+      drawMeter(ctx, BOX.ammeter, 'A', circ.short ? null : circ.current, 1.0, 'А');
+      drawMeter(ctx, BOX.voltmeter, 'V', circ.voltage, 5.0, 'В');
+      drawResistor(ctx);
+
+      label(ctx, 'Источник 4,5 В', 116, 168, 16);
+      label(ctx, 'Ключ', 242, 168, 16);
+      label(ctx, 'Реостат 0–10 Ом', 375, 172, 16);
+      label(ctx, 'Амперметр', 519, 192, 16);
+      label(ctx, 'R1 = 5 Ом', 416, 352, 16);
+      label(ctx, 'Вольтметр', 236, 408, 16);
+
+      termIds().forEach((id) => drawTerm(ctx, id));
+
+      const vg = ctx.createRadialGradient(320, 240, 250, 320, 240, 500);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,.28)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
+
+    function bind(cv, ctx) {
+      ctxRef = ctx;
+      const rh = $('rh');
+      if (rh) {
+        rh.value = String(rheoR);
+        rh.addEventListener('input', () => { rheoR = parseFloat(rh.value); evalCircuit(); });
+      }
+      cv.addEventListener('pointerdown', (e) => {
+        const p = worldPoint(cv, e);
+        const t = termAt(p, 28);
+        if (t) {
+          e.preventDefault();
+          if (selected && selected !== t) { addWire(selected, t); selected = null; drag = null; return; }
+          if (selected === t) { selected = null; return; }
+          try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+          drag = { from: t, x: p.x, y: p.y, moved: false, sx: p.x, sy: p.y };
+          return;
+        }
+        let hit = -1, bd = 24;
+        wires.forEach((w, i) => { const d = wireHit(w, p); if (d <= bd) { bd = d; hit = i; } });
+        if (hit >= 0) {
+          wires.splice(hit, 1);
+          selected = null; drag = null;
+          evalCircuit();
+          toast('Провод снят');
+          return;
+        }
+        const sw = BOX.switch;
+        if (p.x >= sw.x - 8 && p.x <= sw.x + sw.w + 8 && p.y >= sw.y - 8 && p.y <= sw.y + sw.h + 8) {
+          switchClosed = !switchClosed;
+          evalCircuit();
+          toast(switchClosed ? 'Ключ замкнут' : 'Ключ разомкнут');
+          return;
+        }
+        selected = null; drag = null;
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const p = worldPoint(cv, e);
+        drag.x = p.x; drag.y = p.y;
+        if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 8) drag.moved = true;
+      });
+      function endPointer(e) {
+        if (!drag) return;
+        const p = worldPoint(cv, e);
+        const t = termAt(p, 30);
+        if (t && t !== drag.from) { addWire(drag.from, t); selected = null; }
+        else if (!drag.moved) { selected = selected === drag.from ? null : drag.from; }
+        else { selected = null; }
+        drag = null;
+      }
+      cv.addEventListener('pointerup', endPointer);
+      cv.addEventListener('pointercancel', endPointer);
+      evalCircuit();
+    }
+
+    function measure() {
+      if (circ.short) { toast('Короткое замыкание — уберите провод между клеммами источника'); return; }
+      if (!circ.loopOk) { toast('Цепь не собрана: нужно 5 проводов по схеме'); return; }
+      if (!circ.voltOk) { toast('Подключите вольтметр параллельно резистору R1'); return; }
+      if (!switchClosed) { toast('Ключ разомкнут — нажмите на ключ'); return; }
+      if (circ.current === null || Math.abs(circ.current - E.TARGET) > 0.003) {
+        toast('Установите силу тока 0,50 А ползунком реостата'); return;
+      }
+      if (hasRow('I')) { toast('Измерения уже в журнале — очистите журнал, чтобы повторить.'); return; }
+      addRow('I', 'сила тока I', fmt(0.50, 2) + ' А', '±0,02 А');
+      addRow('U', 'напряжение U', fmt(2.50, 2) + ' В', '±0,1 В');
+      setStatus('Записано: I = 0,50 А (±0,02 А), U = 2,50 В (±0,1 В), t = 5 мин = 300 с. Вычислите A = U·I·t и проверьте себя.');
+    }
+
+    function check(value) {
+      if (!hasRow('I') || !hasRow('U')) {
+        return { ok: false, msg: 'Сначала выполните замер: соберите цепь, установите 0,50 А и нажмите «Замер».' };
+      }
+      const v = parseFloat(String(value).replace(',', '.'));
+      if (!isFinite(v)) return { ok: false, msg: 'Введите число в джоулях, например 375.' };
+      if (Math.abs(v - 375) <= 30) {
+        return { ok: true, msg: 'Верно! A = U · I · t = 2,50 · 0,50 · 300 = 375 Дж (с учётом погрешности A = 375 ± 30 Дж).' };
+      }
+      return { ok: false, msg: 'Не сходится. Проверьте: A = U · I · t, время 5 мин переведите в секунды.' };
+    }
+
+    const schemeSvg =
+      '<svg viewBox="0 0 940 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Электрическая схема: источник, ключ, реостат, амперметр, резистор R1 последовательно; вольтметр параллельно резистору">' +
+        '<rect x="1" y="1" width="938" height="438" stroke="#8b6a3e" stroke-width="1"/>' +
+        '<g stroke="#4b3620" stroke-width="3" stroke-linecap="round">' +
+          '<path d="M110 150H220M290 150H365M460 150H540M610 150H720M720 150V210M720 300V360M720 360H140M140 360V290M140 210V150"/>' +
+          '<path d="M720 200H850V250M850 330V340H720"/>' +
+        '</g>' +
+        '<g fill="#f0e0be" stroke="#4b3620" stroke-width="2">' +
+          '<rect x="105" y="235" width="70" height="55" rx="4"/><rect x="220" y="120" width="70" height="60" rx="4"/><rect x="365" y="120" width="95" height="60" rx="4"/><rect x="540" y="120" width="70" height="60" rx="4"/><rect x="685" y="240" width="70" height="48" rx="4"/><circle cx="850" cy="290" r="42"/>' +
+        '</g>' +
+        '<g fill="none" stroke="#33241a" stroke-width="2.4">' +
+          '<path d="M120 247v30M132 240v44M144 247v30M156 240v44M168 247v30"/>' +
+          '<path d="M232 150l30-16M262 134l16 16"/><circle cx="232" cy="150" r="4" fill="#33241a"/><circle cx="276" cy="150" r="4" fill="#33241a"/>' +
+          '<path d="M385 165l24-28M409 137l30 12"/><circle cx="409" cy="137" r="4" fill="#33241a"/>' +
+        '</g>' +
+        '<g font-family="Georgia,serif" font-size="20" fill="#33241a" text-anchor="middle">' +
+          '<text x="575" y="156">A</text><text x="850" y="298">V</text><text x="720" y="268" font-family="monospace" font-size="14">R1</text>' +
+        '</g>' +
+        '<g font-family="monospace" font-size="13" fill="#33241a">' +
+          '<text x="140" y="322">источник</text><text x="255" y="204">ключ</text><text x="412" y="204">реостат</text><text x="575" y="204">амперметр</text><text x="690" y="322">резистор R1</text><text x="818" y="358">вольтметр</text>' +
+        '</g>' +
+      '</svg>';
+
+    const solution =
+      '<article class="solution-sheet" id="solution">' +
+        '<div class="solution-head"><span class="badge badge--oge">ОГЭ</span><span class="badge badge--num">№ 23966</span><span class="badge badge--topic">Электродинамика</span><span class="badge badge--ready">Виртуальный опыт</span></div>' +
+        '<h3 class="solution-title">Работа электрического тока</h3>' +
+        '<p class="solution-lead">Правильная сборка цепи, измерения и полное решение задания ОГЭ №17 № 23966.</p>' +
+        '<div class="solution-steps">' +
+          '<section class="solution-step"><h4><span>1</span> Правильная сборка цепи</h4>' +
+            '<div class="solution-figure">' + schemeSvg + '</div>' +
+            '<p><strong>Последовательно:</strong> источник тока → ключ → реостат → амперметр → резистор R1. <strong>Вольтметр</strong> подключён параллельно резистору R1. Ключ замыкает цепь, ползунок реостата задаёт силу тока.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>2</span> Формула для расчёта</h4>' +
+            '<p>Работа электрического тока на участке цепи равна произведению напряжения на этом участке, силы тока и времени:</p>' +
+            '<p class="formula formula--block">A = U · I · t</p>' +
+            '<p>Время переводим в секунды: <em>t = 5 мин = 300 с</em>.</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>3</span> Результаты измерений</h4>' +
+            '<div class="table-wrap"><table><thead><tr><th>Измеряемая величина</th><th>Прибор</th><th>Результат с погрешностью</th></tr></thead><tbody>' +
+              '<tr><td>Сила тока I в цепи</td><td>Амперметр, Δ = ±0,02 А</td><td><strong>(0,50 ± 0,02) А</strong></td></tr>' +
+              '<tr><td>Напряжение U на резисторе R1</td><td>Вольтметр, Δ = ±0,1 В</td><td><strong>(2,50 ± 0,10) В</strong></td></tr>' +
+              '<tr><td>Время t</td><td>—</td><td><strong>5 мин = 300 с</strong></td></tr>' +
+            '</tbody></table></div>' +
+            '<p class="solution-hint">Резистор R1 = 5 Ом; при силе тока 0,50 А напряжение U = I·R1 = 2,5 В (в модели).</p>' +
+          '</section>' +
+          '<section class="solution-step"><h4><span>4</span> Вычисление работы тока</h4>' +
+            '<p class="formula formula--block">A = U · I · t = 2,50 · 0,50 · 300 = 375 Дж</p>' +
+            '<p>Относительная погрешность (время задано точно):</p>' +
+            '<p class="formula formula--block">ε = ΔU / U + ΔI / I = 0,10 / 2,50 + 0,02 / 0,50 = 0,04 + 0,04 = 0,08 = 8 %</p>' +
+            '<p>Абсолютная погрешность работы:</p>' +
+            '<p class="formula formula--block">ΔA = ε · A = 0,08 · 375 = 30 Дж</p>' +
+          '</section>' +
+          '<section class="solution-step solution-step--answer"><h4><span>5</span> Ответ</h4>' +
+            '<p class="solution-answer">A = 375 Дж <span>(≈ 3,8 · 10² Дж; с учётом погрешности A = 375 ± 30 Дж)</span></p>' +
+            '<p>Работа электрического тока, протекающего через резистор R1 за 5 минут при силе тока 0,5 А, равна <strong>375 Дж</strong>.</p>' +
+          '</section>' +
+        '</div>' +
+        '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23966; погрешности приборов взяты из условия (±0,1 В и ±0,02 А).</p><a class="btn" href="#lab">↑ К опыту</a></div>' +
+      '</article>';
+
+    return {
+      aria: 'Электрический щит: источник тока, ключ, реостат, амперметр, вольтметр, резистор R1 и провода',
+      caption: 'Соедините клеммы проводами: источник → ключ → реостат → амперметр → R1 → источник; вольтметр — параллельно R1. Нажмите на ключ, ползунком реостата установите 0,50 А и нажмите «Замер». Провод снимается нажатием на него.',
+      jempty: 'Нажмите «Замер», когда цепь собрана, ключ замкнут, вольтметр подключён, а амперметр показывает 0,50 А.',
+      controlsHTML:
+        '<div class="slab-readouts">' +
+          '<div class="slab-readout"><span>Амперметр · сила тока I</span><strong id="ro-i">—</strong></div>' +
+          '<div class="slab-readout"><span>Вольтметр · напряжение U</span><strong id="ro-u">—</strong></div>' +
+        '</div>' +
+        '<div class="slab-range">' +
+          '<label for="rh">Ползунок реостата: <strong id="rh-val">10,0 Ом</strong></label>' +
+          '<input id="rh" type="range" min="0" max="10" step="0.5" value="10" aria-label="Сопротивление реостата">' +
+          '<p class="slab-hint" id="rh-hint">…</p>' +
+        '</div>',
+      selfCheck: { label: 'Ваш ответ A, Дж', placeholder: 'например, 375' },
+      solution: solution,
+      bind: bind,
+      draw: draw,
+      measure: measure,
+      check: check
+    };
+  }
+
+  /* ── Dispatch ───────────────────────────────────── */
+
+  const MODULES = {
+    electric: electricModule,
+    density: densityModule,
+    archimedes: archimedesModule
+  };
+
+  function boot() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (!id) { window.location.replace('index.html'); return; }
+    fetch('data/labs.json', { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((data) => {
+        const lab = (data.labs || []).find((l) => l.id === id);
+        if (!lab) { showError('Опыт с идентификатором «' + id + '» не найден.'); return; }
+        if (lab.lab_type === 'friction') { window.location.replace('lab-friction.html'); return; }
+        const factory = MODULES[lab.lab_type];
+        if (!factory) { showError('Для этого опыта пока нет виртуальной лаборатории.'); return; }
+        mountPage(lab, factory());
+      })
+      .catch((err) => {
+        showError((err.message || 'Ошибка загрузки') + '. Если страница открыта из файла (file://), запустите локальный сервер: python3 -m http.server');
+      });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

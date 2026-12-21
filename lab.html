@@ -4,21 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Виртуальная лаборатория — Dungeon Physics</title>
-  <meta name="description" content="Виртуальная лаборатория Dungeon Physics: условие задания, сборка установки, измерения и ответ.">
+  <meta name="description" content="Виртуальная лаборатория Dungeon Physics: свободная песочница — соберите установку, проведите измерения, получите решение.">
   <meta name="theme-color" content="#15110e">
   <script>
-    try {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } catch (e) {}
+    try { document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
   </script>
   <link rel="icon" href="assets/favicon.svg?v=20261220a" type="image/svg+xml">
   <link rel="preload" href="assets/icons.svg?v=20261220b" as="image" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/pixelify-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/pixelify-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=20261220c">
-</head>
-<body>
-  <a class="skip-link" href="#lab-root">Перейти к заданию</a>
+  <link rel="stylesheet" href="assets/css/pixel.css?v=20261220b">
+  <link rel="stylesheet" href="assets/css/pixel-site.css?v=20261220d">
+  <link rel="stylesheet" href="assets/css/pixel-labs.css?v=20261221a">
 
-  <header class="site-header">
+  <style>
+    body.pixel-site .flab-canvas { position: relative; overflow: hidden; }
+    body.pixel-site .flab-canvas canvas { aspect-ratio: 4 / 3; cursor: grab; }
+    body.pixel-site .flab-canvas canvas.grab { cursor: grabbing; }
+    body.pixel-site .flab-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: 92%; text-align: center; line-height: 1.35; pointer-events: none; transition: opacity .2s; }
+    @media (max-width: 860px){ .measure-layout.flab-layout { grid-template-columns: minmax(0,1fr); } }
+  </style>
+</head>
+<body class="pixel-site">
+  <a class="skip-link" href="#lab">Перейти к опыту</a>
+
+<header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="Dungeon Physics — на главную">
         <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
@@ -70,36 +81,53 @@
           <p class="exp-head__fipi">Задание ФИПИ: <span id="lab-fipi"></span></p>
         </header>
 
-        <nav class="lab-steps" role="tablist" aria-label="Шаги виртуальной лаборатории">
-          <button class="lab-step is-active" type="button" role="tab" aria-selected="true" data-panel="condition">
-            <span class="lab-step__num">1</span><span class="lab-step__name">Условие</span>
-          </button>
-          <button class="lab-step" type="button" role="tab" aria-selected="false" data-panel="assembly">
-            <span class="lab-step__num">2</span><span class="lab-step__name">Сборка</span>
-          </button>
-          <button class="lab-step" type="button" role="tab" aria-selected="false" data-panel="measure">
-            <span class="lab-step__num">3</span><span class="lab-step__name">Измерения</span>
-          </button>
-          <button class="lab-step" type="button" role="tab" aria-selected="false" data-panel="answer">
-            <span class="lab-step__num">4</span><span class="lab-step__name">Ответ</span>
-          </button>
-        </nav>
+        <section class="exp-section exp-section--manuscript lab-condition">
+          <h2>Условие задания</h2>
+          <div class="prose" id="cond-body"></div>
+        </section>
+        <section class="exp-section">
+          <h2>Оборудование</h2>
+          <ul class="equipment-list" id="equip-list"></ul>
+        </section>
 
-        <section class="lab-window" data-panel="condition" id="panel-condition" role="tabpanel"></section>
-        <section class="lab-window" data-panel="assembly" id="panel-assembly" role="tabpanel" hidden></section>
-        <section class="lab-window" data-panel="measure" id="panel-measure" role="tabpanel" hidden></section>
-        <section class="lab-window" data-panel="answer" id="panel-answer" role="tabpanel" hidden></section>
+        <section class="measure-layout flab-layout" id="lab">
+          <div class="lab-stage">
+            <div class="lab-stage__top">
+              <span class="lab-badge">Свободная лаборатория</span>
+              <span class="lab-badge lab-badge--model">Виртуальный опыт</span>
+            </div>
+            <div class="flab-canvas">
+              <canvas id="cv" width="640" height="480" role="img" aria-label="Сцена опыта"></canvas>
+              <div class="flab-toast" id="toast" role="status" aria-live="polite"></div>
+            </div>
+            <div class="flab-actions">
+              <button class="btn btn--primary" type="button" id="measure">Замер <kbd>F</kbd></button>
+              <button class="btn btn--small" type="button" id="clear">Очистить журнал</button>
+            </div>
+            <div class="lab-stage__caption" id="caption"></div>
+          </div>
 
-        <div class="lab-foot">
-          <button class="btn" type="button" id="step-prev">← Назад</button>
-          <a class="btn" href="index.html">← Все задания</a>
-          <button class="btn btn--primary" type="button" id="step-next">Далее →</button>
-        </div>
+          <aside class="lab-panel">
+            <div id="lab-controls"></div>
+            <div class="lab-journal flab-journal">
+              <h3>Журнал измерений</h3>
+              <table>
+                <thead><tr><th>№</th><th>Величина</th><th>Показание</th><th>Δ</th></tr></thead>
+                <tbody id="jbody"></tbody>
+              </table>
+              <p class="empty" id="jempty">Нажмите «Замер», когда установка собрана и прибор показывает нужное значение.</p>
+            </div>
+            <div class="self-check" id="self-check"></div>
+            <p class="lab-status" id="status" aria-live="polite">Соберите установку и проведите измерения.</p>
+          </aside>
+        </section>
+
+        <div class="flab-solution" id="solution"></div>
       </article>
     </div>
   </main>
 
-  <footer class="site-footer">
+<footer class="site-footer">
     <div class="container">
       <div class="site-footer__grid">
         <div class="site-footer__brand">
@@ -135,6 +163,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261217m"></script>
-  <script src="assets/js/lab.js?v=20261220b"></script>
+  <script src="assets/js/lab-sandbox.js?v=20261221a"></script>
 </body>
 </html>
