@@ -210,7 +210,7 @@
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.setAttribute('aria-hidden', 'true');
         const use = document.createElementNS(NS, 'use');
-        use.setAttribute('href', 'assets/icons-lab.svg?v=20261221b#lab-' + item.icon);
+        use.setAttribute('href', 'assets/icons-lab.svg?v=20261221a#lab-' + item.icon);
         svg.appendChild(use);
         b.appendChild(svg);
       }
@@ -262,8 +262,8 @@
       const url = 'https://' + host + '.sdamgia.ru/problem?id=' + num;
       fipi.innerHTML = '<a class="fipi-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
         esc(lab.fipi_task || '—') +
-        ' <svg class="fipi-link__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
-        '<use href="assets/icons.svg?v=20261220b#icon-external"></use></svg></a>';
+        ' <svg class="fipi-link__icon" viewBox="0 0 16 16" aria-hidden="true">' +
+        '<use href="assets/icons.svg?v=20261221a#icon-external"></use></svg></a>';
     }
   }
 
