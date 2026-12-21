@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261223e">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223f">
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
@@ -126,7 +126,7 @@
             <div class="lab-journal flab-journal">
               <h3>Журнал измерений</h3>
               <figure class="buddy" id="lab-buddy" data-pose="empty">
-                <img class="buddy__sprite" id="buddy-sprite" src="assets/buddy-friction-empty.svg" width="132" height="110" alt="">
+                <img class="buddy__sprite" id="buddy-sprite" src="assets/buddy-friction-empty.svg?v=20261223f" width="132" height="110" alt="">
                 <figcaption class="buddy__text" id="buddy-text">Журнал пуст: соберите установку и нажмите «Замер».</figcaption>
               </figure>
               <table>
@@ -687,7 +687,7 @@ function setBuddy(pose,text){
   const el=document.getElementById('lab-buddy'); if(!el) return;
   el.setAttribute('data-pose',pose);
   const spr=el.querySelector('.buddy__sprite');
-  if(spr) spr.src = pose==='sad' ? 'assets/buddy-sad.svg' : 'assets/buddy-friction-'+pose+'.svg';
+  if(spr) spr.src = pose==='sad' ? 'assets/buddy-sad.svg?v=20261223f' : 'assets/buddy-friction-'+pose+'.svg?v=20261223f';
   const cap=document.getElementById('buddy-text'); if(cap&&text) cap.textContent=text;
 }
 function renderJournal(){

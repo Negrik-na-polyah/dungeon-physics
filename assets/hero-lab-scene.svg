@@ -72,21 +72,26 @@
   </g>
 
 
-  <!-- ГЕРОЙ за столом: корпус и капюшон (низ перекрывает стол) -->
-  <g transform="translate(-55 18)" stroke="#100a06" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M802 340c-2-54 20-98 72-118 54-20 118 2 154 60 16 26 24 50 26 68z" fill="#c8902f"/>
-    <path d="M866 226c-12 42-10 86-2 118 24-2 44-2 64 0 8-38 10-82-2-118z" fill="#96601f" stroke="none"/>
-    <path d="M972 242c20 28 32 62 36 102-16-2-32-2-48 0-4-38-12-72-28-98z" fill="#a06a22" stroke="none"/>
-    <path d="M842 128c-28-16-48-32-58-50 28 4 56 14 80 32z" fill="#96601f"/>
-    <path d="M806 210c-2-72 34-118 90-120 56 2 94 44 92 114-2 48-32 84-80 90-54 4-100-26-102-84z" fill="#c8902f"/>
-    <path d="M840 168c0-44 30-74 72-74-32 14-48 42-48 80 0 26 12 48 30 64-32-2-54-30-54-70z" fill="#e0a23b" stroke="none"/>
-    <path d="M838 176c-2-46 32-84 82-84 52 2 82 42 78 92-4 42-36 70-80 70-44-2-78-32-80-78z" fill="#15100c"/>
-    <ellipse cx="884" cy="168" rx="13" ry="20" fill="#f5c518" transform="rotate(-7 884 168)" stroke="none"/>
-    <ellipse cx="932" cy="168" rx="13" ry="20" fill="#f5c518" transform="rotate(-7 932 168)" stroke="none"/>
-    <ellipse cx="880" cy="172" rx="5" ry="9" fill="#c8902f" opacity=".5" stroke="none"/>
-    <ellipse cx="928" cy="172" rx="5" ry="9" fill="#c8902f" opacity=".5" stroke="none"/>
-    <path d="M920 108c26 2 48 14 64 34" fill="none" stroke="#e0a23b" stroke-width="4"/>
-    <path d="M924 98c30 8 54 30 62 62 8 32 0 66-20 88 24-10 40-34 42-62 4-40-26-78-84-88z" fill="#6d4316" opacity=".28" stroke="none"/>
+  <!-- ГЕРОЙ за столом: улучшенная форма по референсу (корпус и капюшон) -->
+  <g stroke="#100a06" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- плечи и торс -->
+    <path d="M766 286C732 296 710 318 704 344L932 344C926 316 904 296 890 286 858 306 800 306 766 286Z" fill="#c8902f"/>
+    <path d="M898 298c16 16 26 30 30 46h-38c0-18-6-32-18-46 10 2 18 2 26 0z" fill="#96601f" stroke="none"/>
+    <path d="M774 300c-18 10-32 24-42 40" fill="none" stroke="#e0a23b" stroke-width="4" opacity=".8"/>
+    <!-- капюшон с острым верхом -->
+    <path d="M822 92C796 116 764 152 750 200 736 250 762 292 812 298 866 304 914 280 926 232 936 188 906 136 858 102 842 92 830 90 822 92Z" fill="#c8902f"/>
+    <path d="M874 104c38 34 58 82 52 130-6 38-38 58-74 62 32-20 52-54 54-92 2-40-14-76-40-108-8-8-16-16-24-24 12 6 22 16 32 32z" fill="#96601f" stroke="none"/>
+    <path d="M822 100c-28 30-54 78-52 130 2 20 8 34 18 46-14-22-18-54-10-86 8-36 30-68 58-90 8-6 18-10 28-14-16 2-30 8-42 14z" fill="#e0a23b" opacity=".85" stroke="none"/>
+    <!-- тёмное лицо -->
+    <path d="M828 142c40 0 68 28 68 64 0 38-30 64-68 64-40 0-68-26-68-66 0-36 28-62 68-62z" fill="#15100c"/>
+    <!-- жёлтая дуга-блик над глазами -->
+    <path d="M780 190Q828 154 876 190" fill="none" stroke="#e0a23b" stroke-width="7"/>
+    <!-- глаза -->
+    <ellipse cx="804" cy="206" rx="11" ry="22" fill="#f5c518" stroke="none"/>
+    <ellipse cx="850" cy="206" rx="11" ry="22" fill="#f5c518" stroke="none"/>
+    <ellipse cx="806" cy="214" rx="3" ry="8" fill="#e0a23b" opacity=".6" stroke="none"/>
+    <ellipse cx="852" cy="214" rx="3" ry="8" fill="#e0a23b" opacity=".6" stroke="none"/>
+    <path d="M878 150c14 10 24 24 28 42" fill="none" stroke="#e0a23b" stroke-width="4" opacity=".8"/>
   </g>
 
   <!-- стол-верстак -->
@@ -136,20 +141,24 @@
   </g>
 
 
-  <!-- руки героя лежат на столе -->
+  <!-- мягкие тени от перчаток на столе -->
+  <g fill="#100a06" opacity=".5">
+    <ellipse cx="694" cy="335" rx="26" ry="5"/><ellipse cx="960" cy="335" rx="22" ry="5"/>
+  </g>
+  <!-- руки героя спокойно лежат на столе -->
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M772 302C748 306 728 314 708 324" stroke="#100a06" stroke-width="30"/>
-    <path d="M772 302C748 306 728 314 708 324" stroke="#c8902f" stroke-width="18"/>
-    <path d="M964 302C958 312 944 318 928 324" stroke="#100a06" stroke-width="30"/>
-    <path d="M964 302C958 312 944 318 928 324" stroke="#c8902f" stroke-width="18"/>
-    <path d="M764 300c-8 10-10 24-6 34M956 300c4 10 2 24-6 32" stroke="#e0a23b" stroke-width="4" opacity=".8"/>
+    <path d="M754 306C736 314 720 322 706 326" stroke="#100a06" stroke-width="28"/>
+    <path d="M754 306C736 314 720 322 706 326" stroke="#c8902f" stroke-width="16"/>
+    <path d="M904 306C922 314 938 322 952 326" stroke="#100a06" stroke-width="28"/>
+    <path d="M904 306C922 314 938 322 952 326" stroke="#c8902f" stroke-width="16"/>
+    <path d="M746 302c-8 8-14 18-18 28M912 302c8 8 14 18 18 28" stroke="#e0a23b" stroke-width="4" opacity=".8"/>
     <!-- красные перчатки на столешнице -->
-    <ellipse cx="696" cy="326" rx="23" ry="11" fill="#100a06"/>
-    <ellipse cx="696" cy="326" rx="17" ry="6.5" fill="#a32a1e" stroke="none"/>
-    <path d="M684 323c4-2 10-2 15 0M704 331c4-1 8-3 11-6" stroke="#6f1b13" stroke-width="3"/>
-    <ellipse cx="920" cy="326" rx="20" ry="11" fill="#100a06"/>
-    <ellipse cx="920" cy="326" rx="14" ry="6.5" fill="#a32a1e" stroke="none"/>
-    <path d="M910 323c4-2 9-2 13 0M918 331c4-1 7-3 9-6" stroke="#6f1b13" stroke-width="3"/>
+    <ellipse cx="694" cy="326" rx="18" ry="10" fill="#100a06"/>
+    <ellipse cx="694" cy="326" rx="13" ry="6" fill="#a32a1e" stroke="none"/>
+    <path d="M684 324c4-2 9-2 14 0M692 331c4 0 8-2 11-5" stroke="#6f1b13" stroke-width="3"/>
+    <ellipse cx="960" cy="326" rx="16" ry="10" fill="#100a06"/>
+    <ellipse cx="960" cy="326" rx="11.5" ry="6" fill="#a32a1e" stroke="none"/>
+    <path d="M950 324c4-2 9-2 13 0M958 331c4 0 7-2 10-5" stroke="#6f1b13" stroke-width="3"/>
   </g>
 
   <!-- пыль/штрихи пергаментного тона -->
