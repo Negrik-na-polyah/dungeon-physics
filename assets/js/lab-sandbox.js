@@ -10,6 +10,24 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  /* A second finger can press «Замер» while the first one is dragging a part.
+     Do not rely on click synthesis for non-primary touch pointers. */
+  function bindPress(el, fn) {
+    if (!el) return;
+    let touchAt = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+      if (e.isPrimary) return;
+      touchAt = performance.now();
+      e.preventDefault();
+      fn();
+    });
+    el.addEventListener('click', () => {
+      if (performance.now() - touchAt < 700) return;
+      fn();
+    });
+  }
+
   /* ── Canvas helpers ─────────────────────────────── */
 
   function hash(n) {
@@ -298,21 +316,39 @@
     const tabs = Array.prototype.slice.call(document.querySelectorAll('.lab-tab'));
     const panes = Array.prototype.slice.call(document.querySelectorAll('.lab-tabpane'));
     if (!tabs.length) return;
-    function show(name) {
+    function show(name, userClick) {
       tabs.forEach((t) => {
         const on = t.getAttribute('data-tab') === name;
         t.classList.toggle('is-active', on);
         t.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       panes.forEach((p) => { p.hidden = p.getAttribute('data-tabpane') !== name; });
+      if (userClick) {
+        const pane = panes.find((p) => p.getAttribute('data-tabpane') === name);
+        const bar = document.querySelector('.lab-tabs');
+        if (pane && bar) {
+          const header = document.querySelector('.site-header');
+          const cut = (header ? header.offsetHeight : 56) + bar.offsetHeight;
+          const top = pane.getBoundingClientRect().top;
+          if (top < cut || window.matchMedia('(max-width: 940px)').matches) window.scrollTo({ top: Math.max(0, window.scrollY + top - cut), left: 0, behavior: 'instant' });
+        }
+      }
     }
-    tabs.forEach((t) => t.addEventListener('click', () => show(t.getAttribute('data-tab'))));
+    tabs.forEach((t) => t.addEventListener('click', () => show(t.getAttribute('data-tab'), true)));
     document.querySelectorAll('[data-goto-answer]').forEach((a) => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
         show('answer');
         const host = document.getElementById('solution');
         if (host && host.scrollIntoView) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    document.querySelectorAll('[data-goto-lab]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        show('lab');
+        const el = document.getElementById('lab');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
     show('condition');
@@ -384,12 +420,15 @@
     mod.bind(cv, ctx);
     renderMenu();
 
-    $('measure').addEventListener('click', () => { if (active) active.measure(); });
+    bindPress($('measure'), () => { if (active) active.measure(); });
     $('clear').addEventListener('click', clearJournal);
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'KeyF' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat) return;
       const el = document.activeElement;
       if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      const labPane = document.querySelector('.lab-tabpane[data-tabpane="lab"]');
+      if (!labPane || labPane.hidden) return;
       e.preventDefault();
       if (active) active.measure();
     });
@@ -725,7 +764,7 @@
             '<p>Материал цилиндра №1 имеет плотность <strong>2,7 г/см³</strong> — это алюминий.</p>' +
           '</section>' +
         '</div>' +
-        '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23924; погрешности взяты из условия (±0,1 г и ±2 см³).</p><a class="btn" href="#lab">↑ К опыту</a></div>' +
+        '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23924; погрешности взяты из условия (±0,1 г и ±2 см³).</p><a class="btn" href="#lab" data-goto-lab>↑ К опыту</a></div>' +
       '</article>';
 
     return {
@@ -1159,7 +1198,7 @@
             '<p>Выталкивающая сила прямо пропорциональна объёму погружённой части цилиндра.</p>' +
           '</section>' +
         '</div>' +
-        '<div class="solution-foot"><p class="solution-note">Сборка и расчёт соответствуют заданию № 23926; погрешности взяты из условия (±0,02 Н и ±0,04 Н).</p><a class="btn" href="#lab">↑ К опыту</a></div>' +
+        '<div class="solution-foot"><p class="solution-note">Сборка и расчёт соответствуют заданию № 23926; погрешности взяты из условия (±0,02 Н и ±0,04 Н).</p><a class="btn" href="#lab" data-goto-lab>↑ К опыту</a></div>' +
       '</article>';
 
     return {
@@ -1815,7 +1854,7 @@
             '<p>Работа электрического тока, протекающего через резистор R1 за 5 минут при силе тока 0,5 А, равна <strong>375 Дж</strong>.</p>' +
           '</section>' +
         '</div>' +
-        '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23966; погрешности приборов взяты из условия (±0,1 В и ±0,02 А).</p><a class="btn" href="#lab">↑ К опыту</a></div>' +
+        '<div class="solution-foot"><p class="solution-note">Правильная сборка и расчёт соответствуют заданию № 23966; погрешности приборов взяты из условия (±0,1 В и ±0,02 А).</p><a class="btn" href="#lab" data-goto-lab>↑ К опыту</a></div>' +
       '</article>';
 
     return {
@@ -1833,7 +1872,7 @@
           '<p class="slab-hint" id="rh-hint">…</p>' +
         '</div>',
       selfCheck: { label: 'Ваш ответ A, Дж', placeholder: 'значение', errPlaceholder: 'погрешность' },
-      theory: '<p><strong>Закон Ома для участка цепи:</strong> I = U / R. В последовательной цепи ток одинаков на всех участках, а общее сопротивление равно сумме: R = R1 + Rреостата (R1 = 5 Ом, реостат 0–10 Ом).</p><p class="formula formula--block">I = ε / (R1 + R) · U = I·R1</p><p>При R = 4 Ом: I = 4,5 / (5 + 4) = 0,50 А, U = 0,50 · 5 = 2,50 В. Вольтметр включают параллельно R1, амперметр — последовательно.</p><p><strong>Работа электрического тока:</strong> A = U·I·t; время t = 5 мин = 300 с.</p><p class="formula formula--block">A = U · I · t</p><p>Погрешности из условия: ΔU = ±0,1 В, ΔI = ±0,02 А. Относительная погрешность ε = ΔU/U + ΔI/I, абсолютная ΔA = ε·A.</p>',
+      theory: '<p><strong>Закон Ома для участка цепи:</strong> I = U / R. В последовательной цепи ток одинаков на всех участках, а общее сопротивление равно сумме: R = R1 + Rреостата (R1 = 5 Ом, реостат 0–10 Ом).</p><p class="formula formula--block">I = ℰ / (R1 + Rреостата); U = I · R1</p><p>При R = 4 Ом: I = 4,5 / (5 + 4) = 0,50 А, U = 0,50 · 5 = 2,50 В. Вольтметр включают параллельно R1, амперметр — последовательно.</p><p><strong>Работа электрического тока:</strong> A = U·I·t; время t = 5 мин = 300 с.</p><p class="formula formula--block">A = U · I · t</p><p>Погрешности из условия: ΔU = ±0,1 В, ΔI = ±0,02 А. Относительная погрешность ε = ΔU/U + ΔI/I, абсолютная ΔA = ε·A.</p>',
       solution: solution,
       menu: menu,
       toggle: toggle,

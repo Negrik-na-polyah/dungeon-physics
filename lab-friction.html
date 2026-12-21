@@ -6,15 +6,12 @@
   <title>Коэффициент трения скольжения — виртуальная лаборатория — Dungeon Physics</title>
   <meta name="description" content="Виртуальная лаборатория Dungeon Physics: опыт по ОГЭ №17 (№ 23921) — коэффициент трения скольжения, измерения, погрешности и решение.">
   <meta name="theme-color" content="#17100b">
-  <script>
-    try { document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
-  </script>
   <link rel="icon" href="assets/favicon.svg?v=20261221a" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261223k">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223l">
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
@@ -700,11 +697,16 @@ function renderJournal(){
   jempty.style.display=st.journal.length?'none':'';
 }
 function pushRow(name,val,err){
+  if(st.journal.some(r=>r.name===name)){
+    toast('Уже записано — очистите журнал, чтобы повторить.');
+    return false;
+  }
   st.journal.push({n:st.journal.length+1,name:name,val:val,err:err});
   renderJournal();
   setBuddy('success','Замер записан: '+name+' = '+val+' ('+err+').');
   toast('Записано: '+name+' '+val);
   statusEl.textContent='Записано: «'+name+'» = '+val+' ('+err+').';
+  return true;
 }
 function measure(){
   const P=loadP();
@@ -731,7 +733,21 @@ function measure(){
   if(performance.now()>=st.slideUntil){ toast('Потяните динамометр №1 по рейке и нажмите «Замер» — сила трения от скорости не зависит'); return; }
   pushRow('сила трения', fmtN(MU*P,2), '±0,02 Н');
 }
-document.getElementById('measure').addEventListener('click',measure);
+let touchMeasureAt=0;
+const measureBtn=document.getElementById('measure');
+if(measureBtn){
+  measureBtn.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'&&e.pointerType!=='pen') return;
+    if(e.isPrimary) return;
+    touchMeasureAt=performance.now();
+    e.preventDefault();
+    measure();
+  });
+  measureBtn.addEventListener('click',()=>{
+    if(performance.now()-touchMeasureAt<700) return;
+    measure();
+  });
+}
 document.getElementById('clear').addEventListener('click',()=>{ st.journal.length=0; renderJournal(); setBuddy('empty','Журнал пуст: соберите установку и нажмите «Замер».'); statusEl.textContent='Журнал очищен.'; });
 function checkFriction(){
   const input=document.getElementById('answer-input'), errIn=document.getElementById('answer-err'), res=document.getElementById('answer-result');
@@ -758,7 +774,12 @@ if(document.getElementById('answer-btn')) document.getElementById('answer-btn').
 ['answer-input','answer-err'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkFriction(); } }); });
 
 window.addEventListener('keydown',e=>{
-  if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); measure(); }
+  if(e.code!=='KeyF'||e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+  const el=document.activeElement;
+  if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+  const pane=document.querySelector('.lab-tabpane[data-tabpane="lab"]');
+  if(!pane||pane.hidden) return;
+  e.preventDefault(); measure();
 });
 
 /* ---------------- tabs ---------------- */
@@ -766,11 +787,19 @@ function initTabs(){
   const tabs=Array.prototype.slice.call(document.querySelectorAll('.lab-tab'));
   const panes=Array.prototype.slice.call(document.querySelectorAll('.lab-tabpane'));
   if(!tabs.length) return;
-  function show(name){
+  function show(name,userClick){
     tabs.forEach(t=>{ const on=t.getAttribute('data-tab')===name; t.classList.toggle('is-active',on); t.setAttribute('aria-selected',on?'true':'false'); });
     panes.forEach(p=>{ p.hidden=p.getAttribute('data-tabpane')!==name; });
+    if(userClick){
+      const pane=panes.find(p=>p.getAttribute('data-tabpane')===name), bar=document.querySelector('.lab-tabs');
+      if(pane&&bar){
+        const header=document.querySelector('.site-header');
+        const cut=(header?header.offsetHeight:56)+bar.offsetHeight, top=pane.getBoundingClientRect().top;
+        if(top<cut||window.matchMedia('(max-width: 940px)').matches) window.scrollTo({top:Math.max(0,window.scrollY+top-cut),left:0,behavior:'instant'});
+      }
+    }
   }
-  tabs.forEach(t=>t.addEventListener('click',()=>show(t.getAttribute('data-tab'))));
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t.getAttribute('data-tab'),true)));
   document.querySelectorAll('[data-goto-answer]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); show('answer'); const host=document.getElementById('solution'); if(host&&host.scrollIntoView) host.scrollIntoView({behavior:'smooth',block:'start'}); }));
   document.querySelectorAll('[data-goto-lab]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); show('lab'); const el=document.getElementById('lab'); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }));
   show('condition');
