@@ -220,7 +220,8 @@ strong { color: var(--ink); }
 
 /* Внутренние страницы */
 .exp-page, .about-page { padding: 24px 0 40px; }
-.about-wrap { max-width: 880px; margin-inline: auto; }
+.about-wrap { position: relative; max-width: 880px; margin-inline: auto; }
+.about-intro { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .breadcrumbs { margin-bottom: 16px; color: var(--faint); font-family: var(--font-mono); font-size: 12px; }
 .breadcrumbs a { color: var(--muted); text-decoration: none; }
 .breadcrumbs a:hover { color: var(--ochre); }
@@ -233,9 +234,15 @@ strong { color: var(--ink); }
 .exp-head__fipi { margin: 0; color: var(--faint); font-family: var(--font-mono); font-size: 12px; }
 .fipi-link { display: inline-flex; align-items: center; gap: 4px; color: var(--ochre); font-family: var(--font-mono); font-size: 12px; text-decoration: none; }
 .fipi-link__icon { width: 14px; height: 14px; }
-.about-head { padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.about-head { min-width: 0; }
 .about-lead { max-width: 68ch; margin: 16px 0 0; color: var(--muted); font-size: 18px; }
 .about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.about-character {
+  position: absolute; top: 0; left: calc(100% + 24px);
+  display: flex; align-items: center; justify-content: center;
+  width: clamp(240px, 12vw, 320px); height: 340px; margin: 0;
+}
+.about-character img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .exp-section { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .exp-section:last-child { border-bottom: 0; }
 .exp-section h2 { font-size: 1.7rem; margin-bottom: 16px; }
@@ -431,7 +438,22 @@ strong { color: var(--ink); }
 @media (min-width: 900px) {
   .brand__tag { display: inline; }
 }
+@media (min-width: 1441px) {
+  .about-intro { min-height: 364px; }
+}
+@media (max-width: 1440px) {
+  .about-wrap { max-width: 1120px; }
+  .about-intro {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+    gap: 32px; align-items: center;
+  }
+  .about-character { position: static; width: auto; height: 300px; }
+  .about-character img { width: min(100%, 240px); height: 300px; }
+}
 @media (max-width: 900px) {
+  .about-intro { grid-template-columns: minmax(0, 1fr) minmax(210px, 260px); gap: 24px; }
+  .about-character { height: 260px; }
+  .about-character img { width: min(100%, 220px); height: 260px; }
   .hall-grid { gap: 16px 8px; }
   .hall-door__arch { height: 168px; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -442,6 +464,9 @@ strong { color: var(--ink); }
 }
 
 @media (max-width: 700px) {
+  .about-intro { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .about-character { height: 190px; }
+  .about-character img { width: 145px; height: 190px; }
   body { font-size: 16px; }
   .hero { padding: 24px 0 0; }
   .hero h1 { font-size: clamp(2.2rem, 10vw, 3rem); }

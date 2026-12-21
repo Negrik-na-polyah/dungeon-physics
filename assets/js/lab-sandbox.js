@@ -168,7 +168,7 @@
     const el = $('lab-buddy'); if (!el) return;
     el.setAttribute('data-pose', pose);
     const spr = el.querySelector('.buddy__sprite');
-    if (spr) spr.src = pose === 'sad' ? 'assets/buddy-sad.svg?v=20261223j' : 'assets/buddy-' + buddyTask + '-' + pose + '.svg?v=20261223j';
+    if (spr) spr.src = pose === 'sad' ? 'assets/buddy-sad.svg?v=20261223j' : 'assets/buddy-' + buddyTask + '-' + pose + '.svg?v=20261223k';
     const cap = $('buddy-text');
     if (cap && text) cap.textContent = text;
   }
@@ -322,7 +322,7 @@
     renderHeader(lab);
     buddyTask = lab.id;
     const buddyImg = $('buddy-sprite');
-    if (buddyImg) buddyImg.src = 'assets/buddy-' + buddyTask + '-empty.svg?v=20261223j';
+    if (buddyImg) buddyImg.src = 'assets/buddy-' + buddyTask + '-empty.svg?v=20261223k';
     const cond = $('cond-body');
     if (cond) cond.innerHTML = (window.DP && DP.markdownToHtml) ? DP.markdownToHtml(lab.condition_md || '') : '';
     const theory = $('theory-body');
