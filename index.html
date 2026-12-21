@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dungeon Physics — виртуальные лаборатории по физике (ОГЭ №17, ЕГЭ №21)</title>
   <meta name="description" content="Dungeon Physics — виртуальные лаборатории по экспериментальной физике: собери установку, проведи измерения и получи ответ.">
-  <meta name="theme-color" content="#15110e">
+  <meta name="theme-color" content="#14100c">
   <link rel="icon" href="assets/favicon.svg?v=20261221a" type="image/svg+xml">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261222b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261222c">
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к заданиям</a>
@@ -36,23 +39,18 @@
 
   <main>
     <section class="hero">
-      <div class="container">
-        <p class="eyebrow">ОГЭ №17 · ЕГЭ №21</p>
-        <h1>Подземная лаборатория</h1>
-        <p class="hero__lead">Ученики из дальних школ до самого экзамена могут ни разу не подержать приборы в руках. Здесь установку собирают, измеряют и считают прямо в браузере.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="#catalog">Выбрать опыт</a>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">ОГЭ №17 · ЕГЭ №21</p>
+          <h1>Подземная лаборатория</h1>
+          <p class="hero__lead">Ученики из дальних школ до самого экзамена могут ни разу не подержать приборы в руках — здесь установку собирают, измеряют и считают прямо в браузере.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#catalog">Выбрать опыт</a>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="try" id="try" aria-label="Работающий опыт">
-      <div class="container">
-        <div class="section-title">
-          <h2>Опыт сразу</h2>
-          <span class="section-title__count">трение скольжения · ОГЭ №23921</span>
-        </div>
-        <iframe class="try__frame" src="lab-friction.html?embed=1" title="Работающий опыт: коэффициент трения скольжения" loading="lazy"></iframe>
+        <figure class="hero__sketch">
+          <img src="assets/caricature.svg" width="520" height="430" alt="Карикатура: растрёпанный исследователь-картограф в круглых очках разглядывает через лупу чертёж с бруском и динамометром среди колб и свитков">
+        </figure>
       </div>
     </section>
 

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430" role="img" aria-labelledby="ttl dsc">
+  <title id="ttl">Карикатура: исследователь в подземной лаборатории</title>
+  <desc id="dsc">Растрёпанный учёный-картограф в круглых очках разглядывает через лупу чертёж с бруском и динамометром; на столе колба, карта и перья, на стене факел.</desc>
+  <rect width="520" height="430" fill="#eadab8"/>
+  <g fill="none" stroke="#352619" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- wall hints + torch -->
+    <path d="M34 78c10-2 22 0 34 0M34 96c8 0 16 2 24 0" stroke-opacity=".45" stroke-width="1.6"/>
+    <path d="M60 118c0-4 5-6 8-6h22c4 0 6 2 6 6v6H60z" fill="#4a3420"/>
+    <path d="M66 122h20l-4 34H70z" fill="#4a3420"/>
+    <path d="M74 118c-8-10 2-18 0-28 8 6 12 14 8 24 5-3 8-7 9-12 6 8 1 20-7 24z" fill="#d9953d" stroke="#7a4b1e" stroke-width="1.8"/>
+    <path d="M84 156v22c0 8 8 8 8 16" stroke-width="1.8" stroke-opacity=".6"/>
+    <!-- shelf with scroll -->
+    <path d="M400 72h84M412 72v10M470 72v10" stroke-width="1.8" stroke-opacity=".5"/>
+    <rect x="421" y="54" width="45" height="18" rx="5" fill="#f1e4c7" transform="rotate(-7 443 63)"/>
+    <path d="M430 60c8 3 20-2 28 2M431 66c8 2 18-2 26 0" stroke-width="1.3" stroke-opacity=".5"/>
+    <!-- character: body + coat -->
+    <path d="M162 297c-12-44 6-74 48-86h72c40 10 56 44 48 88z" fill="#211c16"/>
+    <path d="M214 220l22 24 22-24" fill="#eadab8"/>
+    <path d="M232 242l-6 52M250 242l6 52" stroke-width="1.8" stroke-opacity=".8"/>
+    <!-- arms -->
+    <path d="M177 240c-20 10-34 34-46 54-4 8 5 14 12 8 18-16 34-30 48-44z" fill="#211c16"/>
+    <path d="M321 232c20 4 38 4 56 18 8 6 2 16-6 12-16-8-32-10-48-12z" fill="#211c16"/>
+    <ellipse cx="381" cy="252" rx="10" ry="7" fill="#f1e4c7" transform="rotate(18 381 252)"/>
+    <path d="M376 248l10 5M374 253l10 4" stroke-width="1.4"/>
+    <!-- neck + head -->
+    <path d="M212 205c8 12 32 12 40 0" fill="#eadab8"/>
+    <path d="M190 132c-4-38 22-66 56-66s62 24 58 66c4 44-14 78-54 80-40-2-64-36-60-80z" fill="#f1e4c7"/>
+    <!-- ears -->
+    <path d="M188 138c-14-4-16 16-4 22M306 138c14-4 16 16 4 22" fill="#f1e4c7"/>
+    <!-- hair tufts -->
+    <path d="M188 118c-8-24 8-42 20-44-2-14 16-22 26-14 8-16 30-12 34 4 14-6 28 6 24 22 14 4 16 22 8 34" fill="#352619"/>
+    <path d="M198 109c8-18 26-24 42-24M244 82c8 2 14 10 16 18" stroke="#eadab8" stroke-width="1.6" stroke-opacity=".6"/>
+    <!-- brows, big glasses -->
+    <path d="M198 118c10-8 22-8 30 0M242 118c10-8 22-8 30 0" stroke-width="2.8"/>
+    <circle cx="213" cy="142" r="23" fill="#f7edd6" stroke="#8b5a2b" stroke-width="3.4"/>
+    <circle cx="269" cy="142" r="23" fill="#f7edd6" stroke="#8b5a2b" stroke-width="3.4"/>
+    <path d="M236 140h10M190 136l-7 2M292 136l9 2" stroke="#8b5a2b" stroke-width="3"/>
+    <path d="M203 128c7-5 15-5 20 0M259 128c7-5 15-5 20 0" stroke="#352619" stroke-width="2.2"/>
+    <circle cx="215" cy="147" r="4" fill="#352619"/><circle cx="271" cy="147" r="4" fill="#352619"/>
+    <!-- nose, moustache, mouth -->
+    <path d="M240 148c-2 18-12 26-8 34 4 6 14 4 20-2" fill="#f1e4c7"/>
+    <path d="M226 192c10-6 20-4 26 0-8 8-18 8-26 0zM252 192c8-4 16-4 22 0-6 6-16 6-22 0z" fill="#352619" stroke="none"/>
+    <path d="M240 204c6 4 14 4 20 0" stroke-width="2"/>
+    <!-- magnifying glass in raised hand -->
+    <path d="M124 290l34-46" stroke-width="6" stroke="#5c3b1e"/>
+    <ellipse cx="127" cy="288" rx="9" ry="7" fill="#f1e4c7"/>
+    <path d="M120 286c4-2 8-2 12 0M121 291c4 1 8 1 11-1" stroke-width="1.5"/>
+    <circle cx="172" cy="224" r="30" fill="#f1e4c7" fill-opacity=".85" stroke="#8b5a2b" stroke-width="4"/>
+    <path d="M160 218h24M160 226h16M160 234h20" stroke-width="1.4" stroke-opacity=".6"/>
+    <path d="M156 214c8-8 20-8 30-2M154 228c8 4 20 4 28-2" stroke-width="1.5" stroke-opacity=".55"/>
+    <!-- speech bubble -->
+    <path d="M372 152c0-24 22-40 52-40s54 16 54 40-24 40-54 40c-8 0-16-2-24-4l-24 16 4-28c-6-8-8-16-8-24z" fill="#f7edd6"/>
+    <text x="426" y="164" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-size="27" font-style="italic" fill="#352619" stroke="none">Хм…</text>
+    <!-- table -->
+    <path d="M42 330h444v18H42zM64 348v48M464 348v48" fill="#c9a56c"/>
+    <path d="M42 330h444v18H42z" fill="#d8b77e"/>
+    <path d="M60 354h28M438 354h28" stroke-width="1.6" stroke-opacity=".5"/>
+    <!-- papers on table -->
+    <g transform="rotate(-4 160 310)">
+      <rect x="112" y="282" width="98" height="46" fill="#f7edd6"/>
+      <path d="M124 294h54M124 302h72M124 310h42" stroke-width="1.6" stroke-opacity=".7"/>
+      <path d="M182 312l16-8v8a8 8 0 0 0 16 0" stroke="#8b5a2b" stroke-width="2"/>
+    </g>
+    <g transform="rotate(5 312 312)">
+      <rect x="270" y="288" width="86" height="40" fill="#f1e4c7"/>
+      <path d="M282 300h44M282 308h58M282 316h30" stroke-width="1.6" stroke-opacity=".7"/>
+    </g>
+    <!-- flask with amber liquid -->
+    <path d="M372 318c0-12 8-16 8-28V278h16v12c0 12 8 16 8 28 0 10-8 16-16 16s-16-6-16-16z" fill="#f1e4c7"/>
+    <path d="M372 316c6-6 26-6 32 0 0 10-7 18-16 18s-16-8-16-18z" fill="#d9953d" stroke="none"/>
+    <path d="M380 306c0-12 0-20 0-28h16v28" stroke-width="2"/>
+    <circle cx="388" cy="286" r="3" fill="none" stroke-width="1.6"/>
+    <path d="M384 270c-2-6 4-8 4-14M392 270c2-6-2-8 0-12" stroke-width="1.6" stroke-opacity=".7"/>
+    <!-- ink bottle + feather -->
+    <path d="M442 316h24v26h-24z" fill="#352619"/>
+    <path d="M450 316v-8h8v8" fill="#4a3420"/>
+    <path d="M458 308c10-22 20-28 30-30-4 14-12 26-27 34z" fill="#d9953d" stroke="#7a4b1e" stroke-width="1.6"/>
+    <!-- floor hatching -->
+    <path d="M24 404h472M48 414h70M142 414h95M260 414h80M365 414h95" stroke-opacity=".4" stroke-width="1.6"/>
+  </g>
+</svg>

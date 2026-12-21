@@ -4,7 +4,7 @@
   'use strict';
 
   const W = 640, H = 480, FLOOR = 392;
-  const FONT = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+  const FONT = '"IBM Plex Mono", Consolas, monospace';
   const $ = (id) => document.getElementById(id);
   const fmt = (v, d = 1) => Number(v).toFixed(d).replace('.', ',');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -647,21 +647,21 @@
             '<div class="solution-figure">' +
               '<svg viewBox="0 0 760 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Правильная сборка: весы с цилиндром и мензурка с водой">' +
                 '<rect x="1" y="1" width="758" height="298" stroke="#8b6a3e" stroke-width="1"/>' +
-                '<text x="24" y="32" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">1. Масса цилиндра на весах</text>' +
+                '<text x="24" y="32" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">1. Масса цилиндра на весах</text>' +
                 '<rect x="78" y="228" width="210" height="14" rx="3" fill="#2a1d12" stroke="#4b3620" stroke-width="1.4"/>' +
                 '<rect x="96" y="186" width="174" height="44" rx="6" fill="#2a1d12" stroke="#4b3620" stroke-width="1.5"/>' +
                 '<rect x="110" y="195" width="146" height="28" rx="3" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>' +
-                '<text x="183" y="216" text-anchor="middle" fill="#2b1d12" font-family="Segoe UI, Arial, sans-serif" font-size="20">54,0 г</text>' +
+                '<text x="183" y="216" text-anchor="middle" fill="#2b1d12" font-family="IBM Plex Mono, Consolas, monospace" font-size="20">54,0 г</text>' +
                 '<rect x="78" y="170" width="210" height="16" rx="4" fill="#4a3624" stroke="#4b3620" stroke-width="1.4"/>' +
-                '<rect x="160" y="104" width="46" height="66" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2"/><ellipse cx="183" cy="106" rx="23" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="183" y="146" text-anchor="middle" fill="#f0e2c6" font-family="Segoe UI, Arial, sans-serif" font-size="12">№1</text>' +
-                '<text x="184" y="284" text-anchor="middle" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">m = (54,0 ± 0,1) г</text>' +
-                '<text x="500" y="32" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">2. Объём цилиндра мензуркой</text>' +
+                '<rect x="160" y="104" width="46" height="66" rx="6" fill="#8d8d98" stroke="#1b1a20" stroke-width="2"/><ellipse cx="183" cy="106" rx="23" ry="6" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="183" y="146" text-anchor="middle" fill="#f0e2c6" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">№1</text>' +
+                '<text x="184" y="284" text-anchor="middle" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">m = (54,0 ± 0,1) г</text>' +
+                '<text x="500" y="32" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">2. Объём цилиндра мензуркой</text>' +
                 '<rect x="512" y="74" width="108" height="198" rx="8" fill="rgba(180,210,220,.15)" stroke="#8b6a3e" stroke-width="2.2"/>' +
                 '<rect x="520" y="176" width="92" height="92" fill="#4f7f8a" opacity=".55"/><path d="M520 176H612" stroke="#52707a" stroke-width="1.6"/>' +
                 '<g stroke="#8b6a3e" stroke-width="1"><path d="M588 90h22M588 110h14M588 130h22M588 150h14M588 170h22M588 190h14M588 210h22M588 230h14M588 250h22"/></g>' +
-                '<g font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b3620"><text x="636" y="96">100</text><text x="636" y="136">80</text><text x="636" y="176">60</text><text x="636" y="216">40</text><text x="636" y="256">20</text></g>' +
+                '<g font-family="IBM Plex Mono, Consolas, monospace" font-size="11" fill="#4b3620"><text x="636" y="96">100</text><text x="636" y="136">80</text><text x="636" y="176">60</text><text x="636" y="216">40</text><text x="636" y="256">20</text></g>' +
                 '<rect x="540" y="184" width="30" height="84" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="555" cy="186" rx="15" ry="4" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.2"/><path d="M555 184V92" stroke="#8b6a3e" stroke-width="1.4" stroke-dasharray="3 3"/>' +
-                '<text x="555" y="292" text-anchor="middle" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">V = V₂ − V₁ = 60 − 40 = 20 см³</text>' +
+                '<text x="555" y="292" text-anchor="middle" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">V = V₂ − V₁ = 60 − 40 = 20 см³</text>' +
               '</svg>' +
             '</div>' +
             '<p><strong>Для массы:</strong> электронные весы и цилиндр №1 на чаше весов. <strong>Для объёма:</strong> мензурка с водой и цилиндр №1: измеряют начальный объём воды V₁, затем опускают цилиндр и измеряют V₂.</p>' +
@@ -1086,17 +1086,17 @@
             '<div class="solution-figure">' +
               '<svg viewBox="0 0 760 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Правильная сборка: динамометр с цилиндром над сосудом с водой">' +
                 '<rect x="1" y="1" width="758" height="298" stroke="#8b6a3e" stroke-width="1"/>' +
-                '<text x="24" y="30" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">1. Вес цилиндра в воздухе</text>' +
+                '<text x="24" y="30" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">1. Вес цилиндра в воздухе</text>' +
                 '<rect x="56" y="250" width="60" height="12" rx="3" fill="#3b2b1c" stroke="#4b3620" stroke-width="1.4"/><rect x="78" y="54" width="12" height="200" rx="4" fill="#4a3624" stroke="#4b3620" stroke-width="1.4"/><path d="M84 84H250" stroke="#7b5a32" stroke-width="5"/>' +
                 '<rect x="130" y="90" width="34" height="120" rx="5" fill="#f0e0be" stroke="#4b3620" stroke-width="1.8"/><path d="M147 90v-6" stroke="#c9ad7d" stroke-width="2.4"/>' +
-                '<path d="M147 210V240" stroke="#c9ad7d" stroke-width="1.6"/><rect x="126" y="240" width="42" height="40" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><text x="147" y="264" text-anchor="middle" fill="#f0e2c6" font-family="Segoe UI, Arial, sans-serif" font-size="12">№3</text>' +
-                '<text x="180" y="150" fill="#f0b15f" font-family="Segoe UI, Arial, sans-serif" font-size="30">2,00 Н</text>' +
-                '<text x="147" y="300" text-anchor="middle" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">P₀ = (2,00 ± 0,02) Н</text>' +
-                '<text x="420" y="30" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">2. Вес цилиндра в воде (полное погружение)</text>' +
+                '<path d="M147 210V240" stroke="#c9ad7d" stroke-width="1.6"/><rect x="126" y="240" width="42" height="40" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><text x="147" y="264" text-anchor="middle" fill="#f0e2c6" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">№3</text>' +
+                '<text x="180" y="150" fill="#f0b15f" font-family="IBM Plex Mono, Consolas, monospace" font-size="30">2,00 Н</text>' +
+                '<text x="147" y="300" text-anchor="middle" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">P₀ = (2,00 ± 0,02) Н</text>' +
+                '<text x="420" y="30" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">2. Вес цилиндра в воде (полное погружение)</text>' +
                 '<rect x="440" y="120" width="260" height="150" rx="8" fill="rgba(180,210,220,.15)" stroke="#8b6a3e" stroke-width="2"/>' +
                 '<rect x="448" y="160" width="244" height="104" fill="#4f7f8a" opacity=".55"/><path d="M448 160H692" stroke="#52707a" stroke-width="1.6"/>' +
-                '<path d="M452 100v60" stroke="#c9ad7d" stroke-width="1.6"/><rect x="430" y="160" width="44" height="88" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="452" cy="162" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="452" y="210" text-anchor="middle" fill="#f0e2c6" font-family="Segoe UI, Arial, sans-serif" font-size="12">№3</text>' +
-                '<text x="452" y="300" text-anchor="middle" fill="#4b3620" font-family="Segoe UI, Arial, sans-serif" font-size="13">P_вод = (1,20 ± 0,02) Н</text>' +
+                '<path d="M452 100v60" stroke="#c9ad7d" stroke-width="1.6"/><rect x="430" y="160" width="44" height="88" rx="5" fill="#8d8d98" stroke="#1b1a20" stroke-width="1.8"/><ellipse cx="452" cy="162" rx="22" ry="5" fill="#a6a6b0" stroke="#1b1a20" stroke-width="1.4"/><text x="452" y="210" text-anchor="middle" fill="#f0e2c6" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">№3</text>' +
+                '<text x="452" y="300" text-anchor="middle" fill="#4b3620" font-family="IBM Plex Mono, Consolas, monospace" font-size="13">P_вод = (1,20 ± 0,02) Н</text>' +
               '</svg>' +
             '</div>' +
             '<p><strong>Сборка:</strong> штатив → динамометр №1 → цилиндр №3, подвешенный на нити к крючку динамометра; под цилиндром — сосуд с водой. Сначала измеряют вес в воздухе, затем цилиндр погружают на ¼, ½ и полностью.</p>' +
@@ -1733,10 +1733,10 @@
           '<path d="M232 150l30-16M262 134l16 16"/><circle cx="232" cy="150" r="4" fill="#33241a"/><circle cx="276" cy="150" r="4" fill="#33241a"/>' +
           '<path d="M385 165l24-28M409 137l30 12"/><circle cx="409" cy="137" r="4" fill="#33241a"/>' +
         '</g>' +
-        '<g font-family="Georgia,serif" font-size="20" fill="#33241a" text-anchor="middle">' +
-          '<text x="575" y="156">A</text><text x="850" y="298">V</text><text x="720" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="14">R1</text>' +
+        '<g font-family="Old Standard TT, Georgia, serif" font-size="20" fill="#33241a" text-anchor="middle">' +
+          '<text x="575" y="156">A</text><text x="850" y="298">V</text><text x="720" y="268" font-family="IBM Plex Mono, Consolas, monospace" font-size="14">R1</text>' +
         '</g>' +
-        '<g font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#33241a">' +
+        '<g font-family="IBM Plex Mono, Consolas, monospace" font-size="13" fill="#33241a">' +
           '<text x="140" y="322">источник</text><text x="255" y="204">ключ</text><text x="412" y="204">реостат</text><text x="575" y="204">амперметр</text><text x="690" y="322">резистор R1</text><text x="818" y="358">вольтметр</text>' +
         '</g>' +
       '</svg>';
