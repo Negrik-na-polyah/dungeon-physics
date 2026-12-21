@@ -16,6 +16,7 @@
   <path d="M52 63c0-26 16-43 38-43 24 0 40 19 40 44 0 24-16 40-40 40-24 0-38-17-38-41z" fill="#c8902f"/>
   <path d="M60 56c0-19 12-32 30-32-16 8-24 20-24 36 0 10 4 20 10 26-12-3-16-14-16-30z" fill="#e0a23b" stroke="none"/>
   <path d="M64 64c0-19 12-32 28-32 18 0 30 15 30 34 0 18-12 29-30 29-18 0-28-13-28-31z" fill="#15100c"/>
+  <path d="M56 44l-7 6 9 3zM124 70l8 5-9 5zM44 108l-8 8 12 2z" fill="#c8902f" stroke="#100a06" stroke-width="3"/>
   <ellipse cx="78" cy="64" rx="5.5" ry="9" fill="#f5c518" stroke="none"/>
   <ellipse cx="98" cy="64" rx="5.5" ry="9" fill="#f5c518" stroke="none"/>
   <path d="M74 72c4 4 24 4 28 0" fill="none" stroke="#100a06" stroke-width="0"/> <!-- no mouth -->
@@ -35,5 +36,13 @@
   <path d="M54 138c-6 2-12 2-16 5 2 5 12 6 22 4 8-1 12-4 12-9z" fill="#a32a1e"/>
   <path d="M104 138c6 2 12 2 16 5-2 5-12 6-22 4-8-1-12-4-12-9z" fill="#a32a1e"/>
   <path d="M58 139c6 0 12 0 16 1M102 139c-6 0-12 0-16 1" fill="none" stroke="#d04a36" stroke-width="3"/>
+</g>
+<g id="small-flask" stroke="#100a06" stroke-width="3" stroke-linejoin="round">
+  <ellipse cx="140" cy="141" rx="15" ry="3" fill="#6d4316" opacity=".6" stroke="none"/>
+  <rect x="137" y="118" width="6" height="12" fill="#efe3c8"/>
+  <rect x="136" y="113" width="8" height="7" rx="2" fill="#8a5b20"/>
+  <circle cx="140" cy="140" r="10" fill="#efe3c8"/>
+  <path d="M131 143c2-6 5-9 9-9s7 3 9 9z" fill="#67c948" stroke="none"/>
+  <path d="M133 137c3-2 6-3 7-3" fill="none" stroke="#c8f58a" stroke-width="2"/>
 </g>
 </svg>
