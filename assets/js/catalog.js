@@ -72,32 +72,19 @@
     });
   }
 
-  function cardHTML(lab) {
-    var examClass = lab.exam === "ЕГЭ" ? "badge--ege" : "badge--oge";
+  function cardHTML(lab, idx) {
     var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
-    var iconId = {
-      friction: "friction",
-      electric: "electric",
-      density: "density",
-      archimedes: "archimedes"
-    }[lab.lab_type] || "mechanics";
     return (
-      '<a class="card" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
-        '<div class="card__top">' +
-          '<span class="badge ' + examClass + '">' + esc(lab.exam) + '</span>' +
-          '<span class="badge badge--num">' + esc(num) + '</span>' +
-          '<span class="badge badge--topic">' + esc(lab.topic) + '</span>' +
-          '<span class="badge badge--ready">Виртуальный опыт</span>' +
-        '</div>' +
-        '<h3 class="card__title">' +
-          '<span class="card__topic-icon" aria-hidden="true">' +
-            '<svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261221b#icon-topic-' + iconId + '"></use></svg>' +
-          '</span><span>' + esc(lab.title) + '</span></h3>' +
-        '<p class="card__summary">' + esc(lab.summary) + '</p>' +
-        '<div class="card__foot">' +
-          '<span>Собрать установку →</span>' +
-          '<span class="card__seal" aria-hidden="true"><span class="card__seal-arrow">→</span></span>' +
-        '</div>' +
+      '<a class="room-row" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
+        '<span class="room-row__meta">' +
+          '<span class="room-row__hall">Зал ' + (idx + 1) + '</span>' +
+          '<span class="room-row__num">' + esc(lab.exam) + ' · ' + esc(num) + '</span>' +
+        '</span>' +
+        '<span class="room-row__main">' +
+          '<strong class="room-row__title">' + esc(lab.title) + '</strong>' +
+          '<span class="room-row__topic">' + esc(lab.topic) + '</span>' +
+        '</span>' +
+        '<span class="room-row__go">Открыть</span>' +
       '</a>'
     );
   }
@@ -120,7 +107,7 @@
       });
       return;
     }
-    cards.innerHTML = list.map(cardHTML).join("");
+    cards.innerHTML = list.map(function (lab) { return cardHTML(lab, state.labs.indexOf(lab)); }).join("");
   }
 
   function syncUI() {
@@ -133,7 +120,6 @@
     });
     var sel = $("topic-select");
     if (sel) sel.value = state.topic;
-    renderExamCards();
     writeURL();
   }
 

@@ -11,10 +11,9 @@
   </script>
   <link rel="icon" href="assets/favicon.svg?v=20261221a" type="image/svg+xml">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221j">
-  <link rel="stylesheet" href="assets/css/labs.css?v=20261221c">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261222b">
 </head>
-<body>
+<body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
 
 <header class="site-header">
@@ -31,9 +30,9 @@
         <span class="brand__text">Dungeon Physics</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
-        <a href="index.html" aria-current="page">Задания</a>
-        <a href="index.html#how">Как устроен разбор</a>
-        <a href="about.html">О проекте</a>
+        <a href="index.html">Залы</a>
+        <a href="index.html#how">Порядок</a>
+        <a href="about.html">Проект</a>
       </nav>
     </div>
   </header>
@@ -41,7 +40,7 @@
   <main class="exp-page">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Хлебные крошки">
-        <a href="index.html">Задания</a>
+        <a href="index.html">Залы</a>
         <span aria-hidden="true">/</span>
         <span id="crumb-exam">…</span>
         <span aria-hidden="true">/</span>
@@ -57,7 +56,7 @@
         <div class="empty">
           <h3>Лаборатория не найдена</h3>
           <p id="lab-error-text">Возможно, ссылка устарела или в адресе неверный идентификатор опыта.</p>
-          <a class="btn btn--primary" href="index.html">Вернуться к заданиям</a>
+          <a class="btn btn--primary" href="index.html">Вернуться к залам</a>
         </div>
       </div>
 
@@ -78,7 +77,7 @@
 
         <div class="lab-tabpane" data-tabpane="condition">
           <section class="exp-section exp-section--manuscript lab-condition">
-            <h2>Условие задания</h2>
+            <h2>Условие</h2>
             <div class="prose" id="cond-body"></div>
           </section>
           <section class="exp-section">
@@ -97,10 +96,6 @@
         <div class="lab-tabpane" data-tabpane="lab" hidden>
         <section class="measure-layout flab-layout" id="lab">
           <div class="lab-stage">
-            <div class="lab-stage__top">
-              <span class="lab-badge">Свободная лаборатория</span>
-              <span class="lab-badge lab-badge--model">Виртуальный опыт</span>
-            </div>
             <div class="lab-menu" id="lab-menu" role="group" aria-label="Оборудование: нажмите, чтобы поставить или убрать"></div>
             <div class="flab-canvas">
               <canvas id="cv" width="640" height="480" role="img" aria-label="Сцена опыта"></canvas>
@@ -156,7 +151,7 @@
         </div>
         <nav class="site-footer__nav" aria-label="Разделы сайта">
           <h2 class="site-footer__title">Разделы</h2>
-          <a href="index.html#catalog">Задания и теория</a>
+          <a href="index.html#catalog">Залы</a>
           <a href="index.html#how">Как устроен разбор</a>
           <a href="about.html">О проекте</a>
         </nav>
@@ -173,6 +168,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261217m"></script>
-  <script src="assets/js/lab-sandbox.js?v=20261221f"></script>
+  <script src="assets/js/lab-sandbox.js?v=20261222b"></script>
 </body>
 </html>

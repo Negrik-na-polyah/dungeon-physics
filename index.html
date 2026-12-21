@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#15110e">
   <link rel="icon" href="assets/favicon.svg?v=20261221a" type="image/svg+xml">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221j">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261222b">
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к заданиям</a>
@@ -27,184 +27,41 @@
         <span class="brand__text">Dungeon Physics</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
-        <a href="index.html" aria-current="page">Задания</a>
-        <a href="#how">Как устроен разбор</a>
-        <a href="about.html">О проекте</a>
+        <a href="index.html" aria-current="page">Залы</a>
+        <a href="#how">Порядок</a>
+        <a href="about.html">Проект</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="hero__layer hero__layer--grid" data-parallax data-depth="0.6" aria-hidden="true"></div>
-      <div class="hero__layer hero__layer--glow" data-parallax data-depth="0.3" aria-hidden="true"></div>
-      <svg class="hero__hall" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id="hall-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stop-color="#ffb45c" stop-opacity=".6"/>
-            <stop offset=".45" stop-color="#d88a32" stop-opacity=".2"/>
-            <stop offset="1" stop-color="#d88a32" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="hall-arch" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2a1f17" stop-opacity=".75"/>
-            <stop offset="1" stop-color="#120e0b" stop-opacity=".08"/>
-          </linearGradient>
-        </defs>
-        <g fill="url(#hall-arch)" opacity=".7">
-          <path d="M60 900V360Q60 190 240 168Q420 190 420 360V900Z"/>
-          <path d="M540 900V360Q540 190 720 168Q900 190 900 360V900Z"/>
-          <path d="M1020 900V360Q1020 190 1200 168Q1380 190 1380 360V900Z"/>
-        </g>
-        <g stroke="#4a3625" stroke-width="2.4" opacity=".55">
-          <path d="M0 360Q0 170 240 146Q480 170 480 360V900"/>
-          <path d="M480 900V360Q480 170 720 146Q960 170 960 360V900"/>
-          <path d="M960 900V360Q960 170 1200 146Q1440 170 1440 360"/>
-          <path d="M0 160H1440" stroke-width="1.4"/>
-          <path d="M0 540H1440" stroke-width="1" stroke-dasharray="110 34" opacity=".5"/>
-          <path d="M0 40H1440M0 62H1440" stroke-width="1.5" opacity=".5"/>
-        </g>
-        <g class="hall-sconce hall-sconce--left" transform="translate(52,330)">
-          <path d="M-16 0H44L32 12H-4Z" fill="#241910" stroke="#7b562b" stroke-width="1.6"/>
-          <path d="M14 0C20-12 12-22 16-34C24-24 32-12 20 0Z" fill="#f09a45" class="hall-flame"/>
-          <circle class="hall-glow" cx="16" cy="-16" r="105" fill="url(#hall-glow)" opacity=".7"/>
-        </g>
-        <g class="hall-sconce hall-sconce--right" transform="translate(1328,390)">
-          <path d="M-56 0H4L-8 12H-44Z" fill="#241910" stroke="#7b562b" stroke-width="1.6"/>
-          <path d="M-26 0C-20-12-28-22-24-34C-16-24-8-12-20 0Z" fill="#f09a45" class="hall-flame"/>
-          <circle class="hall-glow" cx="-26" cy="-16" r="105" fill="url(#hall-glow)" opacity=".65"/>
-        </g>
-        <g class="hall-lantern" transform="translate(1040,28)">
-          <path d="M18 0V62" stroke="#5c442a" stroke-width="2"/>
-          <path d="M2 62H34L28 72H8Z" fill="#241910" stroke="#8a622f" stroke-width="1.4"/>
-          <rect x="8" y="72" width="20" height="32" rx="3" fill="#160f0a" stroke="#8a622f" stroke-width="1.6"/>
-          <path d="M18 81C23 88 23 94 18 99C13 94 13 88 18 81Z" fill="#ffb35c" class="hall-flame"/>
-          <circle class="hall-glow" cx="18" cy="88" r="78" fill="url(#hall-glow)" opacity=".5"/>
-        </g>
-        <g transform="translate(0,748)" opacity=".85">
-          <path d="M0 58H1440" stroke="#4a3522" stroke-width="3"/>
-          <path d="M0 68H1440" stroke="#1a130e" stroke-width="12"/>
-          <path d="M0 78H1440" stroke="#090706" stroke-width="2" opacity=".8"/>
-          <g fill="#221810" stroke="#6a4a28" stroke-width="1.5">
-            <rect x="70" y="22" width="18" height="36"/><rect x="92" y="14" width="14" height="44"/><rect x="110" y="26" width="24" height="32"/><rect x="138" y="18" width="12" height="40"/><path d="M154 26l10 4v26l-10-4z"/>
-          </g>
-          <g fill="#1a1410" stroke="#8a6230" stroke-width="1.7">
-            <path d="M278 58V44c0-11-8-17-8-29 0-9 7-15 18-15s18 6 18 15c0 12-8 18-8 29v14z"/>
-            <path d="M288 15V4h20"/><circle cx="352" cy="42" r="16"/><path d="M352 18v10M343 8h18"/>
-            <rect x="400" y="34" width="26" height="24" rx="3"/><path d="M413 34V20"/>
-          </g>
-          <g>
-            <rect x="656" y="28" width="10" height="30" fill="#d8c08e" opacity=".65"/>
-            <path d="M661 28c4-8 1-13 1-20 5 7 7 13-1 20z" fill="#ffb25a" class="hall-flame"/>
-            <circle class="hall-glow" cx="661" cy="16" r="56" fill="url(#hall-glow)" opacity=".45"/>
-            <rect x="704" y="34" width="8" height="24" fill="#c9ad77" opacity=".5"/>
-            <path d="M708 34c3-6 0-10 0-15 4 5 5 10 0 15z" fill="#ffb25a" class="hall-flame"/>
-          </g>
-          <g fill="#241a12" stroke="#7a5a32" stroke-width="1.5">
-            <rect x="1180" y="30" width="74" height="26" rx="13" transform="rotate(-6 1180 30)"/>
-            <circle cx="1326" cy="36" r="21"/><path d="M1326 15v42M1305 36h42" stroke-width="1"/>
-            <path d="M1312 54l-22 8" stroke-width="1.8"/>
-          </g>
-        </g>
-      </svg>
+      <div class="container">
+        <p class="eyebrow">ОГЭ №17 · ЕГЭ №21</p>
+        <h1>Подземная лаборатория</h1>
+        <p class="hero__lead">Ученики из дальних школ до самого экзамена могут ни разу не подержать приборы в руках. Здесь установку собирают, измеряют и считают прямо в браузере.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#catalog">Выбрать опыт</a>
+        </div>
+      </div>
+    </section>
 
-      <div class="container hero__grid">
-        <div class="hero__content">
-          <p class="eyebrow">ОГЭ №17 · ЕГЭ №21 · Физика</p>
-          <h1>Dungeon Physics</h1>
-          <p class="hero__headline">Экспериментальная физика, разобранная по шагам</p>
-          <p class="hero__lead">Виртуальные лаборатории вместо видео: соберите установку из приборов, проведите измерения и получите ответ — как в настоящей лаборатории, но прямо в браузере.</p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#catalog">Выбрать задание</a>
-            <a class="btn" href="#how">Как устроен разбор</a>
-          </div>
+    <section class="try" id="try" aria-label="Работающий опыт">
+      <div class="container">
+        <div class="section-title">
+          <h2>Опыт сразу</h2>
+          <span class="section-title__count">трение скольжения · ОГЭ №23921</span>
         </div>
-        <div class="hero__side">
-          <div class="lab-card">
-            <figure class="blueprint-sheet">
-              <figcaption class="blueprint-sheet__label">Чертёж № 1 · опыт ОГЭ № 23921</figcaption>
-              <svg class="lab-app" viewBox="0 0 460 350" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-                <rect x="8" y="8" width="444" height="334" stroke="#7b5a32" stroke-width="1.5"/>
-                <rect x="14" y="14" width="432" height="322" stroke="#7b5a32" stroke-width=".8" stroke-dasharray="4 4" opacity=".7"/>
-                <path d="M24 46H436" stroke="#7b5a32" stroke-width="1" opacity=".75"/>
-                <text class="bp-kicker" x="26" y="34" fill="#4b3620" font-size="12" font-family="monospace" letter-spacing="1">БРУСОК С ГРУЗАМИ НА ПОВЕРХНОСТИ А</text>
-                <text class="bp-kicker" x="434" y="34" text-anchor="end" fill="#6b5335" font-size="11" font-family="monospace">ОГЭ · тип 17</text>
-                <g stroke="#8b6a3e" opacity=".16" stroke-width=".7">
-                  <path d="M24 64H436M24 114H436M24 164H436M24 214H436M24 264H436M24 314H436"/>
-                  <path d="M70 52V328M150 52V328M230 52V328M310 52V328M390 52V328"/>
-                </g>
-                <!-- формула -->
-                <rect x="30" y="58" width="202" height="90" fill="rgba(123,90,50,.06)" stroke="#7b5a32" stroke-width=".9" stroke-dasharray="3 3"/>
-                <text x="131" y="84" text-anchor="middle" fill="#2b1d12" font-size="19" font-family="monospace">μ = Fтяги / P</text>
-                <text x="131" y="108" text-anchor="middle" fill="#3b2a18" font-size="14" font-family="monospace">Fтр = μP</text>
-                <text x="131" y="128" text-anchor="middle" fill="#5f4a31" font-size="11.5" font-family="monospace">Fтяги = Fтр</text>
-                <text x="131" y="142" text-anchor="middle" fill="#6b5335" font-size="10.5" font-family="monospace">при равномерном движении</text>
-                <!-- рейка -->
-                <rect x="40" y="256" width="384" height="16" fill="#c9ad7d" stroke="#5c4226" stroke-width="1.8"/>
-                <path d="M46 264H418" stroke="#8a6a3a" stroke-width=".8" opacity=".6"/>
-                <g stroke="#5c4226" stroke-width="1.2" opacity=".55">
-                  <path d="M64 272l-8 12M96 272l-8 12M128 272l-8 12M160 272l-8 12M192 272l-8 12M224 272l-8 12M256 272l-8 12M288 272l-8 12M320 272l-8 12M352 272l-8 12M384 272l-8 12M416 272l-8 12"/>
-                </g>
-                <!-- брусок и грузы -->
-                <rect x="112" y="198" width="104" height="58" rx="3" fill="#b98a52" stroke="#3b2a18" stroke-width="2"/>
-                <path d="M118 208H210M118 218H210M118 228H210M118 238H210M118 248H210" stroke="#7a5a32" stroke-width=".7" opacity=".45"/>
-                <rect x="124" y="182" width="80" height="16" rx="2" fill="#4c4c55" stroke="#1b1a20" stroke-width="1.4"/>
-                <rect x="124" y="168" width="80" height="15" rx="2" fill="#595963" stroke="#1b1a20" stroke-width="1.4"/>
-                <rect x="124" y="154" width="80" height="15" rx="2" fill="#666672" stroke="#1b1a20" stroke-width="1.4"/>
-                <text x="164" y="194" text-anchor="middle" fill="#f0e2c6" font-size="10" font-family="monospace">1</text>
-                <text x="164" y="179" text-anchor="middle" fill="#f0e2c6" font-size="10" font-family="monospace">2</text>
-                <text x="164" y="165" text-anchor="middle" fill="#f0e2c6" font-size="10" font-family="monospace">3</text>
-                <path d="M216 227h14" stroke="#3b2a18" stroke-width="2"/>
-                <!-- динамометр №1 -->
-                <path d="M230 227h12" stroke="#3b2a18" stroke-width="2"/>
-                <rect x="242" y="204" width="186" height="46" rx="8" fill="#d7b072" stroke="#5c4226" stroke-width="1.8"/>
-                <rect x="252" y="211" width="150" height="32" rx="3" fill="#f1e3c2" stroke="#8b6a3e" stroke-width="1"/>
-                <g stroke="#4b3620" stroke-width="1">
-                  <path d="M262 213v9M277 213v6M292 213v9M307 213v6M322 213v9M337 213v6M352 213v9M367 213v6M382 213v9M397 213v6"/>
-                </g>
-                <g font-family="monospace" font-size="8" fill="#4b3620" text-anchor="middle">
-                  <text x="262" y="240">0</text><text x="293" y="240">0,5</text><text x="323" y="240">1,0</text><text x="353" y="240">1,5</text><text x="383" y="240">2,0</text>
-                </g>
-                <path d="M326 214l-5 8h10z" fill="#9a4b18"/>
-                <path d="M326 222v18" stroke="#9a4b18" stroke-width="1.4"/>
-                <path d="M428 227c8 0 8 0 12 0" stroke="#3b2a18" stroke-width="2"/>
-                <circle cx="444" cy="227" r="5" stroke="#3b2a18" stroke-width="1.8"/>
-                <text x="242" y="196" fill="#3b2a18" font-size="11" font-family="monospace">Динамометр №1 · ±0,02 Н</text>
-                <!-- подписи -->
-                <text x="64" y="304" fill="#3b2a18" font-size="12" font-family="monospace">брусок + грузы №1–3</text>
-                <path d="M138 292v12" stroke="#7b5a32" stroke-width="1"/>
-                <rect x="322" y="284" width="102" height="24" fill="#e7d4ab" stroke="#7b5a32" stroke-width="1"/>
-                <text x="373" y="300" text-anchor="middle" fill="#4b3620" font-size="12" font-family="monospace">Поверхность А</text>
-                <path d="M330 276l-6 8M406 276l6 8" stroke="#7b5a32" stroke-width="1"/>
-              </svg>
-            </figure>
-            <aside class="hud" aria-label="Карточка опыта">
-              <div class="hud__row">
-                <span class="hud__label">Опыт</span>
-                <span class="hud__value hud__value--small">ОГЭ №17 · № 23921</span>
-              </div>
-              <p class="hud__sub">Виртуальная лаборатория</p>
-              <div class="hud__row">
-                <span class="hud__label">Измерения</span>
-                <span class="hud__value hud__value--small">P и Fтяги</span>
-              </div>
-              <div class="hud__row">
-                <span class="hud__label">Формула</span>
-                <span class="hud__value hud__value--small">μ = Fтяги / P</span>
-              </div>
-            </aside>
-          </div>
-        </div>
+        <iframe class="try__frame" src="lab-friction.html?embed=1" title="Работающий опыт: коэффициент трения скольжения" loading="lazy"></iframe>
       </div>
     </section>
 
     <section id="catalog" class="catalog-section">
       <div class="container">
         <div class="section-title">
-          <h2>Задания и теория</h2>
+          <h2>Залы</h2>
           <span class="section-title__count" id="result-count">Загрузка…</span>
         </div>
-
-        <div class="exam-grid" id="exam-grid" aria-label="Направления"></div>
 
         <div class="filters">
           <div class="filters__inner">
@@ -226,37 +83,33 @@
           </div>
         </div>
 
-        <div class="cards" id="cards" aria-live="polite"></div>
+        <div class="room-list" id="cards" aria-live="polite"></div>
+        <p class="catalog-note">ЕГЭ · №21 — опыты готовятся.</p>
       </div>
     </section>
 
     <section id="how" class="how-section">
       <div class="container">
         <div class="section-title">
-          <h2>Как устроен разбор</h2>
-          <span class="section-title__count">4 шага</span>
+          <h2>Порядок работы</h2>
         </div>
         <ol class="steps steps--four">
           <li class="step">
-            <span class="step__num">01</span>
             <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261221b#icon-step-condition"></use></svg></span>
             <h3 class="step__title">Условие</h3>
             <p class="step__text">Что дано, что найти, какое оборудование и какие погрешности приборов.</p>
           </li>
           <li class="step">
-            <span class="step__num">02</span>
             <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261221b#icon-step-assembly"></use></svg></span>
             <h3 class="step__title">Сборка</h3>
             <p class="step__text">Поставьте приборы на стол и сцепите их крючками и клеммами — установку можно собрать по-своему.</p>
           </li>
           <li class="step">
-            <span class="step__num">03</span>
             <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261221b#icon-step-measure"></use></svg></span>
             <h3 class="step__title">Измерения</h3>
             <p class="step__text">Проведите опыт, считайте показания приборов с учётом погрешностей и заполните журнал.</p>
           </li>
           <li class="step">
-            <span class="step__num">04</span>
             <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261221b#icon-step-answer"></use></svg></span>
             <h3 class="step__title">Ответ</h3>
             <p class="step__text">Посчитайте сами, а потом сверьтесь с правильной сборкой, формулами и ответом.</p>
@@ -304,9 +157,9 @@
         </div>
         <nav class="site-footer__nav" aria-label="Разделы сайта">
           <h2 class="site-footer__title">Разделы</h2>
-          <a href="index.html#catalog">Задания и теория</a>
+          <a href="index.html#catalog">Залы</a>
           <a href="index.html?exam=ОГЭ">ОГЭ · №17</a>
-          <a href="index.html#how">Как устроен разбор</a>
+          <a href="index.html#how">Порядок работы</a>
           <a href="about.html">О проекте</a>
         </nav>
         <div class="site-footer__about">
@@ -322,7 +175,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261217m"></script>
-  <script src="assets/js/dungeon-fx.js?v=20261217m"></script>
-  <script src="assets/js/catalog.js?v=20261221c"></script>
+  <script src="assets/js/catalog.js?v=20261222a"></script>
 </body>
 </html>
