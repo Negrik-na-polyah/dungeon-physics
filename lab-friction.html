@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="assets/css/style.css?v=20261220c">
   <link rel="stylesheet" href="assets/css/pixel.css?v=20261220b">
   <link rel="stylesheet" href="assets/css/pixel-site.css?v=20261220d">
-  <link rel="stylesheet" href="assets/css/pixel-labs.css?v=20261221a">
+  <link rel="stylesheet" href="assets/css/pixel-labs.css?v=20261221b">
 
   <style>
     .flab-layout{margin-bottom:10px}
@@ -109,6 +109,7 @@
               <span class="lab-badge">Свободная лаборатория</span>
               <span class="lab-badge lab-badge--model">Виртуальный опыт</span>
             </div>
+            <div class="lab-menu" id="lab-menu" role="group" aria-label="Оборудование: нажмите, чтобы поставить или убрать"></div>
             <div class="flab-canvas">
               <canvas id="cv" width="640" height="360" role="img" aria-label="Стол: штатив с динамометром, брусок с грузами и рейка с разметкой"></canvas>
               <div class="flab-toast" id="toast" role="status" aria-live="polite"></div>
@@ -117,7 +118,7 @@
               <button class="btn btn--primary" type="button" id="measure">Замер <kbd>F</kbd></button>
               <button class="btn btn--small" type="button" id="clear">Очистить журнал</button>
             </div>
-            <div class="lab-stage__caption" id="caption">Тащите брусок к крючку динамометра — он повиснет и покажет вес. Прицепите брусок и тяните динамометр вправо по рейке — покажет силу трения. «Замер» (F) записывает показание в журнал.</div>
+            <div class="lab-stage__caption" id="caption">Приборы — в меню над сценой: нажмите на предмет, чтобы поставить его на стол. Тащите брусок к крючку динамометра — он повиснет и покажет вес. Прицепите брусок и тяните динамометр вправо по рейке — покажет силу трения. «Замер» (F) записывает показание в журнал.</div>
           </div>
 
           <aside class="lab-panel">
@@ -255,6 +256,9 @@ const STAND_HOOK={x:224,y:118};
 const RAIL_BLK_Y=FLOOR-BLK_HH, RAIL_DYN_Y=FLOOR-DYN_HH, RAIL_DYN_ROT_Y=RAIL_BLK_Y-15;
 const FONT='system-ui, "Segoe UI", Roboto, Arial, sans-serif';
 let st;
+const parts={stand:false,rail:false,blk:false,dyn:false};
+const partA={stand:0,rail:0,blk:0,dyn:0};
+const MENU=[{id:'stand',label:'Штатив'},{id:'rail',label:'Рейка (А)'},{id:'blk',label:'Брусок с грузами'},{id:'dyn',label:'Динамометр'}];
 
 function hash(n){ n=Math.imul(n^(n>>>15),2246822519); n=Math.imul(n^(n>>>13),3266489917); return (n^(n>>>16))>>>0; }
 function reset(){
@@ -263,15 +267,17 @@ function reset(){
     blk:{x:400, y:RAIL_BLK_Y, vy:0, attached:false},
     drag:null, reading:0, slideUntil:0, lastBlkX:null, journal:[]
   };
+  st.dv={x:st.dyn.x, y:st.dyn.y, ang:st.dyn.ang};
+  st.bv={x:st.blk.x, y:st.blk.y};
 }
 function rot(vx,vy,a){ const c=Math.cos(a), s=Math.sin(a); return {x:vx*c-vy*s, y:vx*s+vy*c}; }
 function dynRing(){ const r=rot(0,-54,st.dyn.ang); return {x:st.dyn.x+r.x, y:st.dyn.y+r.y}; }
 function dynHook(){ const r=rot(0,58,st.dyn.ang); return {x:st.dyn.x+r.x, y:st.dyn.y+r.y}; }
 function blkLoop(){ return {x:st.blk.x, y:st.blk.y-15}; }
-function hitBlk(x,y){ return Math.abs(x-st.blk.x)<=BLK_HW+4 && Math.abs(y-st.blk.y)<=BLK_HH+4; }
+function hitBlk(x,y){ return Math.abs(x-st.bv.x)<=BLK_HW+6 && Math.abs(y-st.bv.y)<=BLK_HH+8; }
 function hitDyn(x,y){
-  const d=st.dyn, dx=x-d.x, dy=y-d.y, l=rot(dx,dy,-d.ang);
-  return Math.abs(l.x)<=DYN_HW+4 && Math.abs(l.y)<=DYN_HH+6;
+  const d=st.dv, dx=x-d.x, dy=y-d.y, l=rot(dx,dy,-d.ang);
+  return Math.abs(l.x)<=DYN_HW+6 && Math.abs(l.y)<=DYN_HH+8;
 }
 
 /* ---------------- pointer ---------------- */
@@ -282,10 +288,12 @@ function toWorld(e){
 cv.addEventListener('pointerdown',e=>{
   if(e.button!==undefined && e.button!==0) return;
   const p=toWorld(e); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
-  if(hitBlk(p.x,p.y)){
+  if(parts.blk && hitBlk(p.x,p.y)){
+    st.blk.x=st.bv.x; st.blk.y=st.bv.y; st.blk.vy=0;
     if(st.blk.attached) st.blk.attached=false;
     st.drag={id:'blk',ox:st.blk.x-p.x,oy:st.blk.y-p.y};
-  } else if(hitDyn(p.x,p.y)){
+  } else if(parts.dyn && hitDyn(p.x,p.y)){
+    st.dyn.x=st.dv.x; st.dyn.y=st.dv.y; st.dyn.ang=st.dv.ang; st.dyn.vy=0;
     if(st.dyn.anchored) st.dyn.anchored=false;
     st.drag={id:'dyn',ox:st.dyn.x-p.x,oy:st.dyn.y-p.y};
   }
@@ -302,9 +310,11 @@ cv.addEventListener('pointermove',e=>{
     } else {
       d.ang=0; d.x=Math.max(24,Math.min(W-24,p.x+st.drag.ox)); d.y=Math.max(40,Math.min(H-20,ty));
     }
+    st.dv.x=d.x;
   } else if(st.drag.id==='blk'){
     st.blk.x=Math.max(20,Math.min(W-20,p.x+st.drag.ox));
     st.blk.y=Math.max(24,Math.min(H-18,p.y+st.drag.oy));
+    st.bv.x=st.blk.x; st.bv.y=st.blk.y;
   }
 });
 function endDrag(){
@@ -312,10 +322,10 @@ function endDrag(){
   if(!st.drag) return;
   if(st.drag.id==='blk'){
     const l=blkLoop(), h=dynHook();
-    if(Math.hypot(l.x-h.x,l.y-h.y)<28) st.blk.attached=true;
+    if(parts.dyn && Math.hypot(l.x-h.x,l.y-h.y)<28) st.blk.attached=true;
   } else if(st.drag.id==='dyn'){
     const r=dynRing();
-    if(Math.hypot(r.x-STAND_HOOK.x, r.y-STAND_HOOK.y)<24 && st.dyn.ang===0) st.dyn.anchored=true;
+    if(parts.stand && Math.hypot(r.x-STAND_HOOK.x, r.y-STAND_HOOK.y)<24 && Math.abs(st.dyn.ang)<0.05) st.dyn.anchored=true;
   }
   st.drag=null;
 }
@@ -339,13 +349,25 @@ function update(dt, now){
     st.lastBlkX=b.x;
   } else { st.lastBlkX=null; }
   let target=0;
-  if(b.attached){
+  if(parts.blk && b.attached){
     const onFloor=Math.abs(b.y-RAIL_BLK_Y)<0.6;
-    if(!onFloor) target=4.0;
-    else if(now<st.slideUntil) target=1.0;
+    if(!onFloor && parts.dyn) target=4.0;
+    else if(now<st.slideUntil && parts.rail) target=1.0;
   }
   st.reading+=(target-st.reading)*Math.min(1, dt*10);
   if(st.reading<0.005) st.reading=0;
+
+  const aPart=1-Math.exp(-11*dt);
+  partA.stand+=((parts.stand?1:0)-partA.stand)*aPart;
+  partA.rail+=((parts.rail?1:0)-partA.rail)*aPart;
+  partA.blk+=((parts.blk?1:0)-partA.blk)*aPart;
+  partA.dyn+=((parts.dyn?1:0)-partA.dyn)*aPart;
+  const aDisp=1-Math.exp(-((st.drag&&st.drag.id==='dyn')?24:11)*dt);
+  st.dv.x+=(st.dyn.x-st.dv.x)*aDisp;
+  st.dv.y+=(st.dyn.y-st.dv.y)*aDisp;
+  st.dv.ang+=(st.dyn.ang-st.dv.ang)*(1-Math.exp(-12*dt));
+  st.bv.x+=(st.blk.x-st.bv.x)*aDisp;
+  st.bv.y+=(st.blk.y-st.bv.y)*aDisp;
 }
 
 /* ---------------- drawing helpers ---------------- */
@@ -412,21 +434,25 @@ function drawTable(){
   ctx.fillStyle='rgba(255,210,150,.12)'; ctx.fillRect(0,edge,W,1.5);
   ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(0,H-4,W,4);
 
-  const rx0=16, rx1=W-16, ry=top;
-  ctx.fillStyle='rgba(0,0,0,.42)'; rrect(rx0+2, ry+15, rx1-rx0-4, 7, 3); ctx.fill();
-  ctx.fillStyle='#2f1f12'; ctx.fillRect(rx0, ry+11, rx1-rx0, 7);
-  ctx.fillStyle=vgrad(ry,ry+11,[[0,'#b98d52'],[.55,'#8a6438'],[1,'#5f4222']]);
-  rrect(rx0, ry, rx1-rx0, 12, 2); ctx.fill();
-  ctx.fillStyle='rgba(255,235,190,.45)'; ctx.fillRect(rx0+2, ry+1, rx1-rx0-4, 1.2);
-  ctx.strokeStyle='rgba(45,28,12,.75)'; ctx.lineWidth=1.2;
-  let k=0;
-  for(let x=rx0+10; x<rx1-4; x+=16,k++){
-    ctx.beginPath();
-    if(k%5===0){ ctx.moveTo(x+.5,ry+1.5); ctx.lineTo(x+.5,ry+10); ctx.stroke(); }
-    else { ctx.moveTo(x+.5,ry+5.5); ctx.lineTo(x+.5,ry+10); ctx.stroke(); }
+  if(partA.rail>0.01){
+    ctx.save(); ctx.globalAlpha=partA.rail;
+    const rx0=16, rx1=W-16, ry=top;
+    ctx.fillStyle='rgba(0,0,0,.42)'; rrect(rx0+2, ry+15, rx1-rx0-4, 7, 3); ctx.fill();
+    ctx.fillStyle='#2f1f12'; ctx.fillRect(rx0, ry+11, rx1-rx0, 7);
+    ctx.fillStyle=vgrad(ry,ry+11,[[0,'#b98d52'],[.55,'#8a6438'],[1,'#5f4222']]);
+    rrect(rx0, ry, rx1-rx0, 12, 2); ctx.fill();
+    ctx.fillStyle='rgba(255,235,190,.45)'; ctx.fillRect(rx0+2, ry+1, rx1-rx0-4, 1.2);
+    ctx.strokeStyle='rgba(45,28,12,.75)'; ctx.lineWidth=1.2;
+    let k=0;
+    for(let x=rx0+10; x<rx1-4; x+=16,k++){
+      ctx.beginPath();
+      if(k%5===0){ ctx.moveTo(x+.5,ry+1.5); ctx.lineTo(x+.5,ry+10); ctx.stroke(); }
+      else { ctx.moveTo(x+.5,ry+5.5); ctx.lineTo(x+.5,ry+10); ctx.stroke(); }
+    }
+    ctx.font='600 11px '+FONT; ctx.textBaseline='alphabetic';
+    ctx.fillStyle='rgba(245,225,185,.75)'; ctx.fillText('поверхность А', 22, H-16);
+    ctx.restore();
   }
-  ctx.font='600 11px '+FONT; ctx.textBaseline='alphabetic';
-  ctx.fillStyle='rgba(245,225,185,.75)'; ctx.fillText('поверхность А', 22, H-16);
 }
 function drawBackdrop(t){
   ctx.fillStyle=vgrad(0,FLOOR,[[0,'#231710'],[1,'#120c08']]); ctx.fillRect(0,0,W,FLOOR);
@@ -473,8 +499,8 @@ function drawStand(){
   ctx.strokeStyle='#c9953f'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(SH.x,SH.y+5,5,Math.PI*0.9,Math.PI*2.1); ctx.stroke();
   ctx.strokeStyle='rgba(255,230,160,.6)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(SH.x,SH.y+5,4,Math.PI*1.05,Math.PI*1.8); ctx.stroke();
 }
-function drawBlock(){
-  const b=st.blk, cx=Math.round(b.x), cy=Math.round(b.y);
+function drawBlock(bx,by){
+  const cx=Math.round(bx), cy=Math.round(by);
   for(let i=0;i<3;i++){
     const wx=cx-25+i*17, wy=cy-16, ww=16, wh=13;
     ctx.fillStyle=vgrad(wy,wy+wh,[[0,'#e2dcc9'],[.35,'#a8a293'],[1,'#5f5b51']]); rrect(wx,wy,ww,wh,2); ctx.fill();
@@ -489,10 +515,9 @@ function drawBlock(){
   ctx.beginPath(); ctx.moveTo(cx-18,cy+9); ctx.bezierCurveTo(cx-2,cy+8,cx+8,cy+11,cx+22,cy+9); ctx.stroke();
   ctx.strokeStyle='#c9953f'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy-16,4,0,7); ctx.stroke();
 }
-function drawDyn(){
-  const d=st.dyn;
+function drawDyn(dx,dy,dang){
   ctx.save();
-  ctx.translate(d.x,d.y); ctx.rotate(d.ang);
+  ctx.translate(dx,dy); ctx.rotate(dang);
   ctx.strokeStyle='#c9953f'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,-54,4.5,0,7); ctx.stroke();
   ctx.strokeStyle='rgba(255,235,170,.5)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(0,-54,4.5,Math.PI*1.05,Math.PI*1.75); ctx.stroke();
   ctx.fillStyle=vgrad(-52,-43,[[0,'#d9d3c2'],[.5,'#8f897a'],[1,'#4a463e']]); rrect(-10,-52,20,9,3); ctx.fill();
@@ -513,13 +538,14 @@ function drawDyn(){
   ctx.fillStyle='#6b665a'; ctx.fillRect(-2,51,4,5);
   ctx.strokeStyle='#c9953f'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,59,4.5,Math.PI*1.75,Math.PI*2.75); ctx.stroke();
   ctx.restore();
-  const digits=Math.abs(d.ang)<0.01?1:2;
+  const vertical=Math.abs(dang)<0.05;
+  const digits=vertical?1:2;
   const txt=st.reading.toFixed(digits).replace('.',',')+' Н';
   ctx.font='700 15px '+FONT; ctx.textAlign='left'; ctx.textBaseline='middle';
   const tw=ctx.measureText(txt).width, bw=tw+18, bh=24;
   let tx,ty;
-  if(d.ang===0){ tx=Math.round(d.x+26); ty=Math.round(d.y-32); }
-  else { tx=Math.round(d.x-34); ty=Math.round(d.y-68); }
+  if(vertical){ tx=Math.round(dx+26); ty=Math.round(dy-32); }
+  else { tx=Math.round(dx-34); ty=Math.round(dy-68); }
   ctx.fillStyle='rgba(10,7,4,.5)'; rrect(tx-1,ty+2,bw,bh,5); ctx.fill();
   ctx.fillStyle='#f3e8cc'; rrect(tx,ty,bw,bh,5); ctx.fill();
   ctx.strokeStyle='#7a5a30'; ctx.lineWidth=1.2; rrect(tx,ty,bw,bh,5); ctx.stroke();
@@ -529,11 +555,78 @@ function drawDyn(){
 function render(t){
   ctx.clearRect(0,0,W,H);
   drawBackdrop(t);
-  if(Math.abs(st.blk.y-RAIL_BLK_Y)<0.6){
-    ctx.fillStyle='rgba(0,0,0,.4)';
-    ctx.beginPath(); ctx.ellipse(st.blk.x+3, RAIL_BLK_Y+18, 34, 4, 0, 0, 7); ctx.fill();
+  if(partA.stand>0.01){
+    ctx.save(); ctx.globalAlpha=partA.stand;
+    const s1=0.94+0.06*partA.stand;
+    ctx.translate(136,FLOOR); ctx.scale(s1,s1); ctx.translate(-136,-FLOOR);
+    drawStand(); ctx.restore();
   }
-  drawStand(); drawBlock(); drawDyn();
+  if(partA.blk>0.01){
+    if(Math.abs(st.bv.y-RAIL_BLK_Y)<0.6){
+      ctx.fillStyle='rgba(0,0,0,'+(0.4*partA.blk)+')';
+      ctx.beginPath(); ctx.ellipse(st.bv.x+3, RAIL_BLK_Y+18, 34, 4, 0, 0, 7); ctx.fill();
+    }
+    ctx.save(); ctx.globalAlpha=partA.blk;
+    const s2=0.9+0.1*partA.blk;
+    ctx.translate(st.bv.x,st.bv.y); ctx.scale(s2,s2); ctx.translate(-st.bv.x,-st.bv.y);
+    drawBlock(st.bv.x, st.bv.y); ctx.restore();
+  }
+  if(partA.dyn>0.01){
+    ctx.save(); ctx.globalAlpha=partA.dyn;
+    const s3=0.9+0.1*partA.dyn;
+    ctx.translate(st.dv.x,st.dv.y); ctx.scale(s3,s3); ctx.translate(-st.dv.x,-st.dv.y);
+    drawDyn(st.dv.x, st.dv.y, st.dv.ang); ctx.restore();
+  }
+}
+
+/* ---------------- menu ---------------- */
+function renderMenu(){
+  const host=document.getElementById('lab-menu'); if(!host) return;
+  host.innerHTML='';
+  const lab=document.createElement('span'); lab.className='lab-menu__label'; lab.textContent='Оборудование'; host.appendChild(lab);
+  MENU.forEach(item=>{
+    const b=document.createElement('button'); b.type='button';
+    b.className='obj-chip'+(parts[item.id]?' is-on':'');
+    b.setAttribute('aria-pressed', parts[item.id]?'true':'false');
+    b.textContent=item.label;
+    b.addEventListener('click',()=>{ togglePart(item.id); renderMenu(); });
+    host.appendChild(b);
+  });
+}
+function togglePart(id){
+  parts[id]=!parts[id];
+  if(id==='stand'){
+    if(!parts.stand){
+      if(st.dyn.anchored) st.dyn.anchored=false;
+      if(st.blk.attached && Math.abs(st.dyn.ang)<0.05 && Math.abs(st.dyn.y-(STAND_HOOK.y+54))<1) st.blk.attached=false;
+      statusEl.textContent='Штатив убран в меню.';
+    } else statusEl.textContent='Штатив на столе. Поставьте из меню динамометр.';
+  } else if(id==='rail'){
+    statusEl.textContent=parts.rail?'Рейка (поверхность А) на столе.':'Рейка убрана в меню — силы трения нет (Fтр = 0).';
+  } else if(id==='blk'){
+    if(parts.blk){
+      st.blk.x=400; st.blk.y=RAIL_BLK_Y; st.blk.vy=0; st.blk.attached=false;
+      st.bv.x=400; st.bv.y=RAIL_BLK_Y; st.drag=null;
+      statusEl.textContent='Брусок с грузами на столе.';
+    } else {
+      st.blk.attached=false;
+      if(st.drag&&st.drag.id==='blk') st.drag=null;
+      statusEl.textContent='Брусок убран в меню.';
+    }
+  } else if(id==='dyn'){
+    if(parts.dyn){
+      st.dyn.anchored=parts.stand;
+      st.dyn.ang=0; st.dyn.vy=0;
+      if(parts.stand){ st.dyn.x=STAND_HOOK.x; st.dyn.y=STAND_HOOK.y+54; }
+      else { st.dyn.x=STAND_HOOK.x; st.dyn.y=RAIL_DYN_Y; }
+      st.dv.x=st.dyn.x; st.dv.y=st.dyn.y; st.dv.ang=0; st.drag=null;
+      statusEl.textContent=parts.stand?'Динамометр повешен на штатив.':'Динамометр на столе — поставьте штатив, чтобы повесить его.';
+    } else {
+      st.blk.attached=false;
+      if(st.drag&&st.drag.id==='dyn') st.drag=null;
+      statusEl.textContent='Динамометр убран в меню.';
+    }
+  }
 }
 
 /* ---------------- journal ---------------- */
@@ -575,6 +668,8 @@ window.addEventListener('keydown',e=>{
 });
 
 reset(); renderJournal();
+renderMenu();
+statusEl.textContent='Нажмите в меню «Штатив», «Рейка (А)», «Брусок с грузами» и «Динамометр» — приборы встанут на стол.';
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now;
@@ -583,7 +678,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
-window.__proto={get st(){return st}, measure, update, reset, render};
+window.__proto={get st(){return st}, parts, togglePart, measure, update, reset, render};
 })();
 </script>
 </body>
