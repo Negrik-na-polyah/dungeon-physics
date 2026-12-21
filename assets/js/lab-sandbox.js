@@ -42,6 +42,16 @@
     ctx.fillText(text, x, y);
     ctx.restore();
   }
+  function sceneText(ctx, text, x, y, size = 15, align = 'center', weight = 600) {
+    ctx.save();
+    ctx.font = weight + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10, 8, 6, .82)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = '#eadab8';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
   function worldPoint(cv, e) {
     const r = cv.getBoundingClientRect();
     const k = Math.min(r.width / W, r.height / H);
@@ -89,37 +99,41 @@
   }
 
   function drawPaperBg(ctx) {
-    ctx.fillStyle = vgrad(ctx, 0, H, [[0, '#f4e9d0'], [0.55, '#edddba'], [1, '#e4d1a9']]);
+    ctx.fillStyle = '#1b1511';
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(123,90,50,.10)'; ctx.lineWidth = 1;
-    for (let x = 32; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
-    for (let y = 32; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
-    ctx.strokeStyle = '#8b6a3e'; ctx.lineWidth = 2; ctx.strokeRect(9, 9, W - 18, H - 18);
-    ctx.strokeStyle = 'rgba(123,90,50,.5)'; ctx.lineWidth = 1;
-    ctx.setLineDash([5, 5]); ctx.strokeRect(15, 15, W - 30, H - 30); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(75,54,32,.55)';
-    ctx.font = '600 13px ' + FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('ОГЭ · тип 17', W - 26, 32);
+    ctx.strokeStyle = 'rgba(170, 160, 140, .065)';
+    ctx.lineWidth = 1;
+    for (let y = 0, row = 0; y < H; y += 32, row++) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+      const off = row % 2 ? 36 : 0;
+      for (let x = off; x < W; x += 72) {
+        ctx.beginPath(); ctx.moveTo(x + 0.5, y); ctx.lineTo(x + 0.5, y + 32); ctx.stroke();
+      }
+    }
+    const g = ctx.createRadialGradient(W / 2, 0, 10, W / 2, 0, W * 0.7);
+    g.addColorStop(0, 'rgba(200, 144, 47, .20)');
+    g.addColorStop(0.55, 'rgba(200, 144, 47, .06)');
+    g.addColorStop(1, 'rgba(200, 144, 47, 0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
   function drawWorkshop(ctx, t) {
     drawPaperBg(ctx);
-    ctx.fillStyle = vgrad(ctx, FLOOR, H, [[0, '#dcc49a'], [0.45, '#c9aa78'], [1, '#a07e52']]);
+    ctx.fillStyle = vgrad(ctx, FLOOR, H, [[0, '#4a3323'], [0.45, '#35251a'], [1, '#211710']]);
     ctx.fillRect(0, FLOOR, W, H - FLOOR);
-    ctx.fillStyle = 'rgba(60,40,20,.55)'; ctx.fillRect(0, FLOOR, W, 2.5);
-    ctx.fillStyle = 'rgba(255,245,220,.5)'; ctx.fillRect(0, FLOOR + 2.5, W, 1.5);
-    ctx.strokeStyle = 'rgba(90,60,30,.22)'; ctx.lineWidth = 1.4;
-    [FLOOR + 16, FLOOR + 34, FLOOR + 52, FLOOR + 70].forEach((y) => {
+    ctx.fillStyle = 'rgba(10, 7, 4, .65)'; ctx.fillRect(0, FLOOR, W, 1);
+    ctx.fillStyle = 'rgba(200, 144, 47, .35)'; ctx.fillRect(0, FLOOR + 1, W, 1);
+    ctx.strokeStyle = 'rgba(200, 144, 47, .08)'; ctx.lineWidth = 1;
+    [FLOOR + 20, FLOOR + 42, FLOOR + 64].forEach((y) => {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     });
-    for (let i = 0; i < 16; i++) {
-      const h = hash(i * 37 + 11), x = h % (W - 120), y = FLOOR + 8 + (h % (H - FLOOR - 16)), len = 30 + (h >> 3) % 80;
-      ctx.strokeStyle = 'rgba(90,60,30,' + (0.08 + ((h >> 6) % 4) * 0.03) + ')';
+    for (let i = 0; i < 14; i++) {
+      const h = hash(i * 37 + 11), x = h % (W - 120), y = FLOOR + 8 + (h % Math.max(1, H - FLOOR - 16)), len = 30 + (h >> 3) % 80;
+      ctx.strokeStyle = 'rgba(15, 9, 5, ' + (0.12 + ((h >> 6) % 4) * 0.04) + ')';
       ctx.beginPath(); ctx.moveTo(x, y);
       ctx.bezierCurveTo(x + len * 0.3, y + (h % 3) - 1, x + len * 0.7, y - (h % 2), x + len, y + ((h % 2) ? 1 : -1));
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.fillRect(0, H - 10, W, 10);
   }
 
   function bubble(ctx, text, x, y, size = 18) {
@@ -128,9 +142,9 @@
     const tw = ctx.measureText(text).width;
     const bw = tw + 20, bh = size + 12;
     ctx.fillStyle = 'rgba(10,7,4,.5)'; rrect(ctx, x - 1, y + 2, bw, bh, 6); ctx.fill();
-    ctx.fillStyle = '#f3e8cc'; rrect(ctx, x, y, bw, bh, 6); ctx.fill();
-    ctx.strokeStyle = '#7a5a30'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = '#2c1f12'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(22, 16, 11, .94)'; rrect(ctx, x, y, bw, bh, 6); ctx.fill();
+    ctx.strokeStyle = '#7c5a25'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#f5c518'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(text, x + 10, y + bh / 2 + 1);
     ctx.restore();
   }
@@ -148,6 +162,12 @@
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+  function setBuddy(pose, text) {
+    const el = $('lab-buddy'); if (!el) return;
+    el.setAttribute('data-pose', pose);
+    const cap = $('buddy-text');
+    if (cap && text) cap.textContent = text;
   }
   function setStatus(msg) {
     const el = $('status');
@@ -181,6 +201,7 @@
     journal.push({ key, name, val, err });
     renderJournal();
     setStatus('Записано: «' + name + '» = ' + val + ' (' + err + ').');
+    setBuddy('success', 'Замер записан: ' + name + ' = ' + val + ' (' + err + ').');
     toast('Записано: ' + val);
     return true;
   }
@@ -189,6 +210,7 @@
     renderJournal();
     const res = $('answer-result');
     if (res) { res.textContent = ''; res.className = 'self-check__result'; }
+    setBuddy('empty', 'Журнал пуст: соберите установку и нажмите «Замер».');
     setStatus('Журнал очищен.');
   }
 
@@ -336,6 +358,7 @@
       const out = mod.check(input.value);
       res.textContent = out.msg;
       res.className = 'self-check__result ' + (out.ok ? 'is-ok' : 'is-warn');
+      setBuddy(out.ok ? 'heart' : 'hm', out.ok ? 'Верно! Ответ сошёлся — герой доволен.' : 'Пока не сходится: проверьте расчёт и единицы.');
     };
     if ($('answer-btn')) $('answer-btn').addEventListener('click', runCheck);
     if ($('answer-input')) {
@@ -518,7 +541,7 @@
         const major = ml % 20 === 0;
         ctx.lineWidth = major ? 1.8 : 1.2;
         ctx.beginPath(); ctx.moveTo(major ? 508 : 518, y); ctx.lineTo(528, y); ctx.stroke();
-        if (major && ml > 0) label(ctx, String(ml), 548, y, 15, '#e6d1a8', 'left');
+        if (major && ml > 0) sceneText(ctx, String(ml), 548, y, 15, 'left');
       }
     }
 
@@ -960,7 +983,7 @@
       }
       if (present.cyl || st.attached) {
         const stageText = st.attached ? (inVessel() ? AR.LABEL[st.stage] : 'вне сосуда') : 'не подвешен';
-        label(ctx, 'Погружение: ' + stageText, 300, 430, 19, '#f0e2c6');
+        sceneText(ctx, 'Погружение: ' + stageText, 300, 430, 19);
       }
     }
 
@@ -1397,21 +1420,23 @@
 
     function drawBoard(ctx) {
       drawPaperBg(ctx);
-      ctx.fillStyle = 'rgba(60,40,20,.22)'; rrect(ctx, 44, 36, 560, 428, 10); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, 30, 462, [[0, '#d7b784'], [0.5, '#c19a63'], [1, '#9a7647']]);
-      rrect(ctx, 38, 30, 572, 428, 12); ctx.fill();
-      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,245,220,.55)'; rrect(ctx, 44, 36, 560, 6, 3); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, 48, 446, [[0, '#f7edd6'], [1, '#ead8b4']]);
-      rrect(ctx, 52, 44, 540, 404, 4); ctx.fill();
-      ctx.strokeStyle = '#b89a6a'; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.strokeStyle = 'rgba(123,90,50,.09)'; ctx.lineWidth = 1;
-      for (let x = 70; x < 590; x += 32) { ctx.beginPath(); ctx.moveTo(x, 46); ctx.lineTo(x, 446); ctx.stroke(); }
-      for (let y = 60; y < 446; y += 32) { ctx.beginPath(); ctx.moveTo(52, y); ctx.lineTo(588, y); ctx.stroke(); }
-      [[48, 40], [594, 40], [48, 444], [594, 444]].forEach(([x, y]) => {
-        ctx.fillStyle = '#8b6a3e'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
-        ctx.fillStyle = '#4b3620'; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill();
-      });
+      ctx.fillStyle = 'rgba(0, 0, 0, .42)'; rrect(ctx, 44, 36, 560, 428, 8); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, 30, 462, [[0, '#4a3524'], [0.55, '#37281c'], [1, '#241a12']]);
+      rrect(ctx, 38, 30, 572, 428, 8); ctx.fill();
+      ctx.strokeStyle = '#6b4c2e'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(200, 144, 47, .32)'; rrect(ctx, 42, 34, 564, 2, 1); ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 9, 5, .24)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 12; i++) {
+        const h = hash(i * 53 + 7), x = 60 + (h % 520), y = 50 + ((h >> 4) % 390), len = 50 + (h >> 8) % 150;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + len * 0.3, y + 2, x + len * 0.7, y - 2, x + len, y + 1);
+        ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(320, 24, 10, 320, 24, 520);
+      g.addColorStop(0, 'rgba(200, 144, 47, .14)');
+      g.addColorStop(0.6, 'rgba(200, 144, 47, .03)');
+      g.addColorStop(1, 'rgba(200, 144, 47, 0)');
+      ctx.fillStyle = g; rrect(ctx, 38, 30, 572, 428, 8); ctx.fill();
     }
 
     function drawWirePath(ctx, g) {
@@ -1573,32 +1598,32 @@
       const ba = boxOf('ammeter'), bres = boxOf('resistor'), bv = boxOf('voltmeter');
       withA(ctx, anim.source, bs.x + bs.w / 2, bs.y + bs.h / 2, () => {
         drawSource(ctx);
-        label(ctx, 'Источник 4,5 В', bs.x + bs.w / 2, bs.y + bs.h + 18, 15);
+        sceneText(ctx, 'Источник', bs.x + bs.w / 2, bs.y + bs.h + 18, 15);
         drawTerm(ctx, 'source.p'); drawTerm(ctx, 'source.n');
       });
       withA(ctx, anim.switch, bw.x + bw.w / 2, bw.y + bw.h / 2, () => {
         drawSwitch(ctx);
-        label(ctx, 'Ключ', bw.x + bw.w / 2, bw.y + bw.h + 18, 15);
+        sceneText(ctx, 'Ключ', bw.x + bw.w / 2, bw.y + bw.h + 18, 15);
         drawTerm(ctx, 'switch.a'); drawTerm(ctx, 'switch.b');
       });
       withA(ctx, anim.rheostat, br.x + br.w / 2, br.y + br.h / 2, () => {
         drawRheostat(ctx);
-        label(ctx, 'Реостат 0–10 Ом', br.x + br.w / 2, br.y + br.h + 18, 15);
+        sceneText(ctx, 'Реостат 0–10 Ом', br.x + br.w / 2, br.y + br.h + 18, 15);
         drawTerm(ctx, 'rheostat.a'); drawTerm(ctx, 'rheostat.b');
       });
       withA(ctx, anim.ammeter, ba.x + ba.w / 2, ba.y + ba.h / 2, () => {
         drawMeter(ctx, ba, 'A', circ.short ? null : circ.current, 1.0, 'А');
-        label(ctx, 'Амперметр', ba.x + ba.w / 2, ba.y + ba.h + 18, 15);
+        sceneText(ctx, 'Амперметр', ba.x + ba.w / 2, ba.y + ba.h + 18, 15);
         drawTerm(ctx, 'ammeter.in'); drawTerm(ctx, 'ammeter.out');
       });
       withA(ctx, anim.resistor, bres.x + bres.w / 2, bres.y + bres.h / 2, () => {
         drawResistor(ctx);
-        label(ctx, 'R1 = 5 Ом', bres.x + bres.w / 2, bres.y + bres.h + 18, 15);
+        sceneText(ctx, 'R1 = 5 Ом', bres.x + bres.w / 2, bres.y + bres.h + 18, 15);
         drawTerm(ctx, 'resistor.a'); drawTerm(ctx, 'resistor.b');
       });
       withA(ctx, anim.voltmeter, bv.x + bv.w / 2, bv.y + bv.h / 2, () => {
         drawMeter(ctx, bv, 'V', circ.voltage, 5.0, 'В');
-        label(ctx, 'Вольтметр', bv.x + bv.w / 2, bv.y + bv.h + 18, 15);
+        sceneText(ctx, 'Вольтметр', bv.x + bv.w / 2, bv.y + bv.h + 18, 15);
         drawTerm(ctx, 'voltmeter.v1'); drawTerm(ctx, 'voltmeter.v2');
       });
       const vg = ctx.createRadialGradient(320, 240, 250, 320, 240, 500);

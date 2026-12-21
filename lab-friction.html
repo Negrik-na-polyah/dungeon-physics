@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Коэффициент трения скольжения — виртуальная лаборатория — Dungeon Physics</title>
   <meta name="description" content="Виртуальная лаборатория Dungeon Physics: опыт по ОГЭ №17 (№ 23921) — коэффициент трения скольжения, измерения, погрешности и решение.">
-  <meta name="theme-color" content="#15110e">
+  <meta name="theme-color" content="#1a120d">
   <script>
     try { document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
   </script>
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261222c">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223a">
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
@@ -31,6 +31,7 @@
           <circle cx="12.5" cy="19" r=".85" fill="currentColor"/><circle cx="15.3" cy="18.1" r=".55" fill="currentColor"/>
         </svg>
         <span class="brand__text">Dungeon Physics</span>
+        <span class="brand__tag">виртуальные лаборатории по физике</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="index.html">Залы</a>
@@ -124,6 +125,10 @@
           <aside class="lab-panel">
             <div class="lab-journal flab-journal">
               <h3>Журнал измерений</h3>
+              <figure class="buddy" id="lab-buddy" data-pose="empty">
+                <span class="buddy__sprite" aria-hidden="true"></span>
+                <figcaption class="buddy__text" id="buddy-text">Журнал пуст: соберите установку и нажмите «Замер».</figcaption>
+              </figure>
               <table>
                 <thead><tr><th>№</th><th>Величина</th><th>Показание</th><th>Δ</th></tr></thead>
                 <tbody id="jbody"></tbody>
@@ -147,7 +152,7 @@
               <div class="solution-figure"><svg viewBox="0 0 520 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема установки: брусок с тремя грузами на рейке А, динамометр №1 тянет брусок горизонтально; динамометр №2 измеряет вес">
                   <rect x="1" y="1" width="518" height="168" stroke="#8b6a3e" stroke-width="1"/>
                   <rect x="28" y="112" width="330" height="12" fill="#c9ad7d" stroke="#4b3620" stroke-width="1.4"/>
-                  <text x="368" y="132" font-family="IBM Plex Mono, Consolas, monospace" font-size="10" fill="#4b3620">Поверхность А</text>
+                  <text x="28" y="142" font-family="IBM Plex Mono, Consolas, monospace" font-size="10" fill="#4b3620">Поверхность А</text>
                   <rect x="54" y="74" width="82" height="38" fill="#b98a52" stroke="#2b1d12" stroke-width="1.4"/>
                   <rect x="62" y="60" width="66" height="14" fill="#666672" stroke="#1b1a20" stroke-width="1"/>
                   <rect x="62" y="46" width="66" height="14" fill="#595963" stroke="#1b1a20" stroke-width="1"/>
@@ -177,8 +182,8 @@
                     <text x="44" y="48" font-family="IBM Plex Mono, Consolas, monospace" font-size="8.5" fill="#3b2a18">Динамометр №2</text>
                     <text x="44" y="60" font-family="IBM Plex Mono, Consolas, monospace" font-size="8.5" fill="#3b2a18">вес P, ±0,1 Н</text>
                     <path d="M22 114v8" stroke="#2b1d12" stroke-width="1.6"/>
-                    <rect x="2" y="122" width="40" height="18" fill="#b98a52" stroke="#2b1d12" stroke-width="1.2"/>
-                    <text x="22" y="134" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="7" fill="#2b1d12">брусок+грузы</text>
+                    <rect x="0" y="122" width="48" height="18" fill="#b98a52" stroke="#2b1d12" stroke-width="1.2"/>
+                    <text x="24" y="134" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="6.2" fill="#2b1d12">брусок+грузы</text>
                   </g>
                 </svg></div>
               <p><strong>Взвешивание:</strong> штатив → динамометр №2 (±0,1 Н) → брусок с грузами №1–3. Брусок с грузами подвешен к динамометру, который показывает вес P.</p>
@@ -451,33 +456,33 @@ function withA(alpha,cx,cy,s,fn){
 
 /* ---------------- scientific backdrop ---------------- */
 function drawBackdrop(){
-  ctx.fillStyle=vgrad(0,H,[[0,'#f4e9d0'],[0.55,'#edddba'],[1,'#e4d1a9']]);
-  ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(123,90,50,.10)'; ctx.lineWidth=1;
-  for(let x=32;x<W;x+=32){ ctx.beginPath(); ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,H); ctx.stroke(); }
-  for(let y=32;y<H;y+=32){ ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(W,y+0.5); ctx.stroke(); }
-  ctx.strokeStyle='#8b6a3e'; ctx.lineWidth=2; ctx.strokeRect(9,9,W-18,H-18);
-  ctx.strokeStyle='rgba(123,90,50,.5)'; ctx.lineWidth=1; ctx.setLineDash([5,5]); ctx.strokeRect(15,15,W-30,H-30); ctx.setLineDash([]);
-  ctx.fillStyle='rgba(43,29,18,.78)'; ctx.font='600 13px '+FONT; ctx.textAlign='right'; ctx.textBaseline='alphabetic';
-  ctx.fillText('ОГЭ · тип 17', W-26, 32);
-
-  ctx.fillStyle=vgrad(FLOOR,H,[[0,'#dcc49a'],[0.45,'#c9aa78'],[1,'#a07e52']]);
-  ctx.fillRect(0,FLOOR,W,H-FLOOR);
-  ctx.fillStyle='rgba(60,40,20,.55)'; ctx.fillRect(0,FLOOR,W,2.5);
-  ctx.fillStyle='rgba(255,245,220,.5)'; ctx.fillRect(0,FLOOR+2.5,W,1.5);
-  ctx.strokeStyle='rgba(90,60,30,.22)'; ctx.lineWidth=1.4;
-  [FLOOR+28,FLOOR+50,FLOOR+68].forEach(y=>{ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); });
-  for(let i=0;i<14;i++){
-    const h=hash(i*37+11), x=h%(W-120), y=FLOOR+12+(h%(H-FLOOR-24)), len=30+(h>>3)%80;
-    ctx.strokeStyle='rgba(90,60,30,'+(0.08+((h>>6)%4)*0.03)+')';
-    ctx.beginPath(); ctx.moveTo(x,y); ctx.bezierCurveTo(x+len*0.3,y+(h%3)-1,x+len*0.7,y-(h%2),x+len,y+((h%2)?1:-1)); ctx.stroke();
+  ctx.fillStyle='#1b1511'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(170,160,140,.06)'; ctx.lineWidth=1;
+  for(let y=0,row=0; y<H; y+=30,row++){
+    ctx.beginPath(); ctx.moveTo(0,y+.5); ctx.lineTo(W,y+.5); ctx.stroke();
+    const off=row%2?34:0;
+    for(let x=off; x<W; x+=68){ ctx.beginPath(); ctx.moveTo(x+.5,y); ctx.lineTo(x+.5,y+30); ctx.stroke(); }
   }
-  ctx.fillStyle='rgba(60,40,20,.25)'; ctx.fillRect(0,H-8,W,8);
+  const glow=ctx.createRadialGradient(W/2,0,8,W/2,0,W*.68);
+  glow.addColorStop(0,'rgba(200,144,47,.20)'); glow.addColorStop(.55,'rgba(200,144,47,.06)'); glow.addColorStop(1,'rgba(200,144,47,0)');
+  ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle=vgrad(FLOOR,H,[[0,'#4a3323'],[0.45,'#35251a'],[1,'#211710']]);
+  ctx.fillRect(0,FLOOR,W,H-FLOOR);
+  ctx.fillStyle='rgba(10,7,4,.65)'; ctx.fillRect(0,FLOOR,W,1);
+  ctx.fillStyle='rgba(200,144,47,.35)'; ctx.fillRect(0,FLOOR+1,W,1);
+  ctx.strokeStyle='rgba(200,144,47,.07)'; ctx.lineWidth=1;
+  [FLOOR+22,FLOOR+44,FLOOR+66].forEach(y=>{ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); });
+  for(let i=0;i<12;i++){
+    const h=hash(i*37+11), x=h%(W-120), y=FLOOR+8+(h%Math.max(1,H-FLOOR-16)), len=30+(h>>3)%70;
+    ctx.strokeStyle='rgba(15,9,5,'+(0.12+((h>>6)%4)*0.04)+')';
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.bezierCurveTo(x+len*.3,y+(h%3)-1,x+len*.7,y-(h%2),x+len,y+((h%2)?1:-1)); ctx.stroke();
+  }
 
   if(partA.rail>0.01){
     ctx.save(); ctx.globalAlpha=partA.rail;
     const rx0=16, rx1=W-16, ry=FLOOR;
-    ctx.fillStyle='rgba(60,40,20,.25)'; rrect(rx0+2,ry+15,rx1-rx0-4,6,3); ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.35)'; rrect(rx0+2,ry+15,rx1-rx0-4,6,3); ctx.fill();
     ctx.fillStyle='#b98d52'; rrect(rx0,ry,rx1-rx0,12,2); ctx.fill();
     ctx.strokeStyle='#5c4226'; ctx.lineWidth=1.6; rrect(rx0,ry,rx1-rx0,12,2); ctx.stroke();
     ctx.fillStyle='rgba(255,240,205,.5)'; ctx.fillRect(rx0+3,ry+2,rx1-rx0-6,1.3);
@@ -488,7 +493,9 @@ function drawBackdrop(){
       else { ctx.moveTo(x+.5,ry+6); ctx.lineTo(x+.5,ry+10); ctx.stroke(); }
     }
     ctx.font='700 13px '+FONT; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    ctx.fillStyle='#24180f'; ctx.fillText('поверхность А', 22, H-16);
+    ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,6,.82)';
+    ctx.strokeText('поверхность А', 22, H-16);
+    ctx.fillStyle='#eadab8'; ctx.fillText('поверхность А', 22, H-16);
     ctx.restore();
   }
 }
@@ -570,10 +577,10 @@ function drawDyn(d, disp){
   else { tx=Math.round(disp.x-34); ty=Math.round(disp.y-68); }
   if(tx+bw>W-8) tx=Math.round(W-8-bw);
   if(tx<8) tx=8;
-  ctx.fillStyle='rgba(60,40,20,.25)'; rrect(tx-1,ty+2,bw,bh,5); ctx.fill();
-  ctx.fillStyle='#f6ecd4'; rrect(tx,ty,bw,bh,5); ctx.fill();
-  ctx.strokeStyle='#7a5a30'; ctx.lineWidth=1.4; rrect(tx,ty,bw,bh,5); ctx.stroke();
-  ctx.fillStyle='#2b1f12'; ctx.fillText(txt,tx+8,ty+bh/2+0.5);
+  ctx.fillStyle='rgba(0,0,0,.45)'; rrect(tx-1,ty+2,bw,bh,4); ctx.fill();
+  ctx.fillStyle='rgba(22,16,11,.94)'; rrect(tx,ty,bw,bh,4); ctx.fill();
+  ctx.strokeStyle='#7c5a25'; ctx.lineWidth=1.2; rrect(tx,ty,bw,bh,4); ctx.stroke();
+  ctx.fillStyle='#f5c518'; ctx.fillText(txt,tx+8,ty+bh/2+0.5);
   ctx.textAlign='start'; ctx.textBaseline='alphabetic';
 }
 
@@ -664,6 +671,11 @@ function toast(msg){
   toastEl.textContent=msg; toastEl.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1900);
 }
+function setBuddy(pose,text){
+  const el=document.getElementById('lab-buddy'); if(!el) return;
+  el.setAttribute('data-pose',pose);
+  const cap=document.getElementById('buddy-text'); if(cap&&text) cap.textContent=text;
+}
 function renderJournal(){
   jbody.innerHTML='';
   st.journal.forEach(r=>{
@@ -676,6 +688,7 @@ function renderJournal(){
 function pushRow(name,val,err){
   st.journal.push({n:st.journal.length+1,name:name,val:val,err:err});
   renderJournal();
+  setBuddy('success','Замер записан: '+name+' = '+val+' ('+err+').');
   toast('Записано: '+name+' '+val);
   statusEl.textContent='Записано: «'+name+'» = '+val+' ('+err+').';
 }
@@ -705,7 +718,7 @@ function measure(){
   pushRow('сила трения', fmtN(MU*P,2), '±0,02 Н');
 }
 document.getElementById('measure').addEventListener('click',measure);
-document.getElementById('clear').addEventListener('click',()=>{ st.journal.length=0; renderJournal(); statusEl.textContent='Журнал очищен.'; });
+document.getElementById('clear').addEventListener('click',()=>{ st.journal.length=0; renderJournal(); setBuddy('empty','Журнал пуст: соберите установку и нажмите «Замер».'); statusEl.textContent='Журнал очищен.'; });
 window.addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); measure(); }
 });

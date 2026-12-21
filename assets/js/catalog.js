@@ -20,45 +20,6 @@
     return false;
   }
 
-  function renderExamCards() {
-    var grid = $("exam-grid");
-    if (!grid) return;
-    var oge = state.labs.filter(function (l) { return l.exam === "ОГЭ"; }).length;
-    var ege = state.labs.filter(function (l) { return l.exam === "ЕГЭ"; }).length;
-    grid.innerHTML =
-      '<button class="exam-card' + (state.exam === "ОГЭ" ? " is-active" : "") + '" type="button" data-exam="ОГЭ">' +
-        '<span class="exam-card__body">' +
-          '<span class="exam-card__eyebrow">ОГЭ · задание №17</span>' +
-          '<span class="exam-card__title">Экспериментальные задачи</span>' +
-          '<span class="exam-card__text">Каталог виртуальных опытов ОГЭ №17: собери установку, проведи измерения и получи ответ.</span>' +
-        '</span>' +
-        '<span class="exam-card__meta"><span class="exam-card__count">' + oge + ' ' + plural(oge, "опыт", "опыта", "опытов") + '</span><span class="exam-card__go">Смотреть задания →</span></span>' +
-      '</button>' +
-      '<button class="exam-card' + (state.exam === "ЕГЭ" ? " is-active" : "") + '" type="button" data-exam="ЕГЭ">' +
-        '<span class="exam-card__body">' +
-          '<span class="exam-card__eyebrow">ЕГЭ · задание №21</span>' +
-          '<span class="exam-card__title">Экспериментальные задачи</span>' +
-          '<span class="exam-card__text">Виртуальные опыты ЕГЭ №21 готовятся. Пока доступны задания ОГЭ №17.</span>' +
-        '</span>' +
-        '<span class="exam-card__meta"><span class="exam-card__count">' + ege + ' ' + plural(ege, "опыт", "опыта", "опытов") + '</span><span class="exam-card__go">Скоро →</span></span>' +
-      '</button>';
-    grid.querySelectorAll(".exam-card").forEach(function (card) {
-      card.addEventListener("click", function () {
-        var exam = card.getAttribute("data-exam");
-        state.exam = state.exam === exam ? "all" : exam;
-        syncUI();
-        render();
-      });
-    });
-  }
-
-  function plural(n, one, few, many) {
-    var n10 = n % 10, n100 = n % 100;
-    if (n10 === 1 && n100 !== 11) return one;
-    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
-    return many;
-  }
-
   function filtered() {
     var q = state.q.trim().toLowerCase().replace(/ё/g, "е");
     var tokens = q ? q.split(/\s+/) : [];
@@ -75,16 +36,11 @@
   function cardHTML(lab, idx) {
     var num = lab.fipi_task ? lab.fipi_task.replace(/^Тип\s*\d+\s*/, "") : "№" + lab.task_number;
     return (
-      '<a class="room-row" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
-        '<span class="room-row__meta">' +
-          '<span class="room-row__hall">Зал ' + (idx + 1) + '</span>' +
-          '<span class="room-row__num">' + esc(lab.exam) + ' · ' + esc(num) + '</span>' +
-        '</span>' +
-        '<span class="room-row__main">' +
-          '<strong class="room-row__title">' + esc(lab.title) + '</strong>' +
-          '<span class="room-row__topic">' + esc(lab.topic) + '</span>' +
-        '</span>' +
-        '<span class="room-row__go">Открыть</span>' +
+      '<a class="hall-door" href="' + (lab.id === "friction" ? "lab-friction.html" : "lab.html?id=" + encodeURIComponent(lab.id)) + '">' +
+        '<span class="hall-door__arch"><span class="hall-door__num">Зал ' + (idx + 1) + '</span></span>' +
+        '<span class="hall-door__title">' + esc(lab.title) + '</span>' +
+        '<span class="hall-door__meta">' + esc(lab.exam) + ' · ' + esc(num) + ' · ' + esc(lab.topic) + '</span>' +
+        '<span class="hall-door__go">Открыть →</span>' +
       '</a>'
     );
   }

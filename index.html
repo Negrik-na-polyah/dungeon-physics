@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dungeon Physics — виртуальные лаборатории по физике (ОГЭ №17, ЕГЭ №21)</title>
   <meta name="description" content="Dungeon Physics — виртуальные лаборатории по экспериментальной физике: собери установку, проведи измерения и получи ответ.">
-  <meta name="theme-color" content="#14100c">
+  <meta name="theme-color" content="#1a120d">
   <link rel="icon" href="assets/favicon.svg?v=20261221a" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261222c">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223a">
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к заданиям</a>
@@ -28,6 +28,7 @@
           <circle cx="12.5" cy="19" r=".85" fill="currentColor"/><circle cx="15.3" cy="18.1" r=".55" fill="currentColor"/>
         </svg>
         <span class="brand__text">Dungeon Physics</span>
+        <span class="brand__tag">виртуальные лаборатории по физике</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="index.html" aria-current="page">Залы</a>
@@ -39,19 +40,18 @@
 
   <main>
     <section class="hero">
-      <div class="container hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow">ОГЭ №17 · ЕГЭ №21</p>
-          <h1>Подземная лаборатория</h1>
-          <p class="hero__lead">Ученики из дальних школ до самого экзамена могут ни разу не подержать приборы в руках — здесь установку собирают, измеряют и считают прямо в браузере.</p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#catalog">Выбрать опыт</a>
-          </div>
+      <div class="container hero__copy">
+        <p class="eyebrow">ОГЭ №17 · ЕГЭ №21</p>
+        <h1>Подземная лаборатория</h1>
+        <p class="hero__lead">Ученики из дальних школ до самого экзамена могут ни разу не подержать приборы в руках — здесь установку собирают, измеряют и считают прямо в браузере.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#catalog">Выбрать опыт</a>
         </div>
-        <figure class="hero__sketch">
-          <img src="assets/caricature.svg" width="520" height="430" alt="Карикатура: растрёпанный исследователь-картограф в круглых очках разглядывает через лупу чертёж с бруском и динамометром среди колб и свитков">
-        </figure>
       </div>
+      <svg class="hero__lantern" viewBox="0 0 80 150" aria-hidden="true"><use href="assets/props.svg#lantern"></use></svg>
+      <figure class="hero__banner">
+        <img src="assets/hero-shop.png" width="1280" height="1280" alt="Лавка подземного исследователя: герой в рваном охристом плаще с жёлтыми глазами за прилавком, полки со склянками, фонарь и каменные стены">
+      </figure>
     </section>
 
     <section id="catalog" class="catalog-section">
@@ -65,7 +65,7 @@
           <div class="filters__inner">
             <div class="search-box" id="search-box">
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons-ui.svg?v=20261221b#icon-search"></use></svg>
-              <input id="search-input" type="search" placeholder="Поиск по названию, теме или оборудованию" aria-label="Поиск заданий" autocomplete="off">
+              <input id="search-input" type="search" placeholder="Поиск по названию или теме" aria-label="Поиск заданий" autocomplete="off">
               <button class="search-clear" id="search-clear" type="button" aria-label="Очистить поиск">×</button>
             </div>
             <div class="segmented" id="exam-filter" role="group" aria-label="Фильтр по экзамену">
@@ -81,10 +81,12 @@
           </div>
         </div>
 
-        <div class="room-list" id="cards" aria-live="polite"></div>
+        <div class="hall-grid" id="cards" aria-live="polite"></div>
         <p class="catalog-note">ЕГЭ · №21 — опыты готовятся.</p>
       </div>
     </section>
+
+    <svg class="shelf-divider" viewBox="0 0 1120 36" aria-hidden="true"><use href="assets/props.svg#shelf"></use></svg>
 
     <section id="how" class="how-section">
       <div class="container">
@@ -115,6 +117,8 @@
         </ol>
       </div>
     </section>
+
+    <svg class="shelf-divider" viewBox="0 0 1120 36" aria-hidden="true"><use href="assets/props.svg#shelf"></use></svg>
 
     <section id="about" class="home-about">
       <div class="container">
@@ -173,6 +177,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261217m"></script>
-  <script src="assets/js/catalog.js?v=20261222a"></script>
+  <script src="assets/js/catalog.js?v=20261223a"></script>
 </body>
 </html>

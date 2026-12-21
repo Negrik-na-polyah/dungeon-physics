@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Виртуальная лаборатория — Dungeon Physics</title>
   <meta name="description" content="Виртуальная лаборатория Dungeon Physics: свободная песочница — соберите установку, проведите измерения, получите решение.">
-  <meta name="theme-color" content="#15110e">
+  <meta name="theme-color" content="#1a120d">
   <script>
     try { document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
   </script>
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261222c">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223a">
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
@@ -31,6 +31,7 @@
           <circle cx="12.5" cy="19" r=".85" fill="currentColor"/><circle cx="15.3" cy="18.1" r=".55" fill="currentColor"/>
         </svg>
         <span class="brand__text">Dungeon Physics</span>
+        <span class="brand__tag">виртуальные лаборатории по физике</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="index.html">Залы</a>
@@ -115,6 +116,10 @@
             <div id="lab-controls"></div>
             <div class="lab-journal flab-journal">
               <h3>Журнал измерений</h3>
+              <figure class="buddy" id="lab-buddy" data-pose="empty">
+                <span class="buddy__sprite" aria-hidden="true"></span>
+                <figcaption class="buddy__text" id="buddy-text">Журнал пуст: соберите установку и нажмите «Замер».</figcaption>
+              </figure>
               <table>
                 <thead><tr><th>№</th><th>Величина</th><th>Показание</th><th>Δ</th></tr></thead>
                 <tbody id="jbody"></tbody>
@@ -171,6 +176,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261217m"></script>
-  <script src="assets/js/lab-sandbox.js?v=20261222d"></script>
+  <script src="assets/js/lab-sandbox.js?v=20261223a"></script>
 </body>
 </html>
