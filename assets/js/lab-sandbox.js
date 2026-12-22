@@ -1671,7 +1671,7 @@
           else if (w.b === rIn && TERM[w.a].dev === 'voltmeter') vA = w.a;
         }
         if (vA) {
-          const vB = TERM_MATE[vA];
+          const vB = vA === 'voltmeter.v1' ? 'voltmeter.v2' : 'voltmeter.v1';
           const back = branch.some((w) => (w.a === vB && w.b === rOut) || (w.b === vB && w.a === rOut));
           if (back) segs.push([rIn, vA], [vB, rOut]);
         }
