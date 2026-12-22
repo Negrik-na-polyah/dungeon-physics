@@ -1276,6 +1276,7 @@
     let circ = { loopOk: false, voltOk: false, short: false, current: null, voltage: null, seriesCount: 0, voltCount: 0 };
     let ctxRef = null;
     let flowA = 0;
+    let voltA = 0;
     const TERM_MATE = {
       'source.p': 'source.n', 'source.n': 'source.p',
       'switch.a': 'switch.b', 'switch.b': 'switch.a',
@@ -1685,6 +1686,38 @@
       ctx.restore();
     }
 
+    function drawVoltageGlow(ctx, now, dt) {
+      const live = circ.loopOk && switchClosed && !circ.short && circ.voltage !== null && circ.voltage > 0;
+      voltA += ((live ? 1 : 0) - voltA) * (1 - Math.exp(-9 * dt));
+      if (voltA < 0.02) return;
+      const branch = wires.filter((w) => TERM[w.a].dev === 'voltmeter' || TERM[w.b].dev === 'voltmeter');
+      const scale = Math.max(0.35, ctx.canvas.getBoundingClientRect().width / W);
+      if (branch.length) {
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = 2.4 / scale;
+        ctx.strokeStyle = 'rgba(255,240,200,' + (0.62 * voltA).toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(255,210,120,' + (0.70 * voltA).toFixed(3) + ')';
+        ctx.shadowBlur = 9 / scale;
+        for (const w of branch) {
+          const g = wireGeom(w.a, w.b);
+          ctx.beginPath();
+          ctx.moveTo(g.A.x, g.A.y);
+          ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (present.voltmeter) {
+        const b = boxOf('voltmeter'), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 92);
+        rg.addColorStop(0, 'rgba(255,225,160,' + (0.20 * voltA).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(255,225,160,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(cx - 92, cy - 92, 184, 184);
+      }
+    }
+
     function draw(now, dt) {
       const ctx = ctxRef;
       const a = 1 - Math.exp(-11 * dt);
@@ -1694,6 +1727,7 @@
       drawBoard(ctx);
       wires.forEach((w) => drawWirePath(ctx, wireGeom(w.a, w.b)));
       drawCurrentFlow(ctx, now, dt);
+      drawVoltageGlow(ctx, now, dt);
       if (drag) {
         const t = TERM[drag.from];
         ctx.save();
