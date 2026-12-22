@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dungeon Physics — виртуальные лаборатории по физике (ОГЭ №17, ЕГЭ №21)</title>
+  <title>Dungeon Physics — виртуальные лаборатории по физике</title>
   <meta name="description" content="Dungeon Physics — виртуальные лаборатории по экспериментальной физике: собери установку, проведи измерения и получи ответ.">
   <meta name="theme-color" content="#17100b">
   <link rel="icon" href="assets/favicon.svg?v=20261221a" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261223l">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223r">
 </head>
 <body>
   <a class="skip-link" href="#catalog">Перейти к заданиям</a>
@@ -41,7 +41,6 @@
   <main>
     <section class="hero">
       <div class="container hero__copy">
-        <p class="eyebrow">ОГЭ №17 · ЕГЭ №21</p>
         <h1>Dungeon Physics</h1>
         <p class="hero__lead">Ученики из дальних школ до самого экзамена могут ни разу не подержать приборы в руках — здесь установку собирают, измеряют и считают прямо в браузере.</p>
         <div class="hero__actions">
@@ -49,7 +48,7 @@
         </div>
       </div>
       <figure class="hero__banner" role="img" aria-label="Подземная лаборатория: маленький алхимик в рваном охристом капюшоне с тёмным лицом и жёлтыми глазами стоит за столом и держит в поднятой руке стеклянную колбу с ярко-зелёным зельем; рядом приборы, полка со склянками, фонарь и каменная арка">
-        <img class="hero__scene-bg" src="assets/hero-lab-scene.svg?v=20261223q" width="1280" height="460" alt="">
+        <img class="hero__scene-bg" src="assets/hero-lab-scene.svg?v=20261223s" width="1280" height="460" alt="">
       </figure>
     </section>
 
@@ -57,31 +56,9 @@
       <div class="container">
         <div class="section-title">
           <h2>Залы</h2>
-          <span class="section-title__count" id="result-count">Загрузка…</span>
         </div>
 
-        <div class="filters">
-          <div class="filters__inner">
-            <div class="search-box" id="search-box">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons-ui.svg?v=20261223a#icon-search"></use></svg>
-              <input id="search-input" type="search" placeholder="Поиск по названию или теме" aria-label="Поиск заданий" autocomplete="off">
-              <button class="search-clear" id="search-clear" type="button" aria-label="Очистить поиск">×</button>
-            </div>
-            <div class="segmented" id="exam-filter" role="group" aria-label="Фильтр по экзамену">
-              <button type="button" class="is-active" data-exam="all">Все</button>
-              <button type="button" data-exam="ОГЭ">ОГЭ · №17</button>
-              <button type="button" data-exam="ЕГЭ">ЕГЭ · №21</button>
-            </div>
-            <div class="select-wrap">
-              <select id="topic-select" aria-label="Фильтр по теме">
-                <option value="all">Все темы</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <p class="catalog-note"><strong>ЕГЭ · №21</strong> — опыты готовятся; пока открыты четыре зала ОГЭ · №17.</p>
-        <div class="hall-grid" id="cards" aria-live="polite"></div>
+        <div class="doors" id="cards"></div>
       </div>
     </section>
 
@@ -92,27 +69,11 @@
         <div class="section-title">
           <h2>Порядок работы</h2>
         </div>
-        <ol class="steps steps--four">
-          <li class="step">
-            <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261223a#icon-step-condition"></use></svg></span>
-            <h3 class="step__title">Условие</h3>
-            <p class="step__text">Что дано, что найти, какое оборудование и какие погрешности приборов.</p>
-          </li>
-          <li class="step">
-            <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261223a#icon-step-theory"></use></svg></span>
-            <h3 class="step__title">Теория</h3>
-            <p class="step__text">Физический смысл опыта: законы, формулы и величины, которые понадобятся для расчёта.</p>
-          </li>
-          <li class="step">
-            <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261223a#icon-step-measure"></use></svg></span>
-            <h3 class="step__title">Замеры</h3>
-            <p class="step__text">Соберите установку из приборов, проведите опыт и запишите показания с погрешностями в журнал.</p>
-          </li>
-          <li class="step">
-            <span class="step__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/icons-ui.svg?v=20261223a#icon-step-answer"></use></svg></span>
-            <h3 class="step__title">Ответ</h3>
-            <p class="step__text">Введите свой результат и погрешность, а потом сверьтесь с правильной сборкой и расчётом.</p>
-          </li>
+        <ol class="how__list">
+          <li><strong>Условие</strong><span>Что дано, что найти и какие приборы в работе.</span></li>
+          <li><strong>Теория</strong><span>Законы и формулы, которые понадобятся для расчёта.</span></li>
+          <li><strong>Замеры</strong><span>Соберите установку, проведите опыт и запишите показания.</span></li>
+          <li><strong>Ответ</strong><span>Посчитайте результат с погрешностью и сверьтесь с решением.</span></li>
         </ol>
       </div>
     </section>
@@ -123,16 +84,16 @@
       <div class="container">
         <div class="section-title">
           <h2>О проекте</h2>
-          <a href="about.html">Подробнее →</a>
+          <a href="about.html">О проекте</a>
         </div>
         <div class="home-about__grid">
           <div class="home-about__text">
             <h3>Подземная лаборатория экспериментальной физики</h3>
-            <p>Dungeon Physics помогает разобраться в экспериментальной физике и подготовке к заданиям ОГЭ №17 и ЕГЭ №21. Идея появилась из наблюдения: ученики из дальних школ до самого ОГЭ или ЕГЭ могут ни разу не подержать приборы в руках — и тогда формулы на бумаге остаются без связи с реальным миром. Здесь опыт можно собрать и провести прямо в браузере.</p>
+            <p>Dungeon Physics помогает разобраться в экспериментальной физике и подготовке к экспериментальным заданиям ОГЭ. Идея появилась из наблюдения: ученики из дальних школ до самого ОГЭ или ЕГЭ могут ни разу не подержать приборы в руках — и тогда формулы на бумаге остаются без связи с реальным миром. Здесь опыт можно собрать и провести прямо в браузере.</p>
           </div>
           <div class="home-about__aside">
-            <p>Сейчас в каталоге четыре виртуальных опыта: коэффициент трения скольжения, работа электрического тока, плотность материала цилиндра и выталкивающая сила (Архимед). Видеоразборы задач и остальные задания добавим позже.</p>
-            <a class="btn" href="about.html">О проекте →</a>
+            <p>Сейчас в каталоге четыре виртуальных опыта: коэффициент трения скольжения, работа электрического тока, плотность материала цилиндра и выталкивающая сила (Архимед). Видеоразборы задач и новые опыты добавим позже.</p>
+            <a class="btn" href="about.html">О проекте</a>
           </div>
         </div>
       </div>
@@ -159,23 +120,22 @@
         <nav class="site-footer__nav" aria-label="Разделы сайта">
           <h2 class="site-footer__title">Разделы</h2>
           <a href="index.html#catalog">Залы</a>
-          <a href="index.html?exam=ОГЭ">ОГЭ · №17</a>
           <a href="index.html#how">Порядок работы</a>
           <a href="about.html">О проекте</a>
         </nav>
         <div class="site-footer__about">
           <h2 class="site-footer__title">Статус</h2>
-          <p>Четыре зала ОГЭ №17: № 23921, 23966, 23924, 23926. ЕГЭ №21 — готовится.</p>
+          <p>Четыре зала ОГЭ №17: № 23921, 23966, 23924, 23926.</p>
         </div>
       </div>
       <div class="site-footer__bottom">
-        <span>© 2026 Dungeon Physics · учебный проект</span>
-        <span>HTML · CSS · JS, без фреймворков</span>
+        <span>© 2026 Dungeon Physics — учебный проект</span>
+        <span>HTML, CSS, JS — без фреймворков</span>
       </div>
     </div>
   </footer>
 
   <script src="assets/js/common.js?v=20261223a"></script>
-  <script src="assets/js/catalog.js?v=20261223b"></script>
+  <script src="assets/js/catalog.js?v=20261223c"></script>
 </body>
 </html>

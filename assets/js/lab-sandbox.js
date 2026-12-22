@@ -4,7 +4,8 @@
   'use strict';
 
   const W = 640, H = 480, FLOOR = 392;
-  const FONT = '"IBM Plex Mono", Consolas, monospace';
+  const FONT = '"Old Standard TT", Georgia, serif';
+  const FONT_NUM = '"IBM Plex Mono", Consolas, monospace';
   const $ = (id) => document.getElementById(id);
   const fmt = (v, d = 1) => Number(v).toFixed(d).replace('.', ',');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -46,10 +47,10 @@
     stops.forEach((s) => g.addColorStop(s[0], s[1]));
     return g;
   }
-  function label(ctx, text, x, y, size = 16, color = '#33241a', align = 'center', weight = 700) {
+  function label(ctx, text, x, y, size = 16, color = '#33241a', align = 'center', weight = 700, font = null) {
     const map = { '#f0e2c6': '#33241a', '#e6d1a8': '#4b3620', '#2c1f12': '#2b1d12', '#f0d9a8': '#6b4a2a' };
     ctx.save();
-    ctx.font = weight + ' ' + size + 'px ' + FONT;
+    ctx.font = weight + ' ' + size + 'px ' + (font || FONT);
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -117,34 +118,114 @@
   }
 
   function drawPaperBg(ctx) {
-    ctx.fillStyle = '#1b1511';
+    if (!drawPaperBg.cache || drawPaperBg.cache.w !== W || drawPaperBg.cache.h !== H) {
+      const stones = [];
+      const COLORS = ['#2b2018', '#33261d', '#3a2b20', '#261b14', '#30221a', '#2e2117', '#38291e', '#241912'];
+      let y = -((hash(7) % 14));
+      while (y < H + 6) {
+        const rh = 42 + (hash(y * 13 + 3) % 26);
+        if (y + rh > H + 6) { break; }
+        let x = -(hash(y * 7 + 11) % 90);
+        while (x < W) {
+          const w = 74 + (hash(x * 31 + y * 17 + 5) % 84);
+          const gap = 5;
+          const sx = x + gap / 2, sy = y + gap / 2, sw = w - gap, sh = rh - gap;
+          if (sw > 26 && sh > 20) {
+            const c = COLORS[hash(x * 13 + y * 29) % COLORS.length];
+            const j = 1.8;
+            const hh = (n) => hash(n * 2654435761 % 4294967296) / 4294967296;
+            let pts = [
+              [sx + (hh(x + y) - 0.5) * j * 2, sy + (hh(x + y + 1) - 0.5) * j * 2],
+              [sx + sw / 2 + (hh(x + y + 2) - 0.5) * j * 2.4, sy + (hh(x + y + 3) - 0.5) * j],
+              [sx + sw + (hh(x + y + 4) - 0.5) * j * 2, sy + (hh(x + y + 5) - 0.5) * j * 2],
+              [sx + sw + (hh(x + y + 6) - 0.5) * j * 2, sy + sh / 2 + (hh(x + y + 7) - 0.5) * j * 2.2],
+              [sx + sw + (hh(x + y + 8) - 0.5) * j * 2, sy + sh + (hh(x + y + 9) - 0.5) * j * 2],
+              [sx + sw / 2 + (hh(x + y + 10) - 0.5) * j * 2.2, sy + sh + (hh(x + y + 11) - 0.5) * j],
+              [sx + (hh(x + y + 12) - 0.5) * j * 2, sy + sh + (hh(x + y + 13) - 0.5) * j * 2],
+              [sx + (hh(x + y + 14) - 0.5) * j * 2, sy + sh / 2 + (hh(x + y + 15) - 0.5) * j * 2.2]
+            ];
+            // occasional chipped corner
+            if (sw > 70 && sh > 34 && (hh(x + y + 16) < 0.5)) {
+              const c = [0, 2, 4, 6][Math.floor(hh(x + y + 17) * 4)];
+              const cx = sx + sw / 2, cy = sy + sh / 2;
+              const pull = (p, d) => {
+                const vx = cx - p[0], vy = cy - p[1], l = Math.hypot(vx, vy) || 1;
+                return [p[0] + (vx / l) * d, p[1] + (vy / l) * d];
+              };
+              const d = 5 + hh(x + y + 18) * 6;
+              pts[(c + 7) % 8] = pull(pts[(c + 7) % 8], d);
+              pts[c] = pull(pts[c], d * 1.5);
+              pts[(c + 1) % 8] = pull(pts[(c + 1) % 8], d);
+            }
+            let crack = null;
+            if (sw > 60 && sh > 30 && hh(x + y + 19) < 0.3) {
+              let px = sx + sw * 0.2 + hh(x + y + 20) * sw * 0.5, py = sy + sh * 0.25 + hh(x + y + 21) * sh * 0.5;
+              crack = [[px, py]];
+              for (let k = 0; k < 2; k++) {
+                px += (hh(x + y + 22 + k) - 0.5) * sw * 0.3;
+                py += 3 + hh(x + y + 24 + k) * 7;
+                crack.push([px, py]);
+              }
+            }
+            stones.push({ pts, c, crack });
+          }
+          x += w;
+        }
+        y += rh;
+      }
+      drawPaperBg.cache = { w: W, h: H, stones };
+    }
+    ctx.fillStyle = '#0f0a07';
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(170, 160, 140, .065)';
-    ctx.lineWidth = 1;
-    for (let y = 0, row = 0; y < H; y += 32, row++) {
-      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
-      const off = row % 2 ? 36 : 0;
-      for (let x = off; x < W; x += 72) {
-        ctx.beginPath(); ctx.moveTo(x + 0.5, y); ctx.lineTo(x + 0.5, y + 32); ctx.stroke();
+    ctx.lineJoin = 'round';
+    for (const st of drawPaperBg.cache.stones) {
+      ctx.fillStyle = st.c;
+      ctx.beginPath();
+      ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+      for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0], st.pts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#0b0705'; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(160, 120, 80, .20)'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+      ctx.lineTo(st.pts[1][0], st.pts[1][1]);
+      ctx.lineTo(st.pts[2][0], st.pts[2][1]);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0, 0, 0, .55)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(st.pts[6][0], st.pts[6][1]);
+      ctx.lineTo(st.pts[5][0], st.pts[5][1]);
+      ctx.lineTo(st.pts[4][0], st.pts[4][1]);
+      ctx.stroke();
+      if (st.crack) {
+        ctx.strokeStyle = 'rgba(6, 4, 3, .6)'; ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(st.crack[0][0], st.crack[0][1]);
+        for (let i = 1; i < st.crack.length; i++) ctx.lineTo(st.crack[i][0], st.crack[i][1]);
+        ctx.stroke();
       }
     }
-    const g = ctx.createRadialGradient(W / 2, 0, 10, W / 2, 0, W * 0.7);
-    g.addColorStop(0, 'rgba(200, 144, 47, .20)');
-    g.addColorStop(0.55, 'rgba(200, 144, 47, .06)');
-    g.addColorStop(1, 'rgba(200, 144, 47, 0)');
+    const g = ctx.createRadialGradient(W * 0.46, 0, 10, W * 0.46, 0, W * 0.72);
+    g.addColorStop(0, 'rgba(224, 150, 55, .26)');
+    g.addColorStop(0.55, 'rgba(224, 150, 55, .08)');
+    g.addColorStop(1, 'rgba(224, 150, 55, 0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
-  function drawWorkshop(ctx, t) {
+function drawWorkshop(ctx, t) {
     drawPaperBg(ctx);
-    ctx.fillStyle = vgrad(ctx, FLOOR, H, [[0, '#4a3323'], [0.45, '#35251a'], [1, '#211710']]);
+    ctx.fillStyle = vgrad(ctx, FLOOR, H, [[0, '#7d5730'], [0.3, '#553a21'], [0.7, '#382415'], [1, '#1f130c']]);
     ctx.fillRect(0, FLOOR, W, H - FLOOR);
-    ctx.fillStyle = 'rgba(10, 7, 4, .65)'; ctx.fillRect(0, FLOOR, W, 1);
-    ctx.fillStyle = 'rgba(200, 144, 47, .35)'; ctx.fillRect(0, FLOOR + 1, W, 1);
-    ctx.strokeStyle = 'rgba(200, 144, 47, .08)'; ctx.lineWidth = 1;
-    [FLOOR + 20, FLOOR + 42, FLOOR + 64].forEach((y) => {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(222, 168, 96, .5)'; ctx.fillRect(0, FLOOR, W, 2.4);
+    ctx.fillStyle = 'rgba(6, 4, 2, .6)'; ctx.fillRect(0, FLOOR + 2.4, W, 1.4);
+    ctx.strokeStyle = 'rgba(12, 8, 5, .55)'; ctx.lineWidth = 2;
+    [FLOOR + 22, FLOOR + 46, FLOOR + 70].forEach((y) => {
+      ctx.beginPath(); ctx.moveTo(4, y);
+      ctx.bezierCurveTo(160, y - 4, 470, y + 3, W - 4, y - 1);
+      ctx.stroke();
     });
+    ctx.strokeStyle = 'rgba(208, 152, 92, .16)'; ctx.lineWidth = 1.4;
     for (let i = 0; i < 14; i++) {
       const h = hash(i * 37 + 11), x = h % (W - 120), y = FLOOR + 8 + (h % Math.max(1, H - FLOOR - 16)), len = 30 + (h >> 3) % 80;
       ctx.strokeStyle = 'rgba(15, 9, 5, ' + (0.12 + ((h >> 6) % 4) * 0.04) + ')';
@@ -194,9 +275,16 @@
     const el = $('status');
     if (el) el.textContent = msg;
   }
-  function setCaption(msg) {
+  function setCaption(items) {
     const el = $('caption');
-    if (el) el.textContent = msg;
+    if (!el) return;
+    el.innerHTML = '';
+    const list = Array.isArray(items) ? items : (items ? [items] : []);
+    list.forEach((text) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      el.appendChild(li);
+    });
   }
   function renderJournal() {
     const body = $('jbody');
@@ -290,7 +378,7 @@
     const num = fipiNumber(lab);
     document.title = lab.title + ' — виртуальная лаборатория — Dungeon Physics';
     const crumbExam = $('crumb-exam'), crumbTitle = $('crumb-title');
-    if (crumbExam) crumbExam.textContent = lab.exam + ' · № ' + lab.task_number;
+    if (crumbExam) crumbExam.textContent = lab.exam + ', задание ' + lab.task_number;
     if (crumbTitle) crumbTitle.textContent = lab.title;
     const badges = $('lab-badges');
     if (badges) {
@@ -375,7 +463,7 @@
     const cv = $('cv');
     const ctx = cv.getContext('2d');
     cv.setAttribute('aria-label', mod.aria);
-    setCaption(mod.caption);
+    setCaption(mod.steps);
     const jempty = $('jempty');
     if (jempty) jempty.textContent = mod.jempty;
     const controls = $('lab-controls');
@@ -769,7 +857,12 @@
 
     return {
       aria: 'Стол: электронные весы, мензурка с водой и цилиндр №1',
-      caption: 'Приборы — в меню над сценой: нажмите на предмет, чтобы поставить его на стол. Сначала измерьте V₁ (до погружения), затем опустите цилиндр в мензурку и измерьте V₂; на весах — массу. Объём V = V₂ − V₁ вычислите сами.',
+      steps: [
+        'Поставьте на стол весы, мензурку с водой и цилиндр №1.',
+        'Взвесьте цилиндр на весах — запишите массу.',
+        'Измерьте мензуркой объём: сначала V₁ без цилиндра, затем V₂ с цилиндром.',
+        'Посчитайте ρ = m / (V₂ − V₁) и сверьтесь с ответом.'
+      ],
       jempty: 'Нажмите «Замер»: на весах — масса; в мензурке — уровень воды V₁ (до погружения) и V₂ (после).',
       controlsHTML:
         '<div class="slab-readouts">' +
@@ -1203,7 +1296,12 @@
 
     return {
       aria: 'Стол: штатив с динамометром, цилиндр №3 и сосуд с водой',
-      caption: 'Приборы — в меню над сценой: нажмите на предмет, чтобы поставить его на стол. Подвесьте цилиндр №3 к крючку динамометра №1 и тяните вниз: он остановится на ¼, ½ и полном погружении. Сосуд можно отодвинуть вправо — без воды под цилиндром показание не изменится (F_A = 0).',
+      steps: [
+        'Поставьте на стол штатив, динамометр №1, цилиндр №3 и сосуд с водой.',
+        'Подвесьте цилиндр №3 к крючку динамометра №1.',
+        'Погружайте цилиндр на ¼, ½ и полностью — «Замер» запишет показание.',
+        'Выталкивающую силу считайте как разность веса в воздухе и в воде.'
+      ],
       jempty: 'Нажмите «Замер», когда цилиндр подвешен и находится в нужной точке погружения.',
       controlsHTML:
         '<div class="slab-readouts">' +
@@ -1471,42 +1569,92 @@
     /* ── drawing ── */
 
     function body(ctx, x, y, w, h, c1, c2) {
-      ctx.fillStyle = 'rgba(0,0,0,.42)'; rrect(ctx, x + 4, y + 5, w, h, 9); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, y, y + h, [[0, c1 || '#6a4a2a'], [0.5, c2 || '#3a2816'], [1, '#1c130c']]);
-      rrect(ctx, x, y, w, h, 9); ctx.fill();
-      ctx.strokeStyle = '#a07a44'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,235,195,.22)'; rrect(ctx, x + 5, y + 3, w - 10, 4, 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rrect(ctx, x + 3, y + 4, w, h, 9); ctx.fill();
+      ctx.fillStyle = vgrad(ctx, y, y + h, [[0, c1 || '#8a5a2d'], [0.5, c2 || '#5e3d21'], [1, '#2c1b10']]);
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + 2);
+      ctx.quadraticCurveTo(x + w / 2, y - 1.6, x + w - 2, y + 2);
+      ctx.lineTo(x + w - 2, y + h - 2);
+      ctx.quadraticCurveTo(x + w / 2, y + h + 1.6, x + 2, y + h - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#130b07'; ctx.lineWidth = 3.2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(238, 186, 100, .45)'; ctx.lineWidth = 1.3;
+      rrect(ctx, x + 5, y + 5, w - 10, h - 10, 5); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 228, 168, .5)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x + 7, y + 4.5);
+      ctx.quadraticCurveTo(x + w / 2, y + 0.5, x + w - 7, y + 4.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0, 0, 0, .55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 5, y + h - 2.4);
+      ctx.quadraticCurveTo(x + w / 2, y + h + 1.2, x + w - 5, y + h - 2.4);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(244, 208, 128, .55)';
+      [[x + 8, y + 8], [x + w - 8, y + 8], [x + 8, y + h - 8], [x + w - 8, y + h - 8]].forEach((pt) => {
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.7, 0, 7); ctx.fill();
+      });
     }
 
-    function drawBoard(ctx) {
+    function drawShelf(ctx) {
+      const x = 502, y = 24, w = 116;
+      ctx.fillStyle = vgrad(ctx, y, y + 9, [[0, '#5c3e24'], [1, '#2b1a10']]);
+      rrect(ctx, x, y, w, 9, 3); ctx.fill();
+      ctx.strokeStyle = '#130b07'; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.fillStyle = 'rgba(240, 205, 130, .28)'; ctx.fillRect(x + 4, y + 1.4, w - 8, 1.4);
+      const jars = [[x + 16, 23, 17, '#bfa576'], [x + 42, 20, 14, '#c8902f'], [x + 72, 22, 16, '#b59d76']];
+      jars.forEach((jar) => {
+        const jx = jar[0], jy = jar[1], jw = jar[2], col = jar[3];
+        ctx.fillStyle = col;
+        rrect(ctx, jx, jy - 24, jw, 24, 3); ctx.fill();
+        rrect(ctx, jx + 3.5, jy - 33, jw - 7, 10, 2); ctx.fill();
+        ctx.strokeStyle = '#130b07'; ctx.lineWidth = 2; ctx.stroke();
+        rrect(ctx, jx + 3.5, jy - 33, jw - 7, 10, 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(120, 42, 28, .8)'; ctx.fillRect(jx + 2.5, jy - 17, jw - 5, 12);
+        ctx.fillStyle = 'rgba(255, 240, 205, .25)'; ctx.fillRect(jx + 4.5, jy - 30, 2, 26);
+      });
+      ctx.strokeStyle = 'rgba(10, 7, 4, .5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 8, y + 9); ctx.lineTo(x + 8, y + 16);
+      ctx.moveTo(x + w - 8, y + 9); ctx.lineTo(x + w - 8, y + 16); ctx.stroke();
+    }
+
+    function drawBoard(ctx, now) {
       drawPaperBg(ctx);
-      ctx.fillStyle = 'rgba(0, 0, 0, .42)'; rrect(ctx, 44, 36, 560, 428, 8); ctx.fill();
-      ctx.fillStyle = vgrad(ctx, 30, 462, [[0, '#4a3524'], [0.55, '#37281c'], [1, '#241a12']]);
-      rrect(ctx, 38, 30, 572, 428, 8); ctx.fill();
-      ctx.strokeStyle = '#6b4c2e'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = 'rgba(200, 144, 47, .32)'; rrect(ctx, 42, 34, 564, 2, 1); ctx.fill();
-      ctx.strokeStyle = 'rgba(15, 9, 5, .24)'; ctx.lineWidth = 1;
+      // столешница внизу
+      const ty = 372;
+      ctx.fillStyle = vgrad(ctx, ty, H, [[0, '#7d5730'], [0.28, '#553a21'], [0.7, '#382415'], [1, '#1f130c']]);
+      ctx.fillRect(0, ty, W, H - ty);
+      ctx.fillStyle = 'rgba(226, 172, 102, .5)'; ctx.fillRect(0, ty, W, 2.4);
+      ctx.fillStyle = 'rgba(6, 4, 2, .6)'; ctx.fillRect(0, ty + 2.4, W, 1.4);
+      ctx.strokeStyle = 'rgba(12, 8, 5, .55)'; ctx.lineWidth = 2;
+      [ty + 24, ty + 52].forEach((y) => {
+        ctx.beginPath(); ctx.moveTo(4, y);
+        ctx.bezierCurveTo(210, y - 4, 430, y + 3, W - 4, y - 1);
+        ctx.stroke();
+      });
+      ctx.strokeStyle = 'rgba(206, 152, 96, .15)'; ctx.lineWidth = 1.4;
       for (let i = 0; i < 12; i++) {
-        const h = hash(i * 53 + 7), x = 60 + (h % 520), y = 50 + ((h >> 4) % 390), len = 50 + (h >> 8) % 150;
+        const h = hash(i * 97 + 21), x = 26 + (h % 570), y = ty + 10 + (h >> 3) % (H - ty - 18), len = 40 + (h >> 7) % 110;
         ctx.beginPath(); ctx.moveTo(x, y);
-        ctx.bezierCurveTo(x + len * 0.3, y + 2, x + len * 0.7, y - 2, x + len, y + 1);
+        ctx.bezierCurveTo(x + len * 0.3, y + 3, x + len * 0.7, y - 2, x + len, y + 2);
         ctx.stroke();
       }
-      const g = ctx.createRadialGradient(320, 24, 10, 320, 24, 520);
-      g.addColorStop(0, 'rgba(200, 144, 47, .14)');
-      g.addColorStop(0.6, 'rgba(200, 144, 47, .03)');
-      g.addColorStop(1, 'rgba(200, 144, 47, 0)');
-      ctx.fillStyle = g; rrect(ctx, 38, 30, 572, 428, 8); ctx.fill();
+      // мягкое затемнение по краям — приборы читаются чётче
+      const sh = ctx.createRadialGradient(320, 240, 70, 320, 240, 360);
+      sh.addColorStop(0, 'rgba(0, 0, 0, .0)');
+      sh.addColorStop(1, 'rgba(0, 0, 0, .32)');
+      ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
+      drawTorch(ctx, 46, 34, now);
+      drawShelf(ctx);
     }
 
     function drawWirePath(ctx, g) {
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(15,9,4,.85)'; ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgba(5,3,2,.92)'; ctx.lineWidth = 9.6;
       ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y); ctx.stroke();
-      ctx.strokeStyle = '#c98a34'; ctx.lineWidth = 4.2;
+      ctx.strokeStyle = '#b97732'; ctx.lineWidth = 5.8;
       ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,225,160,.55)'; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(233,185,103,.65)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y); ctx.stroke();
       ctx.restore();
     }
@@ -1522,7 +1670,7 @@
         ctx.fillStyle = '#4b3620'; ctx.fillRect(bx + 8, by - 4, bw - 16, 5);
         label(ctx, i === 0 ? '+' : '−', bx + bw / 2, by + 15, 18, '#2b1d12');
       }
-      label(ctx, '4,5 В', b.x + b.w / 2, b.y + b.h - 9, 15, '#f0d9a8');
+      label(ctx, '4,5 В', b.x + b.w / 2, b.y + b.h - 9, 15, '#f0d9a8', 'center', 700, FONT_NUM);
     }
 
     function drawSwitch(ctx) {
@@ -1603,7 +1751,7 @@
       ctx.fillStyle = '#3b2a18'; ctx.beginPath(); ctx.arc(cx, dcy, 3.6, 0, 7); ctx.fill();
       label(ctx, letter, b.x + b.w - 20, b.y + 21, 15, '#7a5a30');
       ctx.fillStyle = '#2b1d12'; rrect(ctx, b.x + 12, b.y + b.h - 28, b.w - 24, 20, 3); ctx.fill();
-      ctx.fillStyle = '#f0e2c6'; ctx.font = '700 16px ' + FONT;
+      ctx.fillStyle = '#f0e2c6'; ctx.font = '700 16px ' + FONT_NUM;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(value === null ? '—' : fmt(value, 2) + ' ' + unit, cx, b.y + b.h - 18);
       ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
@@ -1709,7 +1857,7 @@
       MENU_ORDER.forEach((id) => {
         anim[id] += ((present[id] ? 1 : 0) - anim[id]) * a;
       });
-      drawBoard(ctx);
+      drawBoard(ctx, now);
       wires.forEach((w) => drawWirePath(ctx, wireGeom(w.a, w.b)));
       drawCurrentFlow(ctx, now, dt);
       if (drag) {
@@ -1723,32 +1871,32 @@
       const ba = boxOf('ammeter'), bres = boxOf('resistor'), bv = boxOf('voltmeter');
       withA(ctx, anim.source, bs.x + bs.w / 2, bs.y + bs.h / 2, () => {
         drawSource(ctx);
-        sceneText(ctx, 'Источник', bs.x + bs.w / 2, bs.y + bs.h + 18, 15);
+        sceneText(ctx, 'Источник', bs.x + bs.w / 2, bs.y + bs.h + 18, 16);
         drawTerm(ctx, 'source.p'); drawTerm(ctx, 'source.n');
       });
       withA(ctx, anim.switch, bw.x + bw.w / 2, bw.y + bw.h / 2, () => {
         drawSwitch(ctx);
-        sceneText(ctx, 'Ключ', bw.x + bw.w / 2, bw.y + bw.h + 18, 15);
+        sceneText(ctx, 'Ключ', bw.x + bw.w / 2, bw.y + bw.h + 18, 16);
         drawTerm(ctx, 'switch.a'); drawTerm(ctx, 'switch.b');
       });
       withA(ctx, anim.rheostat, br.x + br.w / 2, br.y + br.h / 2, () => {
         drawRheostat(ctx);
-        sceneText(ctx, 'Реостат 0–10 Ом', br.x + br.w / 2, br.y + br.h + 18, 15);
+        sceneText(ctx, 'Реостат 0–10 Ом', br.x + br.w / 2, br.y + br.h + 18, 16);
         drawTerm(ctx, 'rheostat.a'); drawTerm(ctx, 'rheostat.b');
       });
       withA(ctx, anim.ammeter, ba.x + ba.w / 2, ba.y + ba.h / 2, () => {
         drawMeter(ctx, ba, 'A', circ.short ? null : circ.current, 1.0, 'А');
-        sceneText(ctx, 'Амперметр', ba.x + ba.w / 2, ba.y + ba.h + 18, 15);
+        sceneText(ctx, 'Амперметр', ba.x + ba.w / 2, ba.y + ba.h + 18, 16);
         drawTerm(ctx, 'ammeter.in'); drawTerm(ctx, 'ammeter.out');
       });
       withA(ctx, anim.resistor, bres.x + bres.w / 2, bres.y + bres.h / 2, () => {
         drawResistor(ctx);
-        sceneText(ctx, 'R1 = 5 Ом', bres.x + bres.w / 2, bres.y + bres.h + 18, 15);
+        sceneText(ctx, 'R1 = 5 Ом', bres.x + bres.w / 2, bres.y + bres.h + 18, 16);
         drawTerm(ctx, 'resistor.a'); drawTerm(ctx, 'resistor.b');
       });
       withA(ctx, anim.voltmeter, bv.x + bv.w / 2, bv.y + bv.h / 2, () => {
         drawMeter(ctx, bv, 'V', circ.voltage, 5.0, 'В');
-        sceneText(ctx, 'Вольтметр', bv.x + bv.w / 2, bv.y + bv.h + 18, 15);
+        sceneText(ctx, 'Вольтметр', bv.x + bv.w / 2, bv.y + bv.h + 18, 16);
         drawTerm(ctx, 'voltmeter.v1'); drawTerm(ctx, 'voltmeter.v2');
       });
       const vg = ctx.createRadialGradient(320, 240, 250, 320, 240, 500);
@@ -1945,7 +2093,12 @@
 
     return {
       aria: 'Электрический щит: источник тока, ключ, реостат, амперметр, вольтметр, резистор R1 и провода',
-      caption: 'Приборы — в меню над сценой: нажмите на прибор, чтобы поставить его на щит, или ещё раз, чтобы убрать. Соедините клеммы проводами: источник → ключ → реостат → амперметр → R1 → источник; вольтметр — параллельно R1. Нажмите на ключ, ползунком реостата установите 0,50 А и нажмите «Замер». Провод снимается нажатием на него.',
+      steps: [
+        'Поставьте на щит источник, ключ, реостат, амперметр, резистор R1 и вольтметр.',
+        'Соедините последовательно: источник → ключ → реостат → амперметр → R1 → источник.',
+        'Подключите вольтметр параллельно R1.',
+        'Замкните ключ, ползунком реостата выставьте 0,50 А и нажмите «Замер».'
+      ],
       jempty: 'Нажмите «Замер», когда цепь собрана, ключ замкнут, вольтметр подключён, а амперметр показывает 0,50 А.',
       controlsHTML:
         '<div class="slab-readouts">' +

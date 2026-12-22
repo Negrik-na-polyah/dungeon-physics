@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261223l">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223r">
 </head>
 <body class="lab-page">
   <a class="skip-link" href="#lab">Перейти к опыту</a>
@@ -97,6 +97,7 @@
         <div class="lab-tabpane" data-tabpane="lab" hidden>
         <section class="measure-layout flab-layout" id="lab">
           <div class="lab-stage">
+            <ol class="lab-steps" id="caption" aria-label="Порядок сборки установки"></ol>
             <div class="lab-menu" id="lab-menu" role="group" aria-label="Оборудование: нажмите, чтобы поставить или убрать"></div>
             <div class="flab-canvas">
               <canvas id="cv" width="640" height="480" role="img" aria-label="Сцена опыта"></canvas>
@@ -106,7 +107,6 @@
               <button class="btn btn--primary" type="button" id="measure">Замер</button>
               <button class="btn btn--small" type="button" id="clear">Очистить журнал</button>
             </div>
-            <div class="lab-stage__caption" id="caption"></div>
           </div>
 
           <aside class="lab-panel">
@@ -125,7 +125,7 @@
             </div>
             <div class="self-check" id="self-check"></div>
             <p class="lab-status" id="status" aria-live="polite">Соберите установку и проведите измерения.</p>
-            <a class="btn lab-answer-btn" href="#solution" data-goto-answer>Показать ответ →</a>
+            <a class="btn lab-answer-btn" href="#solution" data-goto-answer>Сверить с ответом</a>
           </aside>
         </section>
         </div>
@@ -162,7 +162,7 @@
         </nav>
         <div class="site-footer__about">
           <h2 class="site-footer__title">Статус</h2>
-          <p>Четыре зала ОГЭ №17: № 23921, 23966, 23924, 23926. ЕГЭ №21 — готовится.</p>
+          <p>Четыре зала ОГЭ №17: № 23921, 23966, 23924, 23926.</p>
         </div>
       </div>
       <div class="site-footer__bottom">
@@ -173,6 +173,6 @@
   </footer>
 
   <script src="assets/js/common.js?v=20261223a"></script>
-  <script src="assets/js/lab-sandbox.js?v=20261223p"></script>
+  <script src="assets/js/lab-sandbox.js?v=20261223q"></script>
 </body>
 </html>

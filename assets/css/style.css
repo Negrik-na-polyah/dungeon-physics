@@ -574,3 +574,96 @@ strong { color: var(--ink); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+
+/* ── Редизайн «Демка №2»: каменная кладка, арки, шаги над сценой ── */
+
+.site-header,
+.hero,
+.site-footer {
+  background-color: #20150e;
+  background-image:
+    linear-gradient(180deg, rgba(9, 6, 4, .52), rgba(9, 6, 4, .74)),
+    url(../demo2/wall.svg);
+  background-size: auto, 720px auto;
+  background-position: center, center -28px;
+}
+.hero {
+  background-image:
+    radial-gradient(ellipse 52% 62% at 80% 4%, rgba(255, 180, 82, .27), transparent 65%),
+    linear-gradient(rgba(18, 12, 8, .27), rgba(18, 12, 8, .27)),
+    linear-gradient(90deg, rgba(16, 11, 8, .94) 0%, rgba(16, 11, 8, .78) 42%, rgba(16, 11, 8, .26) 76%, rgba(16, 11, 8, .06) 100%),
+    url(../demo2/wall.svg);
+  background-size: auto, auto, auto, 900px auto;
+  background-position: center top;
+}
+.hero .eyebrow { display: none; }
+.hero__banner { margin: 0; position: relative; border-top: 1px solid rgba(0, 0, 0, .55); background: #17100b; }
+.hero__banner::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 74px; z-index: 1;
+  background: linear-gradient(to bottom, rgba(23, 16, 11, .95) 0%, rgba(23, 16, 11, .62) 36%, rgba(23, 16, 11, 0) 100%);
+  pointer-events: none;
+}
+.hero__banner img { display: block; width: 100%; height: clamp(220px, 36vw, 460px); object-fit: cover; object-position: 70% 50%; }
+
+/* каталог-арки */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 18px;
+  align-items: start;
+}
+.door { display: flex; flex-direction: column; text-decoration: none; color: var(--text); min-width: 0; transition: transform .2s ease; }
+.door__art { display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 9px rgba(0, 0, 0, .38)); transition: filter .2s ease; }
+.door:hover { transform: translateY(-4px); }
+.door:hover .door__art { filter: brightness(1.06) drop-shadow(0 13px 12px rgba(0, 0, 0, .42)); }
+.door:hover .door__title { color: var(--ochre-hi, #e3ae52); }
+.door:focus-visible { outline: 2px solid #e3ae52; outline-offset: 4px; }
+.door__title { display: block; margin: 12px 0 3px; font-size: 1.24rem; font-weight: 700; line-height: 1.2; color: var(--ink, #f6ead6); min-height: 2.4em; }
+.door__desc { display: block; color: var(--muted, #bca98e); font-size: 14px; line-height: 1.35; }
+
+/* порядок работы — простой список без иконок */
+.how__list { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; padding: 0; margin: 20px 0 0; }
+.how__list li { border-top: 1px solid #5b3f27; padding-top: 10px; }
+.how__list strong { display: block; margin-bottom: 3px; color: #f6ead6; font-size: 1.18rem; font-weight: 700; }
+.how__list span { color: #bca98e; font-size: 14.5px; line-height: 1.4; }
+
+/* лаборатория: шаги над сценой */
+.lab-steps {
+  list-style: none; counter-reset: lst;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px;
+  max-width: 980px; margin: 0 0 16px; padding: 8px 10px 10px;
+  background: rgba(10, 7, 5, .28); border: 1px solid rgba(91, 63, 39, .5); border-radius: 3px;
+}
+.lab-steps li { counter-increment: lst; display: flex; gap: 10px; color: #e8d9c2; font-size: 16px; line-height: 1.38; }
+.lab-steps li::before { content: counter(lst) "."; min-width: 19px; color: #e3ae52; font-family: var(--mono, "IBM Plex Mono", Consolas, monospace); font-size: 13px; line-height: 1.8; }
+.lab-stage {
+  background-color: #14100c;
+  background-image: linear-gradient(rgba(10, 7, 5, .22), rgba(10, 7, 5, .22)), url(../demo2/wall.svg);
+  background-size: auto, 760px auto;
+  background-position: center, center -60px;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    background-image:
+      radial-gradient(ellipse 70% 60% at 78% 0, rgba(255, 180, 82, .25), transparent 65%),
+      linear-gradient(rgba(18, 12, 8, .22), rgba(18, 12, 8, .22)),
+      linear-gradient(180deg, rgba(16, 11, 8, .86) 0%, rgba(16, 11, 8, .66) 58%, rgba(16, 11, 8, .3) 100%),
+      url(../demo2/wall.svg);
+    background-size: auto, auto, auto, 760px auto;
+  }
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .how__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+  .hero__banner img { height: clamp(200px, 42vw, 330px); }
+}
+@media (max-width: 600px) {
+  .site-header, .hero, .site-footer { background-size: auto, 620px auto; }
+  .doors { gap: 14px 10px; }
+  .door__title { font-size: 1.06rem; margin-top: 9px; min-height: 2.6em; }
+  .door__desc { font-size: 13px; }
+  .how__list { grid-template-columns: 1fr; gap: 12px; }
+  .lab-steps { grid-template-columns: 1fr; gap: 7px; margin-bottom: 12px; }
+  .lab-steps li { font-size: 15px; }
+  .hero__banner img { height: 226px; object-position: 72% 50%; }
+}
