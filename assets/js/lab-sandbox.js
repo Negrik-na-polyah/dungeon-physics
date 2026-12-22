@@ -1275,6 +1275,14 @@
     let rheoR = 10;
     let circ = { loopOk: false, voltOk: false, short: false, current: null, voltage: null, seriesCount: 0, voltCount: 0 };
     let ctxRef = null;
+    let flowA = 0;
+    const TERM_MATE = {
+      'source.p': 'source.n', 'source.n': 'source.p',
+      'switch.a': 'switch.b', 'switch.b': 'switch.a',
+      'rheostat.a': 'rheostat.b', 'rheostat.b': 'rheostat.a',
+      'ammeter.in': 'ammeter.out', 'ammeter.out': 'ammeter.in',
+      'resistor.a': 'resistor.b', 'resistor.b': 'resistor.a',
+    };
     const present = { source: false, switch: false, rheostat: false, ammeter: false, resistor: false, voltmeter: false };
     const anim = { source: 0, switch: 0, rheostat: 0, ammeter: 0, resistor: 0, voltmeter: 0 };
     const LABELS = { source: 'Источник тока', switch: 'Ключ', rheostat: 'Реостат', ammeter: 'Амперметр', resistor: 'Резистор R1', voltmeter: 'Вольтметр' };
@@ -1631,6 +1639,52 @@
       ctx.fillStyle = '#241708'; ctx.beginPath(); ctx.arc(t.x, t.y, 3.2, 0, 7); ctx.fill();
     }
 
+    function flowSegments() {
+      if (!circ.loopOk || circ.short) return [];
+      const byTerm = {};
+      wires.forEach((w) => {
+        if (TERM[w.a].dev === 'voltmeter' || TERM[w.b].dev === 'voltmeter') return;
+        byTerm[w.a] = w.b;
+        byTerm[w.b] = w.a;
+      });
+      const segs = [];
+      let t = 'source.p';
+      for (let k = 0; k < 5; k++) {
+        const to = byTerm[t];
+        if (!to) return [];
+        segs.push([t, to]);
+        const next = TERM_MATE[to];
+        if (!next) return [];
+        if (next === 'source.p') return k === 4 ? segs : [];
+        t = next;
+      }
+      return [];
+    }
+
+    function drawCurrentFlow(ctx, now, dt) {
+      const segs = flowSegments();
+      const live = switchClosed && circ.loopOk && !circ.short && circ.current > 0;
+      flowA += ((live ? 1 : 0) - flowA) * (1 - Math.exp(-10 * dt));
+      if (flowA < 0.02 || !segs.length) return;
+      const scale = Math.max(0.35, ctx.canvas.getBoundingClientRect().width / W);
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.4 / scale;
+      ctx.strokeStyle = 'rgba(255,226,140,' + (0.95 * flowA).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(255,176,64,' + (0.85 * flowA).toFixed(3) + ')';
+      ctx.shadowBlur = 7 / scale;
+      ctx.setLineDash([9 / scale, 13 / scale]);
+      ctx.lineDashOffset = -((now / 1000) * (28.2 / scale) % (22 / scale));
+      for (const [from, to] of segs) {
+        const g = wireGeom(from, to);
+        ctx.beginPath();
+        ctx.moveTo(g.A.x, g.A.y);
+        ctx.quadraticCurveTo(g.cx, g.cy, g.B.x, g.B.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function draw(now, dt) {
       const ctx = ctxRef;
       const a = 1 - Math.exp(-11 * dt);
@@ -1639,6 +1693,7 @@
       });
       drawBoard(ctx);
       wires.forEach((w) => drawWirePath(ctx, wireGeom(w.a, w.b)));
+      drawCurrentFlow(ctx, now, dt);
       if (drag) {
         const t = TERM[drag.from];
         ctx.save();
