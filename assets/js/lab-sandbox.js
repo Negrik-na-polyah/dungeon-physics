@@ -1669,12 +1669,12 @@
       const scale = Math.max(0.35, ctx.canvas.getBoundingClientRect().width / W);
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.4 / scale;
-      ctx.strokeStyle = 'rgba(255,226,140,' + (0.95 * flowA).toFixed(3) + ')';
-      ctx.shadowColor = 'rgba(255,176,64,' + (0.85 * flowA).toFixed(3) + ')';
-      ctx.shadowBlur = 7 / scale;
-      ctx.setLineDash([9 / scale, 13 / scale]);
-      ctx.lineDashOffset = -((now / 1000) * (28.2 / scale) % (22 / scale));
+      ctx.lineWidth = 3.6 / scale;
+      ctx.strokeStyle = 'rgba(255,235,150,' + (0.98 * flowA).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(255,166,42,' + (0.95 * flowA).toFixed(3) + ')';
+      ctx.shadowBlur = 9 / scale;
+      ctx.setLineDash([10 / scale, 14 / scale]);
+      ctx.lineDashOffset = -((now / 1000) * (28.2 / scale) % (24 / scale));
       for (const [from, to] of segs) {
         const g = wireGeom(from, to);
         ctx.beginPath();
@@ -1751,6 +1751,13 @@
         const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
         let t = termAt(p, touch ? 40 : 28);
         const dev = deviceAt(p, touch ? 8 : 0);
+        if (present.rheostat && p.y <= pos.rheostat.y + 44 &&
+            p.x >= pos.rheostat.x + 10 && p.x <= pos.rheostat.x + BOX.rheostat.w - 10) {
+          // The knob sits on the coil band and near the end terminals; give the band priority
+          // unless the tap is right on the terminal itself.
+          const nearTerm = t && Math.hypot(p.x - TERM[t].x, p.y - TERM[t].y) < (touch ? 14 : 9);
+          if (!nearTerm) t = null;
+        }
         if (touch && t && dev) {
           const b = BOX[dev], c = { x: pos[dev].x + b.w / 2, y: pos[dev].y + b.h / 2 }, tt = TERM[t];
           if (Math.hypot(p.x - c.x, p.y - c.y) < Math.hypot(p.x - tt.x, p.y - tt.y)) t = null;
